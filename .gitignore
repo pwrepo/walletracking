@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# files Claude sends to the chat. The desktop app saves them here. Not part of the app.
+Claude outputs/

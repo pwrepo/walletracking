@@ -1,0 +1,511 @@
+/**
+ * The Raw data tab: the whole trace as one self-describing file, for an analyst at another
+ * organization (Tether, FixedFloat, an exchange, an investigator) to read or load into their own
+ * tools or AI model.
+ *
+ * `buildExport` makes one object. JSON is that object as it is. Markdown is the same content laid
+ * out as headed tables, which reads better for a person and for a language model.
+ *
+ * The file is the same for the same data: it carries no "exported at" time, only the times the
+ * data itself was read. It holds addresses and transaction hashes and nothing that names a person.
+ */
+import { buildExplanation } from './explain';
+import type { Facts } from './facts';
+import { addressUrl, txUrl } from './format';
+import { ROLE_MEANING, ROLE_TEXT, TAG_MEANING, TAG_TEXT, forOthers } from './labels';
+import { FIXEDFLOAT_TAG, USDD_CONTRACT, USDD_PSM_CONTRACT } from './known';
+import type { View, WalletView } from './model';
+import type { Trace, Transfer } from './types';
+
+export interface ExportParty {
+  /** Null for a row that sums up several wallets. The label then says which. */
+  address: string | null;
+  label: string;
+}
+
+export interface ExportTransfer {
+  n: number;
+  time: string;
+  type: string;
+  token: string;
+  amount: string;
+  from: string | null;
+  fromLabel: string;
+  to: string | null;
+  toLabel: string;
+  hash: string;
+  reportingVictimFunds: boolean;
+  note?: string;
+}
+
+export interface ExportSummedRow {
+  id: string;
+  time: string;
+  type: string;
+  token: string;
+  amount: string;
+  /** The amount or the time is rounded or inferred. */
+  approximate: boolean;
+  /** How many on-chain transfers the row adds up, where known. */
+  transfersSummed: number | null;
+  /** True when every transfer in the sum is also listed under `transfers`. Never add such a row to those. */
+  alsoListedSingly: boolean;
+  from: string | null;
+  fromLabel: string;
+  to: string | null;
+  toLabel: string;
+  reportingVictimFunds: boolean;
+  note?: string;
+}
+
+export interface ExportWallet {
+  address: string | null;
+  label: string;
+  role: string;
+  /** On the path of the reporting victim's funds. */
+  reportingVictimFunds: boolean;
+  /** Read again by every live check. */
+  watched: boolean;
+  ownerUncertain: boolean;
+  usdtHeld?: string;
+  trxHeld?: string;
+  /** Only when the figure is older than `times.balancesReadAt`. */
+  balanceReadAt?: string;
+  /** Addresses a summed-up entry stands for, where they are recorded. */
+  members?: string[];
+  note?: string;
+}
+
+export interface ExportHolder {
+  address: string;
+  label: string;
+  usdt: string;
+  trx: string;
+  balanceReadAt: string;
+  whyTiedToTheGroup: string;
+}
+
+export interface TraceExport {
+  file: { format: 'walletracking-trace-export'; version: 1; title: string; about: string; privacy: string };
+  howToRead: string[];
+  times: { balancesReadAt: string; tracedByHandTo: string; firstMovement: string; lastMovement: string };
+  chain: { name: string; addressPage: string; transactionPage: string };
+  tokens: { symbol: string; contract: string; decimals: number; note: string }[];
+  summary: { inBrief: string[]; figures: Record<string, string | number> };
+  identifiers: { item: string; value: string }[];
+  heldNow: { totalUsdt: string; wallets: ExportHolder[]; ownerUncertain: ExportHolder[] };
+  fixedFloat: {
+    hotWallet: string | null;
+    hotWalletTagOnTronscan: string;
+    totalUsdt: string;
+    orders: { n: number; time: string; usdt: string; depositAddress: string | null; sentFrom: string | null; sentFromLabel: string; hash: string; reportingVictimFunds: boolean }[];
+  };
+  reportingVictimPath: { step: number; time: string; what: string; hash: string | null }[];
+  pattern: {
+    feeWallet: string | null;
+    drains: {
+      n: number;
+      drainedWallet: string | null;
+      reportingVictim: boolean;
+      topUpTime: string | null;
+      topUpHash: string | null;
+      drainTime: string;
+      secondsAfterTopUp: number | null;
+      usdt: string;
+      collector: string | null;
+      drainHash: string | null;
+    }[];
+    collectorsEmptiedAfterTopUp: { n: number; collector: string | null; topUpTime: string; topUpHash: string | null; sweepTime: string; secondsAfterTopUp: number; usdt: string; pool: string | null; poolLabel: string; sweepHash: string | null }[];
+  };
+  pools: { label: string; address: string | null; firstFilled: string; usdtSweptIn: string; usdtHeldNow: string | null; note: string }[];
+  usdd: {
+    tokenContract: string;
+    swapContract: string;
+    totalUsdtSwapped: string;
+    swaps: { time: string; wallet: string | null; walletLabel: string; usdt: string; hash: string | null }[];
+    movements: { time: string; usdd: string; from: string | null; fromLabel: string; to: string | null; toLabel: string; hash: string | null; approximate: boolean }[];
+  };
+  wallets: ExportWallet[];
+  transfers: ExportTransfer[];
+  summedRows: ExportSummedRow[];
+  notYetReviewed: Omit<ExportTransfer, 'n'>[];
+  limits: string[];
+  glossary: { roles: Record<string, string>; movementTypes: Record<string, string> };
+}
+
+const READ_COMMON = [
+  'All times are UTC, in ISO 8601 form.',
+  'Amounts are whole tokens written as decimal strings, never rounded. USDT has 6 decimal places.',
+  'Addresses are TRON mainnet addresses in base58 form and start with T. Transaction hashes are 64 hex characters.',
+  'To check anything, take the address page or the transaction page given in this file and put the address or hash in place of the part in braces.',
+  '"Reporting victim" is the person who made this file. Other drained wallets and senders probably belong to other victims.',
+  'Labels and roles were given by the person who made the trace. They describe how a wallet behaves. They are not confirmed identities unless a note says a block explorer tags the address.',
+];
+const READ_JSON = [
+  '"transfers" lists single on-chain transfers, each with its hash. "summedRows" lists rows that add up several transfers and have no hash of their own.',
+  'Do not add "summedRows" to "transfers" without looking at "alsoListedSingly": a row marked true repeats transfers that are already listed one by one.',
+  'A wallet with no "usdtHeld" was not read by the latest check. That does not mean it is empty.',
+];
+const READ_MARKDOWN = [
+  'The section "All single transfers" lists single on-chain transfers, each with its hash. The section "Summed rows" lists rows that add up several transfers and have no hash of their own.',
+  'Do not add the summed rows to the single transfers without looking at the column "Also listed singly": a row marked yes repeats transfers that are already listed one by one.',
+  'A wallet with nothing under "USDT held" was not read by the latest check. That does not mean it is empty.',
+  'An empty cell means the value is not recorded.',
+];
+
+export function buildExport(trace: Trace, view: View, facts: Facts): TraceExport {
+  const party = (id: string): ExportParty => {
+    const wallet = view.wallets.get(id);
+    return { address: wallet?.address ?? null, label: forOthers(wallet?.label ?? id) };
+  };
+  const note = (text?: string) => (text ? { note: forOthers(text) } : {});
+  const byTime = (a: Transfer, b: Transfer) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id);
+  const sections = buildExplanation(facts, view.wallets, { fullAddresses: true });
+  const text = (id: string) =>
+    sections
+      .filter((section) => section.id === id)
+      .flatMap((section) => section.blocks)
+      .flatMap((block) => (block.kind === 'para' ? [block.text] : block.kind === 'list' ? block.items : []));
+  const identifiers = sections
+    .filter((section) => section.id === 'identifiers')
+    .flatMap((section) => section.blocks)
+    .flatMap((block) => (block.kind === 'table' ? block.rows : []))
+    .map(([item, value]) => ({ item: typeof item === 'string' ? item : item.text, value: typeof value === 'string' ? value : value.text }));
+
+  const single = (transfer: Transfer) => {
+    const from = party(transfer.from);
+    const to = party(transfer.to);
+    return {
+      time: transfer.time,
+      type: TAG_TEXT[transfer.tag],
+      token: transfer.token,
+      amount: transfer.amount,
+      from: from.address,
+      fromLabel: from.label,
+      to: to.address,
+      toLabel: to.label,
+      hash: transfer.hash ?? '',
+      reportingVictimFunds: transfer.path === 'mine',
+      ...note(transfer.note),
+    };
+  };
+
+  const saved = [...trace.transfers].sort(byTime);
+  const holder = (wallet: WalletView): ExportHolder => ({
+    address: wallet.address!,
+    label: forOthers(wallet.label),
+    usdt: wallet.balance!.usdt,
+    trx: wallet.balance!.trx,
+    balanceReadAt: wallet.balance!.asOf ?? facts.checkedAt,
+    whyTiedToTheGroup: forOthers(wallet.note ?? ''),
+  });
+
+  const wallets: ExportWallet[] = trace.wallets.map((wallet) => {
+    const balance = wallet.address ? view.wallets.get(wallet.id)?.balance : undefined;
+    return {
+      address: wallet.address ?? null,
+      label: forOthers(wallet.label),
+      role: ROLE_TEXT[wallet.role],
+      reportingVictimFunds: Boolean(wallet.mine),
+      watched: Boolean(wallet.watch),
+      ownerUncertain: Boolean(wallet.uncertain),
+      ...(balance ? { usdtHeld: balance.usdt, trxHeld: balance.trx, ...(balance.asOf ? { balanceReadAt: balance.asOf } : {}) } : {}),
+      ...(wallet.members?.length ? { members: wallet.members } : {}),
+      ...note(wallet.note),
+    };
+  });
+
+  return {
+    file: {
+      format: 'walletracking-trace-export',
+      version: 1,
+      title: 'USDT theft on TRON: trace data',
+      about:
+        'Data from the public TRON blockchain about a theft of USDT and the wallets the funds moved through. Prepared by the victim for analysts at Tether, FixedFloat, exchanges and law enforcement, to read or to load into their own tools or AI model.',
+      privacy: 'Holds wallet addresses and transaction hashes. Holds no names, contact details or case numbers.',
+    },
+    howToRead: [...READ_COMMON, ...READ_JSON],
+    times: { balancesReadAt: facts.checkedAt, tracedByHandTo: facts.tracedTo, firstMovement: facts.firstMovement, lastMovement: facts.lastMovement },
+    chain: { name: 'TRON mainnet', addressPage: addressUrl('{address}'), transactionPage: txUrl('{hash}') },
+    tokens: [
+      { symbol: trace.meta.token.symbol, contract: trace.meta.token.contract, decimals: trace.meta.token.decimals, note: 'Tether USD, TRC-20. The issuer, Tether, can freeze it at an address.' },
+      { symbol: 'USDD', contract: USDD_CONTRACT, decimals: 18, note: `Decentralized USD, TRC-20. Swapped for USDT one to one through the USDD PSM contract ${USDD_PSM_CONTRACT}.` },
+      { symbol: 'TRX', contract: '', decimals: 6, note: 'The native coin of TRON. It pays network fees.' },
+    ],
+    summary: {
+      inBrief: text('brief'),
+      figures: {
+        usdtTakenFromReportingVictim: facts.stolen,
+        theftTime: facts.theft?.time ?? '',
+        theftTransaction: facts.theft?.hash ?? '',
+        usdtHeldNowByGroup: facts.holdersTotal,
+        groupWalletsHoldingUsdt: facts.holders.length,
+        fixedFloatOrders: facts.fixedFloat.orders.length,
+        usdtSentToFixedFloat: facts.fixedFloat.total,
+        fixedFloatOrdersWithReportingVictimFunds: facts.pathOrders.length,
+        usdtSwappedForUsdd: facts.usdd.total,
+        drains: facts.drains.length,
+        usdtDrained: facts.drainedTotal,
+        feeWalletTopUps: facts.topUps.length,
+        pools: facts.pools.length,
+        usdtSweptIntoPools: facts.sweptTotal,
+        walletsListed: wallets.length,
+        singleTransfersListed: saved.filter((transfer) => transfer.hash).length,
+        summedRowsListed: saved.filter((transfer) => !transfer.hash).length,
+        movementsNotYetReviewed: facts.discovered.length,
+      },
+    },
+    identifiers,
+    heldNow: { totalUsdt: facts.holdersTotal, wallets: facts.holders.map(holder), ownerUncertain: facts.uncertain.map(holder) },
+    fixedFloat: {
+      hotWallet: facts.fixedFloat.wallet?.address ?? null,
+      hotWalletTagOnTronscan: FIXEDFLOAT_TAG,
+      totalUsdt: facts.fixedFloat.total,
+      orders: facts.fixedFloat.orders.map((order, index) => {
+        const from = party(order.from);
+        return {
+          n: index + 1,
+          time: order.time,
+          usdt: order.amount,
+          depositAddress: party(order.to).address,
+          sentFrom: from.address,
+          sentFromLabel: from.label,
+          hash: order.hash ?? '',
+          reportingVictimFunds: order.path === 'mine',
+        };
+      }),
+    },
+    reportingVictimPath: sections
+      .filter((section) => section.id === 'path')
+      .flatMap((section) => section.blocks)
+      .flatMap((block) => (block.kind === 'table' ? block.rows : []))
+      .map((row, index) => ({ step: index + 1, time: facts.path[index].time, what: typeof row[2] === 'string' ? row[2] : row[2].text, hash: facts.path[index].hash ?? null })),
+    pattern: {
+      feeWallet: facts.feeWallet?.address ?? null,
+      drains: facts.drains.map((fact, index) => ({
+        n: index + 1,
+        drainedWallet: party(fact.drain.from).address,
+        reportingVictim: fact.mine,
+        topUpTime: fact.topUp?.time ?? null,
+        topUpHash: fact.topUp?.hash ?? null,
+        drainTime: fact.drain.time,
+        secondsAfterTopUp: fact.seconds ?? null,
+        usdt: fact.drain.amount,
+        collector: party(fact.drain.to).address,
+        drainHash: fact.drain.hash ?? null,
+      })),
+      collectorsEmptiedAfterTopUp: facts.sweepsAfterTopUp.map((fact, index) => {
+        const pool = party(fact.sweep.to);
+        return {
+          n: index + 1,
+          collector: party(fact.sweep.from).address,
+          topUpTime: fact.topUp.time,
+          topUpHash: fact.topUp.hash ?? null,
+          sweepTime: fact.sweep.time,
+          secondsAfterTopUp: fact.seconds,
+          usdt: fact.sweep.amount,
+          pool: pool.address,
+          poolLabel: pool.label,
+          sweepHash: fact.sweep.hash ?? null,
+        };
+      }),
+    },
+    pools: facts.pools.map((pool) => ({
+      label: pool.wallet.label,
+      address: pool.wallet.address ?? null,
+      firstFilled: pool.firstSweep,
+      usdtSweptIn: pool.sweptIn,
+      usdtHeldNow: pool.wallet.balance?.usdt ?? null,
+      note: forOthers(pool.wallet.note ?? ''),
+    })),
+    usdd: {
+      tokenContract: USDD_CONTRACT,
+      swapContract: USDD_PSM_CONTRACT,
+      totalUsdtSwapped: facts.usdd.total,
+      swaps: facts.usdd.conversions.map((swap) => ({ time: swap.time, wallet: party(swap.from).address, walletLabel: party(swap.from).label, usdt: swap.amount, hash: swap.hash ?? null })),
+      movements: facts.usdd.moves.map((move) => {
+        const from = party(move.from);
+        const to = party(move.to);
+        return { time: move.time, usdd: move.amount, from: from.address, fromLabel: from.label, to: to.address, toLabel: to.label, hash: move.hash ?? null, approximate: Boolean(move.approx) };
+      }),
+    },
+    wallets,
+    transfers: saved.filter((transfer) => transfer.hash).map((transfer, index) => ({ n: index + 1, ...single(transfer) })),
+    summedRows: saved
+      .filter((transfer) => !transfer.hash)
+      .map((transfer) => {
+        const from = party(transfer.from);
+        const to = party(transfer.to);
+        return {
+          id: transfer.id,
+          time: transfer.time,
+          type: TAG_TEXT[transfer.tag],
+          token: transfer.token,
+          amount: transfer.amount,
+          approximate: Boolean(transfer.approx),
+          transfersSummed: transfer.count ?? null,
+          alsoListedSingly: transfer.show === 'graph',
+          from: from.address,
+          fromLabel: from.label,
+          to: to.address,
+          toLabel: to.label,
+          reportingVictimFunds: transfer.path === 'mine',
+          ...note(transfer.note),
+        };
+      }),
+    notYetReviewed: [...facts.discovered].sort(byTime).map(single),
+    limits: text('limits'),
+    glossary: {
+      roles: Object.fromEntries(Object.entries(ROLE_TEXT).map(([role, name]) => [name, ROLE_MEANING[role as keyof typeof ROLE_MEANING]])),
+      movementTypes: Object.fromEntries(Object.entries(TAG_TEXT).map(([tag, name]) => [name, TAG_MEANING[tag as keyof typeof TAG_MEANING]])),
+    },
+  };
+}
+
+export function exportJson(data: TraceExport): string {
+  return `${JSON.stringify(data, null, 2)}\n`;
+}
+
+type Value = string | number | boolean | null | undefined;
+
+/** A cell must stay on one line and must not end the column early. */
+function cell(value: Value): string {
+  if (value === null || value === undefined || value === '') return '';
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  return String(value).replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ');
+}
+
+function table(head: string[], rows: Value[][]): string {
+  if (rows.length === 0) return 'None.';
+  return [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`)].join('\n');
+}
+
+/** Turns a JSON key such as `usdtHeldNowByGroup` into "USDT held now by group". */
+function words(key: string): string {
+  const spaced = key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return (spaced.charAt(0).toUpperCase() + spaced.slice(1)).replace(/\busdt\b/gi, 'USDT').replace(/\busdd\b/gi, 'USDD').replace(/\bfixed float\b/gi, 'FixedFloat').replace(/\btrx\b/gi, 'TRX').replace(/\btop ups\b/g, 'top-ups');
+}
+
+export function exportMarkdown(data: TraceExport): string {
+  const out: string[] = [];
+  const section = (title: string, ...body: string[]) => out.push(`## ${title}`, '', ...body.flatMap((part) => [part, '']));
+  const bullets = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
+  const who = (address: string | null, label: string) => (address ? `${address} (${label})` : label);
+
+  out.push(`# ${data.file.title}`, '', data.file.about, '', data.file.privacy, '');
+  out.push(
+    bullets([
+      `Balances read: ${data.times.balancesReadAt}`,
+      `Trace followed by hand up to: ${data.times.tracedByHandTo}`,
+      `Movements covered: ${data.times.firstMovement} to ${data.times.lastMovement}`,
+      `Chain: ${data.chain.name}`,
+      `Address page: ${data.chain.addressPage}`,
+      `Transaction page: ${data.chain.transactionPage}`,
+    ]),
+    '',
+  );
+
+  section('How to read this file', bullets([...READ_COMMON, ...READ_MARKDOWN]));
+
+  section('Summary', data.summary.inBrief.join('\n\n'), table(['Figure', 'Value'], Object.entries(data.summary.figures).map(([key, value]) => [words(key), value])));
+  section('Key identifiers', table(['Item', 'Value'], data.identifiers.map((row) => [row.item, row.value])));
+  section('Tokens', table(['Symbol', 'Contract', 'Decimals', 'Note'], data.tokens.map((token) => [token.symbol, token.contract, token.decimals, token.note])));
+
+  const holders = (rows: ExportHolder[]) => table(['#', 'Address', 'USDT', 'TRX', 'Label', 'Balance read', 'Why it is tied to the group'], rows.map((row, index) => [index + 1, row.address, row.usdt, row.trx, row.label, row.balanceReadAt, row.whyTiedToTheGroup]));
+  section(
+    'USDT held now by wallets tied to the group',
+    `For a freeze request to Tether. Total: ${data.heldNow.totalUsdt} USDT in ${data.heldNow.wallets.length} wallets. Balances change, so read them again before acting.`,
+    holders(data.heldNow.wallets),
+    ...(data.heldNow.ownerUncertain.length ? ['Holding traced funds, but the owner is uncertain. Not in the total:', holders(data.heldNow.ownerUncertain)] : []),
+  );
+
+  section(
+    'FixedFloat orders',
+    `For FixedFloat. ${data.fixedFloat.orders.length} orders, ${data.fixedFloat.totalUsdt} USDT in total. Each row is one USDT transfer to a one-time deposit address that forwarded to ${data.fixedFloat.hotWallet ?? 'the FixedFloat hot wallet'}, which Tronscan tags "${data.fixedFloat.hotWalletTagOnTronscan}". The payout coin and payout address of each order are known only to FixedFloat.`,
+    table(
+      ['#', 'Time (UTC)', 'USDT', 'Deposit address', 'Sent from', 'Transaction hash', "Reporting victim's funds"],
+      data.fixedFloat.orders.map((order) => [order.n, order.time, order.usdt, order.depositAddress, who(order.sentFrom, order.sentFromLabel), order.hash, order.reportingVictimFunds]),
+    ),
+  );
+
+  section("Path of the reporting victim's funds", table(['Step', 'Time (UTC)', 'What happened', 'Transaction hash'], data.reportingVictimPath.map((row) => [row.step, row.time, row.what, row.hash ?? 'several, see FixedFloat orders'])));
+
+  section(
+    'What ties the wallets together',
+    `The fee wallet is ${data.pattern.feeWallet ?? 'not recorded'}. It sends about 0.6 TRX to a wallet seconds before that wallet's USDT is moved.`,
+    'Drains, each with the top-up that came before it:',
+    table(
+      ['#', 'Drained wallet', 'Reporting victim', 'Top-up time', 'Drain time', 'Seconds between', 'USDT', 'Collector', 'Top-up hash', 'Drain hash'],
+      data.pattern.drains.map((row) => [row.n, row.drainedWallet, row.reportingVictim, row.topUpTime ?? 'no top-up on the trace', row.drainTime, row.secondsAfterTopUp, row.usdt, row.collector, row.topUpHash, row.drainHash]),
+    ),
+    'Collector wallets emptied into a pool after a top-up:',
+    table(
+      ['#', 'Collector', 'Top-up time', 'Sweep time', 'Seconds between', 'USDT', 'Pool', 'Top-up hash', 'Sweep hash'],
+      data.pattern.collectorsEmptiedAfterTopUp.map((row) => [row.n, row.collector, row.topUpTime, row.sweepTime, row.secondsAfterTopUp, row.usdt, who(row.pool, row.poolLabel), row.topUpHash, row.sweepHash]),
+    ),
+  );
+
+  section(
+    'Pools',
+    table(['Pool', 'Address', 'First filled (UTC)', 'USDT swept in', 'USDT held now', 'Note'], data.pools.map((pool) => [pool.label, pool.address, pool.firstFilled, pool.usdtSweptIn, pool.usdtHeldNow ?? 'not read by the latest check', pool.note])),
+  );
+
+  section(
+    'USDD',
+    `USDT swapped for USDD: ${data.usdd.totalUsdtSwapped}. USDD token contract: ${data.usdd.tokenContract}. Swap contract (PSM): ${data.usdd.swapContract}. The total includes USDT that reached the converting wallets from other busy wallets, which the trace does not tie to the drains.`,
+    'Swaps:',
+    table(['Time (UTC)', 'Wallet', 'USDT swapped', 'Transaction hash'], data.usdd.swaps.map((row) => [row.time, who(row.wallet, row.walletLabel), row.usdt, row.hash])),
+    'USDD movements after the swaps:',
+    table(['Time (UTC)', 'USDD', 'From', 'To', 'Transaction hash', 'Approximate'], data.usdd.movements.map((row) => [row.time, row.usdd, who(row.from, row.fromLabel), who(row.to, row.toLabel), row.hash ?? 'not recorded', row.approximate])),
+  );
+
+  section(
+    'All wallets',
+    table(
+      ['#', 'Address', 'Label', 'Role', "Reporting victim's funds", 'Watched', 'Owner uncertain', 'USDT held', 'TRX held', 'Note'],
+      data.wallets.map((wallet, index) => [
+        index + 1,
+        wallet.address ?? (wallet.members ? `several: ${wallet.members.join(', ')}` : 'several wallets, summed'),
+        wallet.label,
+        wallet.role,
+        wallet.reportingVictimFunds,
+        wallet.watched,
+        wallet.ownerUncertain,
+        wallet.usdtHeld === undefined ? '' : `${wallet.usdtHeld}${wallet.balanceReadAt ? ` (read ${wallet.balanceReadAt})` : ''}`,
+        wallet.trxHeld,
+        wallet.note,
+      ]),
+    ),
+  );
+
+  const transfers = (rows: Omit<ExportTransfer, 'n'>[]) =>
+    table(
+      ['#', 'Time (UTC)', 'Type', 'Amount', 'Token', 'From', 'To', 'Transaction hash', "Reporting victim's funds", 'Note'],
+      rows.map((row, index) => [index + 1, row.time, row.type, row.amount, row.token, who(row.from, row.fromLabel), who(row.to, row.toLabel), row.hash, row.reportingVictimFunds, row.note]),
+    );
+  section('All single transfers', 'One row per on-chain transfer, oldest first.', transfers(data.transfers));
+
+  section(
+    'Summed rows',
+    'Rows that add up several transfers and have no hash of their own. Where "also listed singly" is yes, the transfers are already in the section above.',
+    table(
+      ['Time (UTC)', 'Type', 'Amount', 'Token', 'Approximate', 'Transfers summed', 'Also listed singly', 'From', 'To', "Reporting victim's funds", 'Note'],
+      data.summedRows.map((row) => [row.time, row.type, row.amount, row.token, row.approximate, row.transfersSummed, row.alsoListedSingly, who(row.from, row.fromLabel), who(row.to, row.toLabel), row.reportingVictimFunds, row.note]),
+    ),
+  );
+
+  if (data.notYetReviewed.length > 0) {
+    section('Movements found by the latest check and not yet reviewed', 'A live check found these after the trace was last followed by hand. Nobody has reviewed them, and they are not counted in the figures above.', transfers(data.notYetReviewed));
+  }
+
+  section('What this trace shows and does not show', bullets(data.limits));
+  section(
+    'Glossary',
+    'Wallet roles:',
+    table(['Role', 'Meaning'], Object.entries(data.glossary.roles)),
+    'Movement types:',
+    table(['Type', 'Meaning'], Object.entries(data.glossary.movementTypes)),
+  );
+
+  return `${out.join('\n').trim()}\n`;
+}

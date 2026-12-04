@@ -184,6 +184,7 @@
 /* Tabs */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 12px;
 }
@@ -684,6 +685,105 @@
   font-weight: 700;
 }
 
+/* Buttons at the right of a toolbar */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Explanation: prose for a reader who has not seen the trace before */
+.explain .toolbar {
+  margin-bottom: 14px;
+}
+
+.explain section + section {
+  margin-top: 26px;
+}
+
+.explain .h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.explain p,
+.explain ul {
+  max-width: 88ch;
+  margin: 8px 0;
+  line-height: 1.55;
+}
+
+.explain ul {
+  padding-left: 20px;
+}
+
+.explain li {
+  margin: 4px 0;
+}
+
+.explain .tableWrap {
+  margin: 10px 0 12px;
+}
+
+.explain tbody th,
+.explain tfoot th {
+  font-weight: 600;
+}
+
+/* Room between a right-aligned figure and the text column after it. */
+.explain .table .num {
+  padding-right: 22px;
+}
+
+.printOnly {
+  display: none;
+}
+
+/* Raw data: a choice of two formats, and the file itself */
+.segmented {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--axis);
+  border-radius: 8px;
+}
+
+.segment,
+.segmentOn {
+  padding: 6px 12px;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--axis);
+}
+
+.segment:hover {
+  background: var(--wash);
+}
+
+.segmentOn {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.raw {
+  max-height: 70vh;
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--wash);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
 @media (max-width: 900px) {
   .kpis {
     grid-template-columns: 1fr 1fr;
@@ -699,5 +799,87 @@
 
   .check {
     text-align: left;
+  }
+}
+
+/* Printing a tab gives the document, not the app around it. */
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+
+  .screenOnly {
+    display: none;
+  }
+
+  .printOnly {
+    display: inline;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    padding: 0;
+    border: 0;
+  }
+
+  .stale {
+    opacity: 1;
+  }
+
+  .tableWrap {
+    overflow: visible;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .explain .h2 {
+    font-size: 14px;
+  }
+
+  .table {
+    font-size: 10px;
+  }
+
+  .mono {
+    font-size: 9px;
+  }
+
+  .table thead th {
+    white-space: normal;
+  }
+
+  .explain table {
+    break-inside: avoid;
+  }
+
+  .table tr,
+  .explain li {
+    break-inside: avoid;
+  }
+
+  .h2 {
+    break-after: avoid;
+  }
+
+  .explain p,
+  .explain ul {
+    max-width: none;
+  }
+
+  .raw {
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    font-size: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }

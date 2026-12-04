@@ -36,6 +36,25 @@
   }
 }
 
+/* Paper is white whatever the screen theme is. */
+@media print {
+  :root {
+    color-scheme: light;
+    --page: #ffffff;
+    --surface: #ffffff;
+    --ink: #000000;
+    --ink-2: #333333;
+    --hairline: #cfcfcf;
+    --axis: #8a8a8a;
+    --border: rgba(0, 0, 0, 0.2);
+    --wash: transparent;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -74,4 +93,11 @@ input {
 :focus-visible {
   outline: 2px solid var(--holding);
   outline-offset: 2px;
+}
+
+/* After the base rules, so it wins on paper. */
+@media print {
+  body {
+    font-size: 11.5px;
+  }
 }
