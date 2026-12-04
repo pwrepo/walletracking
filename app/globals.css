@@ -1,0 +1,77 @@
+/* Color roles. Light and dark values come from one validated palette:
+   blue = holds USDT now, orange = path of my funds, aqua = USDD. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --hairline: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.1);
+  --flow: #9a9a9a;
+  --holding: #257de0;
+  --mine: #f47230;
+  --usdd: #00b894;
+  --critical: #dc3c3d;
+  --wash: rgba(11, 11, 11, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --hairline: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.1);
+    --flow: #6f6f6f;
+    --holding: #338ced;
+    --mine: #e76624;
+    --usdd: #00a888;
+    --critical: #dc3c3d;
+    --wash: rgba(255, 255, 255, 0.06);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--holding);
+  outline-offset: 2px;
+}

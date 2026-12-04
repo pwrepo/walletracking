@@ -1,0 +1,89 @@
+/**
+ * npm run mock
+ *
+ * A stand-in for TronGrid on http://127.0.0.1:8787, for working on the app offline.
+ * It answers from data/trace.json and data/snapshot.json, then adds a few MADE-UP
+ * movements (set MOCK_SCENARIO=quiet to leave them out). Nothing it returns is real
+ * chain data beyond what is already in those two files.
+ *
+ *   npm run mock
+ *   TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { addressFromBytes, addressToHex } from '../lib/address';
+import { toRaw } from '../lib/format';
+import type { Snapshot, Trace } from '../lib/types';
+
+const load = <T>(name: string) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8')) as T;
+const trace = load<Trace>('trace');
+const snapshot = load<Snapshot>('snapshot');
+const USDT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+const made = (name: string) => addressFromBytes(createHash('sha256').update(`mock:${name}`).digest().subarray(0, 20));
+const fakeHash = (name: string) => createHash('sha256').update(`mock-tx:${name}`).digest('hex');
+
+interface Row {
+  hash: string;
+  at: number;
+  from: string;
+  to: string;
+  raw: bigint;
+  token: 'USDT' | 'TRX';
+}
+
+const rows: Row[] = trace.transfers
+  .filter((t) => t.hash && t.from !== t.to && (t.token === 'USDT' || t.token === 'TRX') && !t.from.startsWith('group:') && !t.to.startsWith('group:'))
+  .map((t) => ({ hash: t.hash!, at: Date.parse(t.time), from: t.from, to: t.to, raw: toRaw(t.amount), token: t.token as 'USDT' | 'TRX' }));
+const balances = new Map(Object.entries(snapshot.balances).map(([address, b]) => [address, { usdt: toRaw(b.usdt), trx: toRaw(b.trx) }]));
+const notActivated = new Set(Object.entries(snapshot.balances).filter(([, b]) => b.source === 'transfers').map(([address]) => address));
+
+if (process.env.MOCK_SCENARIO !== 'quiet') {
+  const fee = trace.wallets.find((w) => w.role === 'fee')!.address!;
+  const poolG = trace.wallets.find((w) => w.label === 'Pool G')!.address!;
+  const topUpAt = Date.parse('2026-12-05T02:10:00Z');
+  rows.push(
+    { hash: fakeHash('topup'), at: topUpAt, from: fee, to: made('victim'), raw: 600_000n, token: 'TRX' },
+    { hash: fakeHash('drain'), at: topUpAt + 14_000, from: made('victim'), to: made('collector'), raw: 2_480_500_000n, token: 'USDT' },
+    { hash: fakeHash('pool-g-out'), at: Date.parse('2026-12-05T03:00:00Z'), from: poolG, to: made('next'), raw: balances.get(poolG)!.usdt, token: 'USDT' },
+  );
+  balances.set(poolG, { usdt: 0n, trx: balances.get(poolG)!.trx });
+}
+
+const PORT = Number(process.env.MOCK_PORT ?? 8787);
+createServer((request, response) => {
+  const url = new URL(request.url ?? '/', `http://127.0.0.1:${PORT}`);
+  const match = url.pathname.match(/^\/v1\/accounts\/(T[1-9A-HJ-NP-Za-km-z]{33})(\/transactions(\/trc20)?)?$/);
+  const send = (status: number, body: unknown) => {
+    response.writeHead(status, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(body));
+  };
+  if (request.method !== 'GET' || !match) return send(404, { success: false, error: 'not found' });
+  const [, address, list, trc20] = match;
+  const meta = { at: Date.now(), page_size: 0 };
+
+  if (!list) {
+    const balance = balances.get(address);
+    if (notActivated.has(address) || !balance) return send(200, { data: notActivated.has(address) ? [] : [{ address: addressToHex(address), balance: 0, trc20: [] }], success: true, meta });
+    return send(200, { data: [{ address: addressToHex(address), balance: Number(balance.trx), trc20: balance.usdt ? [{ [USDT]: balance.usdt.toString() }] : [] }], success: true, meta });
+  }
+
+  const since = Number(url.searchParams.get('min_timestamp') ?? 0);
+  const until = Number(url.searchParams.get('max_timestamp') ?? Infinity);
+  const picked = rows
+    .filter((row) => row.token === (trc20 ? 'USDT' : 'TRX') && row.at >= since && row.at <= until)
+    .filter((row) => (url.searchParams.get('only_from') ? row.from === address : url.searchParams.get('only_to') ? row.to === address : row.from === address || row.to === address))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, Number(url.searchParams.get('limit') ?? 20));
+  const data = trc20
+    ? picked.map((row) => ({ transaction_id: row.hash, token_info: { symbol: 'USDT', address: USDT, decimals: 6, name: 'Tether USD' }, block_timestamp: row.at, from: row.from, to: row.to, type: 'Transfer', value: row.raw.toString() }))
+    : picked.map((row) => ({
+        ret: [{ contractRet: 'SUCCESS' }],
+        txID: row.hash,
+        block_timestamp: row.at,
+        raw_data: { contract: [{ type: 'TransferContract', parameter: { value: { amount: Number(row.raw), owner_address: addressToHex(row.from), to_address: addressToHex(row.to) } } }] },
+      }));
+  return send(200, { data, success: true, meta: { ...meta, page_size: data.length } });
+}).listen(PORT, '127.0.0.1', () => {
+  console.log(`Mock TronGrid on http://127.0.0.1:${PORT} (${process.env.MOCK_SCENARIO === 'quiet' ? 'no new movements' : 'with made-up new movements'})`);
+});

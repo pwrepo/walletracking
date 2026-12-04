@@ -1,0 +1,2330 @@
+{
+  "meta": {
+    "title": "USDT wallet trace",
+    "chain": "TRON",
+    "token": {
+      "symbol": "USDT",
+      "contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+      "decimals": 6
+    },
+    "tracedTo": "2026-12-04T19:37:00Z",
+    "note": "Fee-wallet top-ups and same-second sweeps show these wallets are run together. They do not show who runs them."
+  },
+  "wallets": [
+    {
+      "id": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "address": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "label": "Fee wallet",
+      "role": "fee",
+      "watch": true,
+      "note": "Sends 0.6 TRX to a wallet seconds before its USDT is moved. Links the drains, collectors and pools to one operator."
+    },
+    {
+      "id": "TFLpEY3KryHM5usENha5spEY2izpSqPjs2",
+      "address": "TFLpEY3KryHM5usENha5spEY2izpSqPjs2",
+      "label": "My wallet",
+      "role": "victim",
+      "mine": true,
+      "note": "Trust Wallet on iPhone. 11,764.45 USDT moved out on 28 Nov 2026 at 00:01:03 UTC."
+    },
+    {
+      "id": "TFSQ44uuNrQy3T8SCUijX3RZBN4tUuRfpf",
+      "address": "TFSQ44uuNrQy3T8SCUijX3RZBN4tUuRfpf",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TK9Ai7puYVcGwa4YZRSsXdfngsLEAWhTRi",
+      "address": "TK9Ai7puYVcGwa4YZRSsXdfngsLEAWhTRi",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "THZaoC4fNVHsvwjvkjRFHq2dUtWgQhey2r",
+      "address": "THZaoC4fNVHsvwjvkjRFHq2dUtWgQhey2r",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TXTivtvyUExbWeK4MsqBBBi7jjEAox3B4z",
+      "address": "TXTivtvyUExbWeK4MsqBBBi7jjEAox3B4z",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TBPUeAG5eYrNgTQrZpWta7Qh1R7MaXmYww",
+      "address": "TBPUeAG5eYrNgTQrZpWta7Qh1R7MaXmYww",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TB7Cda3jRJQeL5vgdAcvZdAHBvHh3Xmi41",
+      "address": "TB7Cda3jRJQeL5vgdAcvZdAHBvHh3Xmi41",
+      "label": "Drained wallet",
+      "role": "victim",
+      "note": "Emptied of USDT and 3,433 TRX with no fee-wallet top-up."
+    },
+    {
+      "id": "TSkkbpf6KsR6MK8UjBnptrGsgTCny7SSR7",
+      "address": "TSkkbpf6KsR6MK8UjBnptrGsgTCny7SSR7",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TPePk6EcKqcqcoEqo4wG2XANiBCF5XM7hT",
+      "address": "TPePk6EcKqcqcoEqo4wG2XANiBCF5XM7hT",
+      "label": "Drained wallet",
+      "role": "victim",
+      "note": "Held its USDT since 1 Oct 2026 before it was moved."
+    },
+    {
+      "id": "TVmThE6paCMecThkmB4cdNEwXXQ6qMKmCR",
+      "address": "TVmThE6paCMecThkmB4cdNEwXXQ6qMKmCR",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TGMobqQoqjkTDRmjZrnsuZYLmjVwuFtC2U",
+      "address": "TGMobqQoqjkTDRmjZrnsuZYLmjVwuFtC2U",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TPCQmkP19ZY5irUY9fnqouAPQ8t31u2FSv",
+      "address": "TPCQmkP19ZY5irUY9fnqouAPQ8t31u2FSv",
+      "label": "Drained wallet",
+      "role": "victim"
+    },
+    {
+      "id": "TV1ewNiwaJXYV2Ph1rusZQh2BhM1xqWgKX",
+      "address": "TV1ewNiwaJXYV2Ph1rusZQh2BhM1xqWgKX",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TDCFNg8QDezGZ8Kf7U7FHD9VyJGdNjGvLA",
+      "address": "TDCFNg8QDezGZ8Kf7U7FHD9VyJGdNjGvLA",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TMPiYi483GgL3zJRSwjbcXiNNLuZamHQmc",
+      "address": "TMPiYi483GgL3zJRSwjbcXiNNLuZamHQmc",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TBUbfX4gSFvWSpjLyZ7fwjxRY1EPZEHHhF",
+      "address": "TBUbfX4gSFvWSpjLyZ7fwjxRY1EPZEHHhF",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TY6HQUAaqdRQcP9TsXmBLmvTHVv4gaH4JZ",
+      "address": "TY6HQUAaqdRQcP9TsXmBLmvTHVv4gaH4JZ",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TXKUZzB28Q6YuPdKGL4bHYxNCB5C85LmWp",
+      "address": "TXKUZzB28Q6YuPdKGL4bHYxNCB5C85LmWp",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TNg4zSTu3ZSrsqnyAau6BZ21JwVVcqQfNp",
+      "address": "TNg4zSTu3ZSrsqnyAau6BZ21JwVVcqQfNp",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TT8MuyGyCm6Q3zRMQL1jEAtbcnznhc8etu",
+      "address": "TT8MuyGyCm6Q3zRMQL1jEAtbcnznhc8etu",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TN6PwNVpPp9cXE4c2KjaHCUpzeozCLUNrG",
+      "address": "TN6PwNVpPp9cXE4c2KjaHCUpzeozCLUNrG",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TKy6hf4cgxryyt364hQMPrD3HQ4Bxyuecp",
+      "address": "TKy6hf4cgxryyt364hQMPrD3HQ4Bxyuecp",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "TUvtdNG3YrovuktCWPvvfoSmnwZVBtGxnY",
+      "address": "TUvtdNG3YrovuktCWPvvfoSmnwZVBtGxnY",
+      "label": "Sender",
+      "role": "source",
+      "note": "Paid into a collector. Owner unknown."
+    },
+    {
+      "id": "group:poolA-collectors",
+      "label": "3 other collectors (Pool A)",
+      "role": "collector",
+      "note": "Three collectors that filled Pool A with TW3zg3ha on 26 Nov. Addresses not recorded here."
+    },
+    {
+      "id": "group:poolA-27nov",
+      "label": "Pool A deposit, 27 Nov",
+      "role": "source",
+      "note": "60,000.513325 USDT paid into Pool A on 27 Nov at 06:20:54. Sender not recorded here."
+    },
+    {
+      "id": "group:poolB-collectors",
+      "label": "4 other collectors (Pool B)",
+      "role": "collector",
+      "members": [
+        "TMBfzWNDpL61meGqR3ETeWdKCSo5Mdcr4Q",
+        "TN4cLeBzZJnd3uigah7cWT1K62xyuFSY1R",
+        "TSPxHYwwMBLuSjYdpgv1ndt67hscJVWtfg",
+        "TJPAqFKLtFFRhggJM7TQaAocNN2tuiQyjc"
+      ],
+      "note": "Paid into Pool B in the same minute as the collector holding my funds."
+    },
+    {
+      "id": "group:poolG-senders-a",
+      "label": "5 senders",
+      "role": "source",
+      "note": "Five wallets that paid 3,857.418257 USDT into collector TPEhvo3Y on 4 Dec."
+    },
+    {
+      "id": "group:poolG-senders-b",
+      "label": "2 senders",
+      "role": "source",
+      "note": "Two wallets that paid 2,130.958244 USDT into collector TNJpnzpg on 4 Dec."
+    },
+    {
+      "id": "TW3zg3hapRAPHGcdsYnwQuXqsCUR6FpF7s",
+      "address": "TW3zg3hapRAPHGcdsYnwQuXqsCUR6FpF7s",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TJLuq35BM5JQnfnYazRFoPnc6LptYrPzyz",
+      "address": "TJLuq35BM5JQnfnYazRFoPnc6LptYrPzyz",
+      "label": "Collector (my funds)",
+      "role": "collector",
+      "mine": true,
+      "note": "Received my 11,764.45 USDT, then paid 11,965.595915 USDT into Pool B."
+    },
+    {
+      "id": "TMsvVKrLhfvqiqtofRXE99tXsDpfm4U5Kw",
+      "address": "TMsvVKrLhfvqiqtofRXE99tXsDpfm4U5Kw",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TYWnLvsZdRaKaQyrCr9qzPrtVEnT3gikt1",
+      "address": "TYWnLvsZdRaKaQyrCr9qzPrtVEnT3gikt1",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TUTLLBuiJtHP47X4SuJyEcZXxr9TMNC7H7",
+      "address": "TUTLLBuiJtHP47X4SuJyEcZXxr9TMNC7H7",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TDYECqs7upzrZqZnGbQQZCvuCAicED2abD",
+      "address": "TDYECqs7upzrZqZnGbQQZCvuCAicED2abD",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "address": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TWNWvZg4JyUsPFZQMefABMkDRfKndHJgMY",
+      "address": "TWNWvZg4JyUsPFZQMefABMkDRfKndHJgMY",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TPYMZBPx5nN44J7yX3AhC3hBhVHMWbZoBq",
+      "address": "TPYMZBPx5nN44J7yX3AhC3hBhVHMWbZoBq",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TRmbTtyvo36Evd6G77m6RhE6pmHvcETh9V",
+      "address": "TRmbTtyvo36Evd6G77m6RhE6pmHvcETh9V",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TBk2sf9YyUGd9LyHqbM2NT6RCtep9qjisd",
+      "address": "TBk2sf9YyUGd9LyHqbM2NT6RCtep9qjisd",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "address": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TQXfLNnPJd5kGtX11oqKJkLpBXxuwxvdfu",
+      "address": "TQXfLNnPJd5kGtX11oqKJkLpBXxuwxvdfu",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TXPeSKnuEogdmfbgPShbnGspajnGnxUfAw",
+      "address": "TXPeSKnuEogdmfbgPShbnGspajnGnxUfAw",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TFqjBRUyK7B7PqJvweuN8tAvVSZYwWvnjk",
+      "address": "TFqjBRUyK7B7PqJvweuN8tAvVSZYwWvnjk",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TMvbpEUK66s4yoXi3bkP9Li68Ux91Hmc3P",
+      "address": "TMvbpEUK66s4yoXi3bkP9Li68Ux91Hmc3P",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TMyVSv17bqDw3WkwQbt61kYVzxuJQmv6Rf",
+      "address": "TMyVSv17bqDw3WkwQbt61kYVzxuJQmv6Rf",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TTAjCejAqpuEaCD29Y487JRttfX2m1zpT2",
+      "address": "TTAjCejAqpuEaCD29Y487JRttfX2m1zpT2",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TPEhvo3YuSwzNdynMXn4UJ1PKu5n7svbNP",
+      "address": "TPEhvo3YuSwzNdynMXn4UJ1PKu5n7svbNP",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TK5VjKJvPkKqj1jHxFFQF7Cvn7jp9VCu1N",
+      "address": "TK5VjKJvPkKqj1jHxFFQF7Cvn7jp9VCu1N",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TTNENNdPbBZa5mn8W9RVSNzcZ3GeKws4py",
+      "address": "TTNENNdPbBZa5mn8W9RVSNzcZ3GeKws4py",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TNJpnzpg7qr8CJeu8fq6qJyT6yNuckc7oZ",
+      "address": "TNJpnzpg7qr8CJeu8fq6qJyT6yNuckc7oZ",
+      "label": "Collector",
+      "role": "collector"
+    },
+    {
+      "id": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "address": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "label": "Pool A",
+      "role": "pool",
+      "note": "Filled 26 and 27 Nov. Paid FixedFloat and the first USDD conversion."
+    },
+    {
+      "id": "TXR8F5vCT2rPWsd2R1MnSTk1R7EAFy3Mxt",
+      "address": "TXR8F5vCT2rPWsd2R1MnSTk1R7EAFy3Mxt",
+      "label": "Pool B",
+      "role": "pool",
+      "mine": true,
+      "note": "Filled 28 Nov. My funds passed through it. All paid into FixedFloat."
+    },
+    {
+      "id": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "address": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "label": "Pool C",
+      "role": "pool",
+      "note": "Filled 29 Nov. Emptied 2 Dec."
+    },
+    {
+      "id": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "address": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "label": "Pool D",
+      "role": "pool",
+      "note": "Filled 30 Nov. Moved into Pool F on 3 Dec."
+    },
+    {
+      "id": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "address": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "label": "Pool E",
+      "role": "pool",
+      "watch": true,
+      "note": "Filled 2 Dec at 02:05 by four collectors."
+    },
+    {
+      "id": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "address": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "label": "Pool F",
+      "role": "pool",
+      "watch": true,
+      "note": "Filled 2 Dec at 16:32 by four collectors. Took in all of Pool D on 3 Dec."
+    },
+    {
+      "id": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "address": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "label": "Pool G",
+      "role": "pool",
+      "watch": true,
+      "note": "Created 4 Dec at 16:24:15 and filled within 12 seconds by four collectors."
+    },
+    {
+      "id": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "address": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "label": "FixedFloat payer (Pool B)",
+      "role": "relay",
+      "mine": true,
+      "note": "Paid Pool B into FixedFloat in 14 orders on 28 Nov."
+    },
+    {
+      "id": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "address": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "label": "FixedFloat payer (Pool A)",
+      "role": "relay",
+      "note": "Paid 100,001 USDT into FixedFloat in 11 orders on 27 Nov."
+    },
+    {
+      "id": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "address": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "label": "FixedFloat payer 2 (Pool A)",
+      "role": "relay",
+      "note": "Paid 21,481 USDT into FixedFloat in 4 orders on 27 Nov and returned 78,519 USDT to Pool A."
+    },
+    {
+      "id": "TZGrqNNGHZQY94VvSNHPW6WTPRSppajGDz",
+      "address": "TZGrqNNGHZQY94VvSNHPW6WTPRSppajGDz",
+      "label": "Pass-through",
+      "role": "relay"
+    },
+    {
+      "id": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "address": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "label": "USDD converter 1",
+      "role": "relay",
+      "note": "Converted 181,799.1141 USDT to USDD through the USDD PSM on 29 Nov. Also took in 3,302.43 USDT from a SunSwap TRX swap."
+    },
+    {
+      "id": "TZHGWR9J5nn5EKq2Uc1FPi8EmVEmVpbgpm",
+      "address": "TZHGWR9J5nn5EKq2Uc1FPi8EmVEmVpbgpm",
+      "label": "USDD pass-through",
+      "role": "relay"
+    },
+    {
+      "id": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "address": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "label": "Holding wallet",
+      "role": "relay",
+      "watch": true,
+      "note": "Received Pool A funds and Pool B leftover TRX. Still holds USDT and about 54,131 TRX."
+    },
+    {
+      "id": "TCHZ4QVrYZPhCEqZije6utsYKmmtgJrVqX",
+      "address": "TCHZ4QVrYZPhCEqZije6utsYKmmtgJrVqX",
+      "label": "Pass-through",
+      "role": "relay"
+    },
+    {
+      "id": "TEHBw7rUB4Jy7g99hHxmUnjf4XeXcouawY",
+      "address": "TEHBw7rUB4Jy7g99hHxmUnjf4XeXcouawY",
+      "label": "TRX pass-through",
+      "role": "relay",
+      "note": "Funded by TEFQAdMS, then activated USDD converter 2."
+    },
+    {
+      "id": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "address": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "label": "USDD converter 2",
+      "role": "relay",
+      "note": "Converted 130,816.3934 USDT to USDD on 1 Dec. Also took in 64.07 USDT from two small senders."
+    },
+    {
+      "id": "TLcnpYfR6MxRZr2TodkscD4w9yRnCEY42U",
+      "address": "TLcnpYfR6MxRZr2TodkscD4w9yRnCEY42U",
+      "label": "USDD holding",
+      "role": "relay"
+    },
+    {
+      "id": "TV3KQfGEGAGyETT12eyijUqTvPHJAinJFH",
+      "address": "TV3KQfGEGAGyETT12eyijUqTvPHJAinJFH",
+      "label": "TRX pass-through",
+      "role": "relay"
+    },
+    {
+      "id": "TPNKNmd9pJomPPok1uPtWGGvQUVwmFXFvo",
+      "address": "TPNKNmd9pJomPPok1uPtWGGvQUVwmFXFvo",
+      "label": "TRX sweep wallet",
+      "role": "relay",
+      "note": "Received leftover TRX from both the Pool A line and Pool C, which ties them together."
+    },
+    {
+      "id": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "address": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "label": "Pool C distributor",
+      "role": "relay",
+      "note": "Paid Pool C out in nine transfers on 2 Dec."
+    },
+    {
+      "id": "TGc4VbY2hRovMYBsovHtYaEmugsGHZi3K9",
+      "address": "TGc4VbY2hRovMYBsovHtYaEmugsGHZi3K9",
+      "label": "Holding wallet (Pool C)",
+      "role": "relay",
+      "watch": true,
+      "note": "Received 29,764.473 USDT of Pool C, then 96.23 TRX for fees from the same sender."
+    },
+    {
+      "id": "TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h",
+      "address": "TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h",
+      "label": "Recipient of 3,000 USDT",
+      "role": "relay",
+      "watch": true,
+      "uncertain": true,
+      "note": "Received 3,000 USDT from the Pool C distributor. It got no fee money, so it may not belong to the group."
+    },
+    {
+      "id": "group:poolC-small",
+      "label": "2 small payouts",
+      "role": "service",
+      "members": [
+        "TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY",
+        "TKtJgLEmAkqZ2Tuj3eBnqJKkeCHbghAx62"
+      ],
+      "note": "600 USDT passed through two one-time addresses to TMXawuHt and TKtJgLEm."
+    },
+    {
+      "id": "TA1bAKBve9SphG947EEiEZa43nx5qpQbbF",
+      "address": "TA1bAKBve9SphG947EEiEZa43nx5qpQbbF",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TXSxwwnjFSFZsUWDbLS3Gb2SbJKkyPkqto",
+      "address": "TXSxwwnjFSFZsUWDbLS3Gb2SbJKkyPkqto",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TAmZiCBULQd5SgaJRVTBqUXPiMrYL6nZut",
+      "address": "TAmZiCBULQd5SgaJRVTBqUXPiMrYL6nZut",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TSgYQQLuguRR7Jp9F4noSe5RjufpXbdzgM",
+      "address": "TSgYQQLuguRR7Jp9F4noSe5RjufpXbdzgM",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TLk4ER8G1TbZNL7nkcAgDuforYF5ubMZ6A",
+      "address": "TLk4ER8G1TbZNL7nkcAgDuforYF5ubMZ6A",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TAWwcHptYcy7GXepB74KKxfV25Mi2PnzJT",
+      "address": "TAWwcHptYcy7GXepB74KKxfV25Mi2PnzJT",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TS1HDGP8Fgzr6J81JBEL9dXgcY1PUXWWhU",
+      "address": "TS1HDGP8Fgzr6J81JBEL9dXgcY1PUXWWhU",
+      "label": "One-time address",
+      "role": "relay",
+      "note": "Received a Pool C payout and forwarded it within minutes."
+    },
+    {
+      "id": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+      "address": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+      "label": "FixedFloat",
+      "role": "service",
+      "note": "FixedFloat hot wallet. 29 orders, 251,121.59 USDT. Payout coin and addresses are known only to FixedFloat."
+    },
+    {
+      "id": "TLfBXJjA4Z4nHxqzegFZQDtyPed2TWPUft",
+      "address": "TLfBXJjA4Z4nHxqzegFZQDtyPed2TWPUft",
+      "label": "USDD hub 1",
+      "role": "service",
+      "note": "Mixed the group's USDD with about 4.06 million USDD from 15 other wallets, then paid it on."
+    },
+    {
+      "id": "TSkLW4iV9dqT3BfzBQhLLr1xCJXdzPPviX",
+      "address": "TSkLW4iV9dqT3BfzBQhLLr1xCJXdzPPviX",
+      "label": "USDD hub 2",
+      "role": "service",
+      "note": "Took in 1,285,613.31 USDD from 13 wallets on 2 Dec and paid out USDT and USDD. Looks like an over-the-counter desk."
+    },
+    {
+      "id": "TBP2rNp6aZXJ7RUMqh21FpZGWXvyYUEfDL",
+      "address": "TBP2rNp6aZXJ7RUMqh21FpZGWXvyYUEfDL",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Busy unlabeled wallet. Five one-time addresses forwarded 3,200 USDT of Pool C to it."
+    },
+    {
+      "id": "TZG47zhb8kcriWQ2rE719yHs1KqgzwMrvF",
+      "address": "TZG47zhb8kcriWQ2rE719yHs1KqgzwMrvF",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Very busy unlabeled wallet. Paid USDT into both USDD converters."
+    },
+    {
+      "id": "TFcGRibu5hZYa3ma17SD7ZVvGnB5XSXJ9t",
+      "address": "TFcGRibu5hZYa3ma17SD7ZVvGnB5XSXJ9t",
+      "label": "Service wallet",
+      "role": "service"
+    },
+    {
+      "id": "TY3mk1xNTpgW5MKLJo1P52Q2Xb7qMQ2qhc",
+      "address": "TY3mk1xNTpgW5MKLJo1P52Q2Xb7qMQ2qhc",
+      "label": "Sender",
+      "role": "source",
+      "note": "Collected whole-number payments for days, then paid 19,639.99 USDT into USDD converter 2."
+    },
+    {
+      "id": "TNkwNyP15SMzRiaa14HKH5H4ScYt61toky",
+      "address": "TNkwNyP15SMzRiaa14HKH5H4ScYt61toky",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Busy wallet taking many small deposits. Paid 14,609.08 USDT into USDD converter 2."
+    },
+    {
+      "id": "TV93muuGFyqQLM3fgc82vivUDbjojDfCox",
+      "address": "TV93muuGFyqQLM3fgc82vivUDbjojDfCox",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TT9ZAnE3yfQUJ6mLFtP8X41cmeNgyFUUwN",
+      "address": "TT9ZAnE3yfQUJ6mLFtP8X41cmeNgyFUUwN",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TLoGaaM9W29zWYtMCXQyn3mLiYXZvrzsFH",
+      "address": "TLoGaaM9W29zWYtMCXQyn3mLiYXZvrzsFH",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TD7XYQEu9vostsRTPuFFFJvNeDdqUdLJ3K",
+      "address": "TD7XYQEu9vostsRTPuFFFJvNeDdqUdLJ3K",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TXhnoM6RXxcG2xACrUyrXnQt7NsCyZfgq3",
+      "address": "TXhnoM6RXxcG2xACrUyrXnQt7NsCyZfgq3",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TKtYBgrsYPLR1JXJoTsZUe5K7BTnBUqppc",
+      "address": "TKtYBgrsYPLR1JXJoTsZUe5K7BTnBUqppc",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TZ3W3h7mR7hzgfktfHDtEHk6ZwbvBeVwuF",
+      "address": "TZ3W3h7mR7hzgfktfHDtEHk6ZwbvBeVwuF",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TSMnwqRhf6pL7jfP3MkD9Fkz6yeeRkSoLX",
+      "address": "TSMnwqRhf6pL7jfP3MkD9Fkz6yeeRkSoLX",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TUL3emd4D6biBoqZC6rYVsExXQPWtXuSYe",
+      "address": "TUL3emd4D6biBoqZC6rYVsExXQPWtXuSYe",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TXPAgH8Ecqtfhst2ho3zs6AbABzsLrTXko",
+      "address": "TXPAgH8Ecqtfhst2ho3zs6AbABzsLrTXko",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TEzYEbnPgeHkQMvV9H1kTR7pQwX7DVx3dM",
+      "address": "TEzYEbnPgeHkQMvV9H1kTR7pQwX7DVx3dM",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TSFT3F2R9a9Hqya5Z6j1kS35219JGV1NTv",
+      "address": "TSFT3F2R9a9Hqya5Z6j1kS35219JGV1NTv",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TH3HSAv7HEYEfaMLEUdibgkpxjTP6sFUxm",
+      "address": "TH3HSAv7HEYEfaMLEUdibgkpxjTP6sFUxm",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TFvLsjm77ui2qn1Kjx1bZ43J5NhjkYb7Nb",
+      "address": "TFvLsjm77ui2qn1Kjx1bZ43J5NhjkYb7Nb",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TVwb1xszrNpCJamFEtF3BswdkoepYahuW1",
+      "address": "TVwb1xszrNpCJamFEtF3BswdkoepYahuW1",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TPoqgKDSvaou7zXm9SQt2fhHXZbFMWP15M",
+      "address": "TPoqgKDSvaou7zXm9SQt2fhHXZbFMWP15M",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TGVAGEJi7SqLvnGcgvvoSRLqABgjviPJeZ",
+      "address": "TGVAGEJi7SqLvnGcgvvoSRLqABgjviPJeZ",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "THmeX748gdA9too9H5GsUauhfPik4edG4B",
+      "address": "THmeX748gdA9too9H5GsUauhfPik4edG4B",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TZ7ruTM54nLhrgVjeEygZs8nAUVjGv9g1X",
+      "address": "TZ7ruTM54nLhrgVjeEygZs8nAUVjGv9g1X",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TL639CRqLMzFn3LTmReJCCCHDAakp3rXCv",
+      "address": "TL639CRqLMzFn3LTmReJCCCHDAakp3rXCv",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TFRhF3bT3sfAsNgySmKbxRSx5oQdsMnKZr",
+      "address": "TFRhF3bT3sfAsNgySmKbxRSx5oQdsMnKZr",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TUQJvziUvULAWv6A71GdjnBmSnF3TLsgpW",
+      "address": "TUQJvziUvULAWv6A71GdjnBmSnF3TLsgpW",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TRFPfvkQnmtnxUWxHQNNU5asXmuMMwGb8V",
+      "address": "TRFPfvkQnmtnxUWxHQNNU5asXmuMMwGb8V",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TUTgvrJiSJHxF1QRxqrrDoZ3h4CY8Ej9i9",
+      "address": "TUTgvrJiSJHxF1QRxqrrDoZ3h4CY8Ej9i9",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TTozfy7G4jRTk2BdZLwfxUEaCYSvHXUqta",
+      "address": "TTozfy7G4jRTk2BdZLwfxUEaCYSvHXUqta",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TRT3wqCqwYeHkXDNJ49JVQ4erSbCipX9zy",
+      "address": "TRT3wqCqwYeHkXDNJ49JVQ4erSbCipX9zy",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TDvkEp4zTKKgEZ631LG2eRREhi5unbAzFi",
+      "address": "TDvkEp4zTKKgEZ631LG2eRREhi5unbAzFi",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TDhkcAAKKGN4V9qxsuM4eLE9nZPw2YMuPd",
+      "address": "TDhkcAAKKGN4V9qxsuM4eLE9nZPw2YMuPd",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    },
+    {
+      "id": "TTBAhK9NTEKxs7LAzUMqh7GQuqUtd98NMk",
+      "address": "TTBAhK9NTEKxs7LAzUMqh7GQuqUtd98NMk",
+      "label": "FixedFloat deposit address",
+      "role": "service",
+      "hidden": true
+    }
+  ],
+  "transfers": [
+    {
+      "id": "4b0159a0cdff38972f792177b866f7853d2016a612fecfb50f69aa3b455a2e20",
+      "time": "2026-11-26T16:48:51Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TW3zg3hapRAPHGcdsYnwQuXqsCUR6FpF7s",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "4b0159a0cdff38972f792177b866f7853d2016a612fecfb50f69aa3b455a2e20"
+    },
+    {
+      "id": "agg-003",
+      "time": "2026-11-26T16:48:57Z",
+      "from": "group:poolA-collectors",
+      "to": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "amount": "172159.21",
+      "token": "USDT",
+      "tag": "sweep",
+      "count": 3,
+      "approx": true,
+      "note": "Pool A took in 207,572.54 USDT from four collectors between 16:48:57 and 16:49:00."
+    },
+    {
+      "id": "da99cb7189c0b3a3e69c026fc03a3f1dc6fcb31d07f893e41158b054b7b3d2d9",
+      "time": "2026-11-26T16:49:00Z",
+      "from": "TW3zg3hapRAPHGcdsYnwQuXqsCUR6FpF7s",
+      "to": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "amount": "35413.327684",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "da99cb7189c0b3a3e69c026fc03a3f1dc6fcb31d07f893e41158b054b7b3d2d9"
+    },
+    {
+      "id": "agg-004",
+      "time": "2026-11-27T06:20:54Z",
+      "from": "group:poolA-27nov",
+      "to": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "amount": "60000.513325",
+      "token": "USDT",
+      "tag": "sweep"
+    },
+    {
+      "id": "9fab6f4cc2a70cf80efcf24738c73352d1b5d499bf68502b703e6bb53f1bc2c7",
+      "time": "2026-11-27T06:38:54Z",
+      "from": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "to": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "9fab6f4cc2a70cf80efcf24738c73352d1b5d499bf68502b703e6bb53f1bc2c7"
+    },
+    {
+      "id": "25a3cad76521f1c3ae0229a653ec192d87411c59ca4ec1fe93dc8390aa5ee28d",
+      "time": "2026-11-27T06:44:18Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TVwb1xszrNpCJamFEtF3BswdkoepYahuW1",
+      "amount": "3852",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "25a3cad76521f1c3ae0229a653ec192d87411c59ca4ec1fe93dc8390aa5ee28d",
+      "show": "timeline"
+    },
+    {
+      "id": "agg-031",
+      "time": "2026-11-27T06:44:18Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+      "amount": "100001",
+      "token": "USDT",
+      "tag": "deposit",
+      "count": 11,
+      "show": "graph",
+      "note": "11 orders through one-time deposit addresses, each forwarded to FixedFloat within 90 seconds."
+    },
+    {
+      "id": "a74d50ef1470d1510d3e3459b8e8959a8cbb6b310b7736bfb54e37017bb30250",
+      "time": "2026-11-27T06:49:48Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TPoqgKDSvaou7zXm9SQt2fhHXZbFMWP15M",
+      "amount": "6850",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "a74d50ef1470d1510d3e3459b8e8959a8cbb6b310b7736bfb54e37017bb30250",
+      "show": "timeline"
+    },
+    {
+      "id": "9bd41fc141fb1b0296c1e78ae9813256754a739b93a44102167d504c1d041818",
+      "time": "2026-11-27T06:51:06Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TGVAGEJi7SqLvnGcgvvoSRLqABgjviPJeZ",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "9bd41fc141fb1b0296c1e78ae9813256754a739b93a44102167d504c1d041818",
+      "show": "timeline"
+    },
+    {
+      "id": "9637c698b9c0a21d1323ff701770c125417515f7632421c3626cec61b24dacfd",
+      "time": "2026-11-27T06:52:39Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "THmeX748gdA9too9H5GsUauhfPik4edG4B",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "9637c698b9c0a21d1323ff701770c125417515f7632421c3626cec61b24dacfd",
+      "show": "timeline"
+    },
+    {
+      "id": "b52ec05b42991d3596871943f80465b62a3ae225302ea33328b81a50e083550c",
+      "time": "2026-11-27T06:53:24Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TZ7ruTM54nLhrgVjeEygZs8nAUVjGv9g1X",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "b52ec05b42991d3596871943f80465b62a3ae225302ea33328b81a50e083550c",
+      "show": "timeline"
+    },
+    {
+      "id": "dabd25effaaab8edc4f8ddef9cc1d49311c0665d0a95eed21c47c459634f5ef7",
+      "time": "2026-11-27T06:54:00Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TL639CRqLMzFn3LTmReJCCCHDAakp3rXCv",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "dabd25effaaab8edc4f8ddef9cc1d49311c0665d0a95eed21c47c459634f5ef7",
+      "show": "timeline"
+    },
+    {
+      "id": "b7f1e5d89dd141a5a5270d8eadd94dbe6bbc62b0864af4b8d6701cdc0888737b",
+      "time": "2026-11-27T06:54:42Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TFRhF3bT3sfAsNgySmKbxRSx5oQdsMnKZr",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "b7f1e5d89dd141a5a5270d8eadd94dbe6bbc62b0864af4b8d6701cdc0888737b",
+      "show": "timeline"
+    },
+    {
+      "id": "59bdaa985e96cba364ac0947f99158041527e0c1de82e6ccd7a0004f7b096704",
+      "time": "2026-11-27T06:55:57Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TUQJvziUvULAWv6A71GdjnBmSnF3TLsgpW",
+      "amount": "9299",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "59bdaa985e96cba364ac0947f99158041527e0c1de82e6ccd7a0004f7b096704",
+      "show": "timeline"
+    },
+    {
+      "id": "a532ab711ababc3a1fc7c98eacfec89dc5fcc42456ab7c44cb1e742c1fb2f61d",
+      "time": "2026-11-27T06:56:33Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TRFPfvkQnmtnxUWxHQNNU5asXmuMMwGb8V",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "a532ab711ababc3a1fc7c98eacfec89dc5fcc42456ab7c44cb1e742c1fb2f61d",
+      "show": "timeline"
+    },
+    {
+      "id": "5425ff89fffde8e4e0cab9f57859604ef513b4a56b637e1d86fa24b5c7c15b46",
+      "time": "2026-11-27T06:57:18Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TUTgvrJiSJHxF1QRxqrrDoZ3h4CY8Ej9i9",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "5425ff89fffde8e4e0cab9f57859604ef513b4a56b637e1d86fa24b5c7c15b46",
+      "show": "timeline"
+    },
+    {
+      "id": "81001537b7fd9b57b9627f8189edef856d7db5bdd47a707f8e585c3619965c64",
+      "time": "2026-11-27T06:58:06Z",
+      "from": "TD1RxhD9RqTVgEXDMY72rXEXKnE9m6NXbH",
+      "to": "TTozfy7G4jRTk2BdZLwfxUEaCYSvHXUqta",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "81001537b7fd9b57b9627f8189edef856d7db5bdd47a707f8e585c3619965c64",
+      "show": "timeline"
+    },
+    {
+      "id": "8a5f5dd1510ecd841a8e7f87386ce901fa48f3652c5038829225269c56c356cd",
+      "time": "2026-11-27T10:40:48Z",
+      "from": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "to": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "8a5f5dd1510ecd841a8e7f87386ce901fa48f3652c5038829225269c56c356cd"
+    },
+    {
+      "id": "7f823436601f25b387ccc762b9a86c44dea50354cc763fc9530e1ad82330d730",
+      "time": "2026-11-27T10:44:27Z",
+      "from": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "to": "TRT3wqCqwYeHkXDNJ49JVQ4erSbCipX9zy",
+      "amount": "3855",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "7f823436601f25b387ccc762b9a86c44dea50354cc763fc9530e1ad82330d730",
+      "show": "timeline"
+    },
+    {
+      "id": "agg-043",
+      "time": "2026-11-27T10:44:27Z",
+      "from": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "to": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+      "amount": "21481",
+      "token": "USDT",
+      "tag": "deposit",
+      "count": 4,
+      "show": "graph",
+      "note": "4 orders through one-time deposit addresses, each forwarded to FixedFloat within 90 seconds."
+    },
+    {
+      "id": "e3d8197c82eda01c2bc67e1c1c58e7fb2d6fa80609c6de4039c52f57ea7cebce",
+      "time": "2026-11-27T10:46:06Z",
+      "from": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "to": "TDvkEp4zTKKgEZ631LG2eRREhi5unbAzFi",
+      "amount": "2359",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "e3d8197c82eda01c2bc67e1c1c58e7fb2d6fa80609c6de4039c52f57ea7cebce",
+      "show": "timeline"
+    },
+    {
+      "id": "60b7df5f27dc0d850e8c65e1075377c787a303346ab14a8d376986401dfff717",
+      "time": "2026-11-27T10:50:15Z",
+      "from": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "to": "TDhkcAAKKGN4V9qxsuM4eLE9nZPw2YMuPd",
+      "amount": "5267",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "60b7df5f27dc0d850e8c65e1075377c787a303346ab14a8d376986401dfff717",
+      "show": "timeline"
+    },
+    {
+      "id": "480c986f650ba74a4613ea63d4ca51d8e5599dbc391f573eb9c901c73b05f578",
+      "time": "2026-11-27T10:52:30Z",
+      "from": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "to": "TTBAhK9NTEKxs7LAzUMqh7GQuqUtd98NMk",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "480c986f650ba74a4613ea63d4ca51d8e5599dbc391f573eb9c901c73b05f578",
+      "show": "timeline"
+    },
+    {
+      "id": "agg-007",
+      "time": "2026-11-27T19:29:15Z",
+      "from": "TNdg7YQjbxjDGHtC6JAPmEF9qsPbtYRNC7",
+      "to": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "amount": "78519",
+      "token": "USDT",
+      "tag": "return",
+      "show": "timeline"
+    },
+    {
+      "id": "92ce1e097e0c7ffdb99ef39cb6691a03de85e5b866e1942f8970655865c97215",
+      "time": "2026-11-28T00:00:48Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TFLpEY3KryHM5usENha5spEY2izpSqPjs2",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "92ce1e097e0c7ffdb99ef39cb6691a03de85e5b866e1942f8970655865c97215",
+      "path": "mine"
+    },
+    {
+      "id": "dcd5140140b9ce28c7b70802687aca406c09976a18dab130b2b8d6cd51fecb20",
+      "time": "2026-11-28T00:01:03Z",
+      "from": "TFLpEY3KryHM5usENha5spEY2izpSqPjs2",
+      "to": "TJLuq35BM5JQnfnYazRFoPnc6LptYrPzyz",
+      "amount": "11764.45",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "dcd5140140b9ce28c7b70802687aca406c09976a18dab130b2b8d6cd51fecb20",
+      "path": "mine",
+      "note": "Energy for this transfer was delegated by TUi5qPcj at 00:00:57."
+    },
+    {
+      "id": "agg-008",
+      "time": "2026-11-28T11:05:33Z",
+      "from": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "to": "TZGrqNNGHZQY94VvSNHPW6WTPRSppajGDz",
+      "amount": "133843.0501",
+      "token": "USDT",
+      "tag": "move"
+    },
+    {
+      "id": "agg-013",
+      "time": "2026-11-28T16:19:33Z",
+      "from": "group:poolB-collectors",
+      "to": "TXR8F5vCT2rPWsd2R1MnSTk1R7EAFy3Mxt",
+      "amount": "117672.994085",
+      "token": "USDT",
+      "tag": "sweep",
+      "count": 4
+    },
+    {
+      "id": "b2b9609880adf2359e6f32b4aa187809104766860d9cc019faa4c672178a3f6c",
+      "time": "2026-11-28T16:19:33Z",
+      "from": "TJLuq35BM5JQnfnYazRFoPnc6LptYrPzyz",
+      "to": "TXR8F5vCT2rPWsd2R1MnSTk1R7EAFy3Mxt",
+      "amount": "11965.595915",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "b2b9609880adf2359e6f32b4aa187809104766860d9cc019faa4c672178a3f6c",
+      "path": "mine"
+    },
+    {
+      "id": "d6c1ee4bb4b27464c15a59a7c10c42189761ead5b205a232f683c18cdec32828",
+      "time": "2026-11-28T18:21:57Z",
+      "from": "TXR8F5vCT2rPWsd2R1MnSTk1R7EAFy3Mxt",
+      "to": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "amount": "129638.59",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "d6c1ee4bb4b27464c15a59a7c10c42189761ead5b205a232f683c18cdec32828",
+      "path": "mine"
+    },
+    {
+      "id": "agg-016",
+      "time": "2026-11-28T18:25:45Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+      "amount": "129639.59",
+      "token": "USDT",
+      "tag": "deposit",
+      "count": 14,
+      "show": "graph",
+      "path": "mine",
+      "note": "14 orders through one-time deposit addresses, each forwarded to FixedFloat within 90 seconds."
+    },
+    {
+      "id": "d87e7249c70d18bfa81679c2ef52912f4a16df59ef236422abbcbf4964248f5b",
+      "time": "2026-11-28T18:25:45Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TV93muuGFyqQLM3fgc82vivUDbjojDfCox",
+      "amount": "5638.59",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "d87e7249c70d18bfa81679c2ef52912f4a16df59ef236422abbcbf4964248f5b",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "d5cb7c1283c6b22c93173b09e7adc232920b8489df059665df87f397348e5fac",
+      "time": "2026-11-28T18:27:15Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TT9ZAnE3yfQUJ6mLFtP8X41cmeNgyFUUwN",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "d5cb7c1283c6b22c93173b09e7adc232920b8489df059665df87f397348e5fac",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "ae65264969769dd500ea3f19b2e7d7560c13f136248eb1fb41f66760683b7e6a",
+      "time": "2026-11-28T18:28:30Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TLoGaaM9W29zWYtMCXQyn3mLiYXZvrzsFH",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "ae65264969769dd500ea3f19b2e7d7560c13f136248eb1fb41f66760683b7e6a",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "4d30aeb9874a8b6bc69be9f74b1df9cfe7974e7ec556a0b2d0bba033f9c49b75",
+      "time": "2026-11-28T18:29:18Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TD7XYQEu9vostsRTPuFFFJvNeDdqUdLJ3K",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "4d30aeb9874a8b6bc69be9f74b1df9cfe7974e7ec556a0b2d0bba033f9c49b75",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "630d256d32805b4d72db6521a419a74047d471807633895e6e81b5c44988638b",
+      "time": "2026-11-28T18:29:57Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TXhnoM6RXxcG2xACrUyrXnQt7NsCyZfgq3",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "630d256d32805b4d72db6521a419a74047d471807633895e6e81b5c44988638b",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "1dcac7c37c7ff5bf98fe5383cae373bd989fae6667c413fad0d31db3b8f91827",
+      "time": "2026-11-28T18:30:51Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TKtYBgrsYPLR1JXJoTsZUe5K7BTnBUqppc",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "1dcac7c37c7ff5bf98fe5383cae373bd989fae6667c413fad0d31db3b8f91827",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "9a3a305605dcb357afde5fa44ed3691a8e002179ea1737f09c512b41151cb792",
+      "time": "2026-11-28T18:31:57Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TZ3W3h7mR7hzgfktfHDtEHk6ZwbvBeVwuF",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "9a3a305605dcb357afde5fa44ed3691a8e002179ea1737f09c512b41151cb792",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "64cd0537a1d6467a60c397f2e165dcf84bbcff3b04c1d51d94a64b17e995873f",
+      "time": "2026-11-28T18:33:30Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TSMnwqRhf6pL7jfP3MkD9Fkz6yeeRkSoLX",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "64cd0537a1d6467a60c397f2e165dcf84bbcff3b04c1d51d94a64b17e995873f",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "7eb0553ad64751be0c5b2556cb5f84f838b11f44600343a065dbe4c889d5109e",
+      "time": "2026-11-28T18:34:36Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TUL3emd4D6biBoqZC6rYVsExXQPWtXuSYe",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "7eb0553ad64751be0c5b2556cb5f84f838b11f44600343a065dbe4c889d5109e",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "ff777cbba660a0165a70a13fa5a0aa538140869d669062c0429ce828af293024",
+      "time": "2026-11-28T18:35:42Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TXPAgH8Ecqtfhst2ho3zs6AbABzsLrTXko",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "ff777cbba660a0165a70a13fa5a0aa538140869d669062c0429ce828af293024",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "dc81e5d51391b5aacd88a3f9d034dd1f6b5b448ad736e82ae59feae79daf4b93",
+      "time": "2026-11-28T18:36:24Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TEzYEbnPgeHkQMvV9H1kTR7pQwX7DVx3dM",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "dc81e5d51391b5aacd88a3f9d034dd1f6b5b448ad736e82ae59feae79daf4b93",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "a31bf0168973e90f3737b2a5fb5eccfc868358be54207ba36850962563a0581a",
+      "time": "2026-11-28T18:37:21Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TSFT3F2R9a9Hqya5Z6j1kS35219JGV1NTv",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "a31bf0168973e90f3737b2a5fb5eccfc868358be54207ba36850962563a0581a",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "8af3470ad1a09cafdcacfbfd21657df973df3bda1b54094540cdd8175f0fea57",
+      "time": "2026-11-28T18:38:06Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TH3HSAv7HEYEfaMLEUdibgkpxjTP6sFUxm",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "8af3470ad1a09cafdcacfbfd21657df973df3bda1b54094540cdd8175f0fea57",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "9afe3587b5a010247f74e267db9bd249e30aee44072252c3615753bd74bf92d5",
+      "time": "2026-11-28T18:38:57Z",
+      "from": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
+      "to": "TFvLsjm77ui2qn1Kjx1bZ43J5NhjkYb7Nb",
+      "amount": "4001",
+      "token": "USDT",
+      "tag": "deposit",
+      "hash": "9afe3587b5a010247f74e267db9bd249e30aee44072252c3615753bd74bf92d5",
+      "show": "timeline",
+      "path": "mine"
+    },
+    {
+      "id": "4da98b632e1f1caaf5f48f040a633e663f2248ba3041c9eb30f35007177c0592",
+      "time": "2026-11-29T01:08:36Z",
+      "from": "TXR8F5vCT2rPWsd2R1MnSTk1R7EAFy3Mxt",
+      "to": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "amount": "2120.026953",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "4da98b632e1f1caaf5f48f040a633e663f2248ba3041c9eb30f35007177c0592",
+      "note": "Pool B leftover TRX."
+    },
+    {
+      "id": "77a073e56759fb890906c1851f6b4aef45ffd4e17fb9a2d5a62a92491a057837",
+      "time": "2026-11-29T01:08:42Z",
+      "from": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
+      "to": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "amount": "12250.004855",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "77a073e56759fb890906c1851f6b4aef45ffd4e17fb9a2d5a62a92491a057837"
+    },
+    {
+      "id": "agg-048",
+      "time": "2026-11-29T07:17:27Z",
+      "from": "TZGrqNNGHZQY94VvSNHPW6WTPRSppajGDz",
+      "to": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "amount": "133843.0501",
+      "token": "USDT",
+      "tag": "move"
+    },
+    {
+      "id": "agg-049",
+      "time": "2026-11-29T07:34:00Z",
+      "from": "TZG47zhb8kcriWQ2rE719yHs1KqgzwMrvF",
+      "to": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "amount": "31750.23",
+      "token": "USDT",
+      "tag": "move",
+      "approx": true,
+      "note": "Several transfers between 07:34 and 07:44."
+    },
+    {
+      "id": "agg-050",
+      "time": "2026-11-29T07:34:00Z",
+      "from": "TFcGRibu5hZYa3ma17SD7ZVvGnB5XSXJ9t",
+      "to": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "amount": "12903.4",
+      "token": "USDT",
+      "tag": "move",
+      "approx": true,
+      "note": "Several transfers between 07:34 and 07:44."
+    },
+    {
+      "id": "260053a7838821125302185142fdc0be39cbd74fa467b6d901c6e85e23b0d1c7",
+      "time": "2026-11-29T07:52:51Z",
+      "from": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "to": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "amount": "181799.1141",
+      "token": "USDT",
+      "tag": "convert",
+      "hash": "260053a7838821125302185142fdc0be39cbd74fa467b6d901c6e85e23b0d1c7",
+      "show": "timeline",
+      "note": "USDT converted to USDD through the USDD PSM."
+    },
+    {
+      "id": "agg-052",
+      "time": "2026-11-29T07:52:51Z",
+      "from": "TXScHpmx3Nvo37FvyudJrSZUja3vfA5r9L",
+      "to": "TZHGWR9J5nn5EKq2Uc1FPi8EmVEmVpbgpm",
+      "amount": "181799.1141",
+      "token": "USDD",
+      "tag": "move",
+      "approx": true,
+      "note": "Time not recorded. After the conversion at 07:52:51."
+    },
+    {
+      "id": "bd7fbc2f458571420903357fd0812da94546a269ed79f0f07faf47fd8480f288",
+      "time": "2026-11-29T08:59:30Z",
+      "from": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "to": "TCHZ4QVrYZPhCEqZije6utsYKmmtgJrVqX",
+      "amount": "10564.373",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "bd7fbc2f458571420903357fd0812da94546a269ed79f0f07faf47fd8480f288"
+    },
+    {
+      "id": "c4ad09dd821f5f521e6d1a215523953330d43a17ba4ee8276a6507288a2abd4d",
+      "time": "2026-11-29T12:48:12Z",
+      "from": "TZHGWR9J5nn5EKq2Uc1FPi8EmVEmVpbgpm",
+      "to": "TLfBXJjA4Z4nHxqzegFZQDtyPed2TWPUft",
+      "amount": "181799.1141",
+      "token": "USDD",
+      "tag": "move",
+      "hash": "c4ad09dd821f5f521e6d1a215523953330d43a17ba4ee8276a6507288a2abd4d"
+    },
+    {
+      "id": "7a9f47150dc14eb8162213a800f22fe0fdb8824f170d2a708f3cd97898b31beb",
+      "time": "2026-11-29T13:07:45Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TFSQ44uuNrQy3T8SCUijX3RZBN4tUuRfpf",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "7a9f47150dc14eb8162213a800f22fe0fdb8824f170d2a708f3cd97898b31beb"
+    },
+    {
+      "id": "b817964c7333158da73af2459b41a056f9bc5a166d4280e105630a872365401f",
+      "time": "2026-11-29T13:08:00Z",
+      "from": "TFSQ44uuNrQy3T8SCUijX3RZBN4tUuRfpf",
+      "to": "TUTLLBuiJtHP47X4SuJyEcZXxr9TMNC7H7",
+      "amount": "1000.593073",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "b817964c7333158da73af2459b41a056f9bc5a166d4280e105630a872365401f"
+    },
+    {
+      "id": "9f8ad1b199a1ab17883e51ad94a966b9698425fee58e11b5b1abbd6d78845427",
+      "time": "2026-11-29T16:00:54Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TK9Ai7puYVcGwa4YZRSsXdfngsLEAWhTRi",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "9f8ad1b199a1ab17883e51ad94a966b9698425fee58e11b5b1abbd6d78845427"
+    },
+    {
+      "id": "37fb0716b7e58b3f43f13e049fa2cd1ab4a163607055255081cdade5035d4b34",
+      "time": "2026-11-29T16:01:06Z",
+      "from": "TK9Ai7puYVcGwa4YZRSsXdfngsLEAWhTRi",
+      "to": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "amount": "96.053997",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "37fb0716b7e58b3f43f13e049fa2cd1ab4a163607055255081cdade5035d4b34"
+    },
+    {
+      "id": "2696d0dbf452ef6bdf2e61042f2ecc1145617b605a5517d4841eb1672046927b",
+      "time": "2026-11-29T16:56:42Z",
+      "from": "TV1ewNiwaJXYV2Ph1rusZQh2BhM1xqWgKX",
+      "to": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "amount": "2956.294466",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "2696d0dbf452ef6bdf2e61042f2ecc1145617b605a5517d4841eb1672046927b"
+    },
+    {
+      "id": "73c13d04bea7cea383b6360c91ae4918f771d5b6cf05a8047be60c3f43024fc2",
+      "time": "2026-11-29T21:48:33Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TDYECqs7upzrZqZnGbQQZCvuCAicED2abD",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "73c13d04bea7cea383b6360c91ae4918f771d5b6cf05a8047be60c3f43024fc2"
+    },
+    {
+      "id": "8f1e2278d094c6662f4793b68119627d76ceb3fde5af6b55f108f2f67ec81272",
+      "time": "2026-11-29T21:48:39Z",
+      "from": "TMsvVKrLhfvqiqtofRXE99tXsDpfm4U5Kw",
+      "to": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "amount": "30125.756318",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "8f1e2278d094c6662f4793b68119627d76ceb3fde5af6b55f108f2f67ec81272"
+    },
+    {
+      "id": "463ab5f635bd949d03e28ec9417611d47e42a32b895c0a5d4dce62481e1b86cb",
+      "time": "2026-11-29T21:48:42Z",
+      "from": "TDYECqs7upzrZqZnGbQQZCvuCAicED2abD",
+      "to": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "amount": "1912.610439",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "463ab5f635bd949d03e28ec9417611d47e42a32b895c0a5d4dce62481e1b86cb"
+    },
+    {
+      "id": "751ad6e6176b1a3459d7aeac61ec59cce5a1d8628826649f667395209813443b",
+      "time": "2026-11-29T21:48:42Z",
+      "from": "TUTLLBuiJtHP47X4SuJyEcZXxr9TMNC7H7",
+      "to": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "amount": "1531.198918",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "751ad6e6176b1a3459d7aeac61ec59cce5a1d8628826649f667395209813443b"
+    },
+    {
+      "id": "cce3144a8213edd9d7dc9c744012d8a90a05aa960934117f496072143f12c870",
+      "time": "2026-11-29T21:48:42Z",
+      "from": "TYWnLvsZdRaKaQyrCr9qzPrtVEnT3gikt1",
+      "to": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "amount": "2992.407651",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "cce3144a8213edd9d7dc9c744012d8a90a05aa960934117f496072143f12c870"
+    },
+    {
+      "id": "93a3959d3a31e7859d0349ee9681b84239a1285d6c1ce9275095fbee099d5a15",
+      "time": "2026-11-29T22:03:36Z",
+      "from": "TDCFNg8QDezGZ8Kf7U7FHD9VyJGdNjGvLA",
+      "to": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "amount": "161.870973",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "93a3959d3a31e7859d0349ee9681b84239a1285d6c1ce9275095fbee099d5a15"
+    },
+    {
+      "id": "719f45f596081e8b9f67bd33f6d8387ac419cb0b9310c68e89081b4bf8614a84",
+      "time": "2026-11-30T03:18:06Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "THZaoC4fNVHsvwjvkjRFHq2dUtWgQhey2r",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "719f45f596081e8b9f67bd33f6d8387ac419cb0b9310c68e89081b4bf8614a84"
+    },
+    {
+      "id": "fe9bb443b2f9936df465fabe97c3db0ada91c27c9317d295da07cb7c5f16f360",
+      "time": "2026-11-30T03:18:21Z",
+      "from": "THZaoC4fNVHsvwjvkjRFHq2dUtWgQhey2r",
+      "to": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "amount": "499",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "fe9bb443b2f9936df465fabe97c3db0ada91c27c9317d295da07cb7c5f16f360"
+    },
+    {
+      "id": "6d89ea9a66231b0420790045f164e04a975c781bdb5bd3920f10ccd67edb6a56",
+      "time": "2026-11-30T09:16:51Z",
+      "from": "TMPiYi483GgL3zJRSwjbcXiNNLuZamHQmc",
+      "to": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "amount": "5701.958754",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "6d89ea9a66231b0420790045f164e04a975c781bdb5bd3920f10ccd67edb6a56"
+    },
+    {
+      "id": "cee0ea0ca707bd7f006d1b5e75e850a587e91c982ed6a08bf6a77f6e96ffa99c",
+      "time": "2026-11-30T11:28:15Z",
+      "from": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "to": "TEHBw7rUB4Jy7g99hHxmUnjf4XeXcouawY",
+      "amount": "189",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "cee0ea0ca707bd7f006d1b5e75e850a587e91c982ed6a08bf6a77f6e96ffa99c"
+    },
+    {
+      "id": "6a58c104fd86668ce6f8abadf675e4b7131012cacc05cdef39cf00ed1dc07c02",
+      "time": "2026-11-30T17:41:48Z",
+      "from": "TPYMZBPx5nN44J7yX3AhC3hBhVHMWbZoBq",
+      "to": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "amount": "5392.702243",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "6a58c104fd86668ce6f8abadf675e4b7131012cacc05cdef39cf00ed1dc07c02"
+    },
+    {
+      "id": "c71a4593ea90d7063937d6ef0e53c5ed405d31b35b60d8c74d0c5903ee8c184d",
+      "time": "2026-11-30T17:41:48Z",
+      "from": "TUs6irdURJzm7oRPr9RJPsAQQz88XeBMMY",
+      "to": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "amount": "9415.17819",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "c71a4593ea90d7063937d6ef0e53c5ed405d31b35b60d8c74d0c5903ee8c184d"
+    },
+    {
+      "id": "077a82e8bbb087dc7d22104028be03a5d9ecf1b44ce620ecec24dc0b34133956",
+      "time": "2026-11-30T17:41:51Z",
+      "from": "TRmbTtyvo36Evd6G77m6RhE6pmHvcETh9V",
+      "to": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "amount": "1855.641996",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "077a82e8bbb087dc7d22104028be03a5d9ecf1b44ce620ecec24dc0b34133956"
+    },
+    {
+      "id": "ff23a0e51fd262029d223f313faa8d3cd92e2cd5525c9944ad14f5bbe6870ed6",
+      "time": "2026-11-30T17:41:51Z",
+      "from": "TWNWvZg4JyUsPFZQMefABMkDRfKndHJgMY",
+      "to": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "amount": "18300.905222",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "ff23a0e51fd262029d223f313faa8d3cd92e2cd5525c9944ad14f5bbe6870ed6"
+    },
+    {
+      "id": "370d9bfb79dd932a23900665d6c676d4ceb542a239b8c236783ecb8a3d97714f",
+      "time": "2026-11-30T20:19:45Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TXTivtvyUExbWeK4MsqBBBi7jjEAox3B4z",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "370d9bfb79dd932a23900665d6c676d4ceb542a239b8c236783ecb8a3d97714f"
+    },
+    {
+      "id": "f522ee09ae620641cc28d0c1ffbd1fc24c72e27a49c129b9f411f0102b7212b2",
+      "time": "2026-11-30T20:19:57Z",
+      "from": "TXTivtvyUExbWeK4MsqBBBi7jjEAox3B4z",
+      "to": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "amount": "545",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "f522ee09ae620641cc28d0c1ffbd1fc24c72e27a49c129b9f411f0102b7212b2"
+    },
+    {
+      "id": "1fd405e1eff650cb240571f3b140a39e64a4b6a8739e0d31444f8655cc45c64e",
+      "time": "2026-11-30T20:20:45Z",
+      "from": "TBUbfX4gSFvWSpjLyZ7fwjxRY1EPZEHHhF",
+      "to": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "amount": "2.509347",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "1fd405e1eff650cb240571f3b140a39e64a4b6a8739e0d31444f8655cc45c64e",
+      "show": "timeline"
+    },
+    {
+      "id": "034b412e62d7aa2fa3b57857ead8d4a58f51f3b456550bee534d7458f57347d4",
+      "time": "2026-12-01T02:54:54Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TBPUeAG5eYrNgTQrZpWta7Qh1R7MaXmYww",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "034b412e62d7aa2fa3b57857ead8d4a58f51f3b456550bee534d7458f57347d4"
+    },
+    {
+      "id": "dcea18ba471d54a8d6d26b08c63463aac2f07bf17bc9f9eb15bfc417c29c3664",
+      "time": "2026-12-01T02:55:09Z",
+      "from": "TBPUeAG5eYrNgTQrZpWta7Qh1R7MaXmYww",
+      "to": "TQXfLNnPJd5kGtX11oqKJkLpBXxuwxvdfu",
+      "amount": "1125.748971",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "dcea18ba471d54a8d6d26b08c63463aac2f07bf17bc9f9eb15bfc417c29c3664"
+    },
+    {
+      "id": "2e1cd1cd4be298004da773362eaaccba9a075c3354c4416295c43b16a5ae4750",
+      "time": "2026-12-01T05:24:33Z",
+      "from": "TCHZ4QVrYZPhCEqZije6utsYKmmtgJrVqX",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "10564.373",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "2e1cd1cd4be298004da773362eaaccba9a075c3354c4416295c43b16a5ae4750"
+    },
+    {
+      "id": "3a3ba1326940b67ab5bd0b53bd322328f05ce6298d469aae1ba5f6700b969e50",
+      "time": "2026-12-01T05:25:54Z",
+      "from": "TEHBw7rUB4Jy7g99hHxmUnjf4XeXcouawY",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "187.900005",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "3a3ba1326940b67ab5bd0b53bd322328f05ce6298d469aae1ba5f6700b969e50",
+      "note": "Activated the converter wallet."
+    },
+    {
+      "id": "6e9368e119e6e2d9b0366d5aac0aacae6fcd6feb0bac0e2625f55449e94865d3",
+      "time": "2026-12-01T05:30:39Z",
+      "from": "TY3mk1xNTpgW5MKLJo1P52Q2Xb7qMQ2qhc",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "19639.99",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "6e9368e119e6e2d9b0366d5aac0aacae6fcd6feb0bac0e2625f55449e94865d3"
+    },
+    {
+      "id": "dd84b27ddd89124c1bffc0a4d221fc2346e7bbb5441e14c94fd606ea43368f65",
+      "time": "2026-12-01T05:41:36Z",
+      "from": "TCHZ4QVrYZPhCEqZije6utsYKmmtgJrVqX",
+      "to": "TPNKNmd9pJomPPok1uPtWGGvQUVwmFXFvo",
+      "amount": "8.818211",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "dd84b27ddd89124c1bffc0a4d221fc2346e7bbb5441e14c94fd606ea43368f65",
+      "note": "Leftover TRX."
+    },
+    {
+      "id": "f4f9e9cc37cb6acc05c0ae2a88b590be953180c4564e578163fed6eee3e453c3",
+      "time": "2026-12-01T05:55:09Z",
+      "from": "TZG47zhb8kcriWQ2rE719yHs1KqgzwMrvF",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "71091.508251",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "f4f9e9cc37cb6acc05c0ae2a88b590be953180c4564e578163fed6eee3e453c3"
+    },
+    {
+      "id": "3b048125f0d5053ac04f4e636f4713184dc7cab3df6d5980b3797d044ea8935c",
+      "time": "2026-12-01T06:41:48Z",
+      "from": "TB7Cda3jRJQeL5vgdAcvZdAHBvHh3Xmi41",
+      "to": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "amount": "190.524052",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "3b048125f0d5053ac04f4e636f4713184dc7cab3df6d5980b3797d044ea8935c"
+    },
+    {
+      "id": "agg-062",
+      "time": "2026-12-01T06:53:51Z",
+      "from": "TNkwNyP15SMzRiaa14HKH5H4ScYt61toky",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "14609.078301",
+      "token": "USDT",
+      "tag": "move",
+      "count": 2,
+      "note": "Two transfers, at 06:53:51 and 09:34:00."
+    },
+    {
+      "id": "a45b01e778e6ab8a889b88d205bebcb40a17b799a2e6d75d8df15a17e3c3f1b0",
+      "time": "2026-12-01T07:00:09Z",
+      "from": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "114833.2748",
+      "token": "USDT",
+      "tag": "convert",
+      "hash": "a45b01e778e6ab8a889b88d205bebcb40a17b799a2e6d75d8df15a17e3c3f1b0",
+      "show": "timeline",
+      "note": "USDT converted to USDD through the USDD PSM."
+    },
+    {
+      "id": "9659ad38f79e455bd6b0a9a46979bbf3aa1f06b1afebc02ae627dc568c3388fa",
+      "time": "2026-12-01T07:01:48Z",
+      "from": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "to": "TLcnpYfR6MxRZr2TodkscD4w9yRnCEY42U",
+      "amount": "114833.2748",
+      "token": "USDD",
+      "tag": "move",
+      "hash": "9659ad38f79e455bd6b0a9a46979bbf3aa1f06b1afebc02ae627dc568c3388fa"
+    },
+    {
+      "id": "fb48f8309b764e73504cd0c6e84a72f3d435b24521eed1f79a573e8437f46336",
+      "time": "2026-12-01T08:57:32Z",
+      "from": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "to": "TV3KQfGEGAGyETT12eyijUqTvPHJAinJFH",
+      "amount": "34.825",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "fb48f8309b764e73504cd0c6e84a72f3d435b24521eed1f79a573e8437f46336"
+    },
+    {
+      "id": "agg-061",
+      "time": "2026-12-01T09:31:21Z",
+      "from": "TZG47zhb8kcriWQ2rE719yHs1KqgzwMrvF",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "14847.371738",
+      "token": "USDT",
+      "tag": "move",
+      "count": 3,
+      "note": "Three transfers between 09:31:21 and 09:34:36."
+    },
+    {
+      "id": "b5bf63df91b23abc78ab8aa175733aec0eb01baf2a687118a92683d2a895b85c",
+      "time": "2026-12-01T09:40:15Z",
+      "from": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "to": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "amount": "15983.1186",
+      "token": "USDT",
+      "tag": "convert",
+      "hash": "b5bf63df91b23abc78ab8aa175733aec0eb01baf2a687118a92683d2a895b85c",
+      "show": "timeline",
+      "note": "USDT converted to USDD through the USDD PSM."
+    },
+    {
+      "id": "660a1e93f0c911987e720ad86fb4690e69c98424e75a2a7b7bf40dffc888e16c",
+      "time": "2026-12-01T09:40:33Z",
+      "from": "TV3KQfGEGAGyETT12eyijUqTvPHJAinJFH",
+      "to": "TPNKNmd9pJomPPok1uPtWGGvQUVwmFXFvo",
+      "amount": "34.825003",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "660a1e93f0c911987e720ad86fb4690e69c98424e75a2a7b7bf40dffc888e16c"
+    },
+    {
+      "id": "c4906be04061466987a360262007a5a26964039cebb0600bce6768a66faa5888",
+      "time": "2026-12-01T09:41:00Z",
+      "from": "TVHghoGAtPqsK3uX8BdRn733GLhi7Q73ea",
+      "to": "TLcnpYfR6MxRZr2TodkscD4w9yRnCEY42U",
+      "amount": "15983.1186",
+      "token": "USDD",
+      "tag": "move",
+      "hash": "c4906be04061466987a360262007a5a26964039cebb0600bce6768a66faa5888"
+    },
+    {
+      "id": "a8e4789f6b15759476a4d36d4937264228db4f92ef03cc5ec8195dc0195da967",
+      "time": "2026-12-01T14:10:39Z",
+      "from": "TT8MuyGyCm6Q3zRMQL1jEAtbcnznhc8etu",
+      "to": "TXPeSKnuEogdmfbgPShbnGspajnGnxUfAw",
+      "amount": "51933.662683",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "a8e4789f6b15759476a4d36d4937264228db4f92ef03cc5ec8195dc0195da967"
+    },
+    {
+      "id": "50da24efaecdc9dd27fd98bd4eb6e63e0978ab6272036be56f26744b881c76d8",
+      "time": "2026-12-01T14:10:48Z",
+      "from": "TN6PwNVpPp9cXE4c2KjaHCUpzeozCLUNrG",
+      "to": "TXPeSKnuEogdmfbgPShbnGspajnGnxUfAw",
+      "amount": "249.674116",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "50da24efaecdc9dd27fd98bd4eb6e63e0978ab6272036be56f26744b881c76d8"
+    },
+    {
+      "id": "6d04e6ec3f80bdc47a8c7431f0c1217392fb62be1f65d5e537281a052d04d848",
+      "time": "2026-12-01T14:46:33Z",
+      "from": "TY6HQUAaqdRQcP9TsXmBLmvTHVv4gaH4JZ",
+      "to": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "amount": "564.942714",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "6d04e6ec3f80bdc47a8c7431f0c1217392fb62be1f65d5e537281a052d04d848"
+    },
+    {
+      "id": "2570de1089b3341e7f7a8523c0c59001db8399d698f71d75eb222fc41f4426f8",
+      "time": "2026-12-01T14:59:48Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TSkkbpf6KsR6MK8UjBnptrGsgTCny7SSR7",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "2570de1089b3341e7f7a8523c0c59001db8399d698f71d75eb222fc41f4426f8"
+    },
+    {
+      "id": "2dff0b902ae82fad257a932dd34b28ecc9f91caa0e6d3be009396aad6339bc0a",
+      "time": "2026-12-01T15:00:03Z",
+      "from": "TSkkbpf6KsR6MK8UjBnptrGsgTCny7SSR7",
+      "to": "TBk2sf9YyUGd9LyHqbM2NT6RCtep9qjisd",
+      "amount": "681.51",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "2dff0b902ae82fad257a932dd34b28ecc9f91caa0e6d3be009396aad6339bc0a"
+    },
+    {
+      "id": "5acaab01086b12298140a3a7a581b5b8bd579db9945f5db428ea07c17aca4b67",
+      "time": "2026-12-01T15:53:51Z",
+      "from": "TXKUZzB28Q6YuPdKGL4bHYxNCB5C85LmWp",
+      "to": "TQXfLNnPJd5kGtX11oqKJkLpBXxuwxvdfu",
+      "amount": "1420.184037",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "5acaab01086b12298140a3a7a581b5b8bd579db9945f5db428ea07c17aca4b67"
+    },
+    {
+      "id": "05d298416c02ac0b26ad92ebed8522dff69de91a91911a76debd2c8418803119",
+      "time": "2026-12-01T15:55:54Z",
+      "from": "TNg4zSTu3ZSrsqnyAau6BZ21JwVVcqQfNp",
+      "to": "TQXfLNnPJd5kGtX11oqKJkLpBXxuwxvdfu",
+      "amount": "2374.19906",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "05d298416c02ac0b26ad92ebed8522dff69de91a91911a76debd2c8418803119"
+    },
+    {
+      "id": "aaf7c34844d52292dede3556067301d571007d2b0b42a8f2573abada0a1238e2",
+      "time": "2026-12-02T02:05:21Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TXPeSKnuEogdmfbgPShbnGspajnGnxUfAw",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "aaf7c34844d52292dede3556067301d571007d2b0b42a8f2573abada0a1238e2"
+    },
+    {
+      "id": "384a1e9b1c0c040291b63c8118aa942ee72fc8fe0e5ef25d8707c3e9d8abd54b",
+      "time": "2026-12-02T02:05:27Z",
+      "from": "TXmNeawUMz84f2xnNWNkSEfW44ju94L6JE",
+      "to": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "amount": "1302.976113",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "384a1e9b1c0c040291b63c8118aa942ee72fc8fe0e5ef25d8707c3e9d8abd54b"
+    },
+    {
+      "id": "5440cb1aeceb383cd36d44a021ba9be90174b2a69236c42e75cd18fcdf259cb9",
+      "time": "2026-12-02T02:05:27Z",
+      "from": "TBk2sf9YyUGd9LyHqbM2NT6RCtep9qjisd",
+      "to": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "amount": "3612.131229",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "5440cb1aeceb383cd36d44a021ba9be90174b2a69236c42e75cd18fcdf259cb9"
+    },
+    {
+      "id": "6de531de30346ec5fc2fddc677a8df804fe3343d48761c254962702b97dfaf7f",
+      "time": "2026-12-02T02:05:30Z",
+      "from": "TQXfLNnPJd5kGtX11oqKJkLpBXxuwxvdfu",
+      "to": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "amount": "4926.579473",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "6de531de30346ec5fc2fddc677a8df804fe3343d48761c254962702b97dfaf7f"
+    },
+    {
+      "id": "a041200bb5e8fbb4992c98551b86440c3abafaaa144154c6c75d42fcead8f224",
+      "time": "2026-12-02T02:05:33Z",
+      "from": "TXPeSKnuEogdmfbgPShbnGspajnGnxUfAw",
+      "to": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "amount": "52183.336799",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "a041200bb5e8fbb4992c98551b86440c3abafaaa144154c6c75d42fcead8f224"
+    },
+    {
+      "id": "1218d4e2764f8a8d278a1c7b5d641d7e9c45b240b8491cdcd2df417761d9fd6b",
+      "time": "2026-12-02T07:30:03Z",
+      "from": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
+      "to": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "amount": "36561.97",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "1218d4e2764f8a8d278a1c7b5d641d7e9c45b240b8491cdcd2df417761d9fd6b"
+    },
+    {
+      "id": "agg-086",
+      "time": "2026-12-02T07:30:57Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "group:poolC-small",
+      "amount": "600",
+      "token": "USDT",
+      "tag": "payout",
+      "count": 2,
+      "show": "graph"
+    },
+    {
+      "id": "e247e3ad7e4cbf653bc870a664ae282890a6e86fa6ec320b752b9b2c65ab3b53",
+      "time": "2026-12-02T07:30:57Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TA1bAKBve9SphG947EEiEZa43nx5qpQbbF",
+      "amount": "100",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "e247e3ad7e4cbf653bc870a664ae282890a6e86fa6ec320b752b9b2c65ab3b53",
+      "show": "timeline"
+    },
+    {
+      "id": "e5c029ec0ee71f2a26b0c04615482c6e4824180bce17efbcf54ea9151c1c335c",
+      "time": "2026-12-02T07:46:00Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TPePk6EcKqcqcoEqo4wG2XANiBCF5XM7hT",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "e5c029ec0ee71f2a26b0c04615482c6e4824180bce17efbcf54ea9151c1c335c"
+    },
+    {
+      "id": "e70c684196eeef701ed746bd27d9378620487105786768428adeddd25ec29478",
+      "time": "2026-12-02T07:46:15Z",
+      "from": "TPePk6EcKqcqcoEqo4wG2XANiBCF5XM7hT",
+      "to": "TTAjCejAqpuEaCD29Y487JRttfX2m1zpT2",
+      "amount": "7995.896901",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "e70c684196eeef701ed746bd27d9378620487105786768428adeddd25ec29478"
+    },
+    {
+      "id": "3ef0e28faca626172dd32a562f9e1014cc3c9bf6442e79d1a3dec8b17b483384",
+      "time": "2026-12-02T08:42:18Z",
+      "from": "TLcnpYfR6MxRZr2TodkscD4w9yRnCEY42U",
+      "to": "TSkLW4iV9dqT3BfzBQhLLr1xCJXdzPPviX",
+      "amount": "130816.3934",
+      "token": "USDD",
+      "tag": "move",
+      "hash": "3ef0e28faca626172dd32a562f9e1014cc3c9bf6442e79d1a3dec8b17b483384"
+    },
+    {
+      "id": "87361519e76df1adc00e4cc1c52d6e3baea4ccc3179516b2ced70fffa7660b23",
+      "time": "2026-12-02T13:56:09Z",
+      "from": "TKy6hf4cgxryyt364hQMPrD3HQ4Bxyuecp",
+      "to": "TMyVSv17bqDw3WkwQbt61kYVzxuJQmv6Rf",
+      "amount": "2750.591983",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "87361519e76df1adc00e4cc1c52d6e3baea4ccc3179516b2ced70fffa7660b23"
+    },
+    {
+      "id": "58f8f95bc78e269a88c2b022db5c34f9d22159eceb4bd2716d7e312f87e638ff",
+      "time": "2026-12-02T14:19:30Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TXSxwwnjFSFZsUWDbLS3Gb2SbJKkyPkqto",
+      "amount": "500",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "58f8f95bc78e269a88c2b022db5c34f9d22159eceb4bd2716d7e312f87e638ff",
+      "show": "timeline"
+    },
+    {
+      "id": "c3eeb35ce038badf21e1d3721dc9d76df51a1e0ee8b8bf96d155958a423945d9",
+      "time": "2026-12-02T14:22:00Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TVmThE6paCMecThkmB4cdNEwXXQ6qMKmCR",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "c3eeb35ce038badf21e1d3721dc9d76df51a1e0ee8b8bf96d155958a423945d9"
+    },
+    {
+      "id": "f53a98f5c1f345d3dcf389654dbb872904120c36b8b163bed90ea1abfe3a2ca9",
+      "time": "2026-12-02T14:22:15Z",
+      "from": "TVmThE6paCMecThkmB4cdNEwXXQ6qMKmCR",
+      "to": "TTAjCejAqpuEaCD29Y487JRttfX2m1zpT2",
+      "amount": "608",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "f53a98f5c1f345d3dcf389654dbb872904120c36b8b163bed90ea1abfe3a2ca9"
+    },
+    {
+      "id": "d822c41cd06ac4f480de855df10b393c71643adc83c4ce938ad5ea0fb2a8f4f3",
+      "time": "2026-12-02T14:24:21Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TAmZiCBULQd5SgaJRVTBqUXPiMrYL6nZut",
+      "amount": "200",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "d822c41cd06ac4f480de855df10b393c71643adc83c4ce938ad5ea0fb2a8f4f3",
+      "show": "timeline"
+    },
+    {
+      "id": "agg-085",
+      "time": "2026-12-02T14:40:24Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TBP2rNp6aZXJ7RUMqh21FpZGWXvyYUEfDL",
+      "amount": "3200",
+      "token": "USDT",
+      "tag": "payout",
+      "count": 5,
+      "show": "graph",
+      "note": "Five payouts through one-time addresses, each forwarded to this wallet within 4 to 42 minutes."
+    },
+    {
+      "id": "234c982322289dc99d5ebc84bbe7bc25727dda8c9e0f5cac92ada5ca89946d35",
+      "time": "2026-12-02T14:43:57Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TSgYQQLuguRR7Jp9F4noSe5RjufpXbdzgM",
+      "amount": "500",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "234c982322289dc99d5ebc84bbe7bc25727dda8c9e0f5cac92ada5ca89946d35",
+      "show": "timeline"
+    },
+    {
+      "id": "90749d08f210823e873aa930fcd2d434e914006388d13111a9c1f3f0b846ffc7",
+      "time": "2026-12-02T16:05:09Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TLk4ER8G1TbZNL7nkcAgDuforYF5ubMZ6A",
+      "amount": "500",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "90749d08f210823e873aa930fcd2d434e914006388d13111a9c1f3f0b846ffc7",
+      "show": "timeline"
+    },
+    {
+      "id": "53e781c7fd60139f550b3b28e45071425eadb8a5e55660d637f3ef40562f5490",
+      "time": "2026-12-02T16:13:57Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TAWwcHptYcy7GXepB74KKxfV25Mi2PnzJT",
+      "amount": "1000",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "53e781c7fd60139f550b3b28e45071425eadb8a5e55660d637f3ef40562f5490",
+      "show": "timeline"
+    },
+    {
+      "id": "7a22a45d6c98910820b39c7d0c02a7678290279e73c837b70e06b0184c42f0a1",
+      "time": "2026-12-02T16:31:51Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TMyVSv17bqDw3WkwQbt61kYVzxuJQmv6Rf",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "7a22a45d6c98910820b39c7d0c02a7678290279e73c837b70e06b0184c42f0a1"
+    },
+    {
+      "id": "d26cce65d2106bf06dc83d504996ce4970b41ad9a47803d30fcf60dc9b76a9b5",
+      "time": "2026-12-02T16:31:54Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TTAjCejAqpuEaCD29Y487JRttfX2m1zpT2",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "d26cce65d2106bf06dc83d504996ce4970b41ad9a47803d30fcf60dc9b76a9b5"
+    },
+    {
+      "id": "ecb936c671a8dffbc7460370c8e40b1ed5f4936822686aa0a86b8bbf92d9ff1d",
+      "time": "2026-12-02T16:31:57Z",
+      "from": "TFqjBRUyK7B7PqJvweuN8tAvVSZYwWvnjk",
+      "to": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "amount": "8981.055461",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "ecb936c671a8dffbc7460370c8e40b1ed5f4936822686aa0a86b8bbf92d9ff1d"
+    },
+    {
+      "id": "8e67c9617a425e7e6202aff32d5ad9c1c8caaeb7e68bbe35d637462d7e5a48c0",
+      "time": "2026-12-02T16:32:00Z",
+      "from": "TMvbpEUK66s4yoXi3bkP9Li68Ux91Hmc3P",
+      "to": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "amount": "22042.971916",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "8e67c9617a425e7e6202aff32d5ad9c1c8caaeb7e68bbe35d637462d7e5a48c0"
+    },
+    {
+      "id": "119952dc5ef808840b0bfcf2bf69ebab58176ba9d530d660696d09e71fa419c3",
+      "time": "2026-12-02T16:32:03Z",
+      "from": "TTAjCejAqpuEaCD29Y487JRttfX2m1zpT2",
+      "to": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "amount": "8603.896901",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "119952dc5ef808840b0bfcf2bf69ebab58176ba9d530d660696d09e71fa419c3"
+    },
+    {
+      "id": "187e7187e853c0d7f89f7a63353c94c0874a0e7242748456d4bd81de1813039b",
+      "time": "2026-12-02T16:32:03Z",
+      "from": "TMyVSv17bqDw3WkwQbt61kYVzxuJQmv6Rf",
+      "to": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "amount": "2750.591983",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "187e7187e853c0d7f89f7a63353c94c0874a0e7242748456d4bd81de1813039b"
+    },
+    {
+      "id": "7b17bef443a20356fa5188cf5d097aecebee46172fc13731c025e8c40310d32f",
+      "time": "2026-12-02T16:33:54Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TS1HDGP8Fgzr6J81JBEL9dXgcY1PUXWWhU",
+      "amount": "1000",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "7b17bef443a20356fa5188cf5d097aecebee46172fc13731c025e8c40310d32f",
+      "show": "timeline"
+    },
+    {
+      "id": "3252bdcc2c64b1456afb0322f3566c925a7ad79d1391fab5722744ac02af66bd",
+      "time": "2026-12-02T16:49:24Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h",
+      "amount": "3000",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "3252bdcc2c64b1456afb0322f3566c925a7ad79d1391fab5722744ac02af66bd"
+    },
+    {
+      "id": "b32b3849edb7b54044c1c0bfa235a7c75eb84be59534869b3d17de869acd4cd6",
+      "time": "2026-12-02T18:15:48Z",
+      "from": "TDUm7VU7mGBV7ZUwaQwkPatvYEFVsD6op7",
+      "to": "TGc4VbY2hRovMYBsovHtYaEmugsGHZi3K9",
+      "amount": "29764.473",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "b32b3849edb7b54044c1c0bfa235a7c75eb84be59534869b3d17de869acd4cd6"
+    },
+    {
+      "id": "0bd30741979e9355f30606e36e5f22bf4b117ecb3e7c1bb243afd7891c34055e",
+      "time": "2026-12-03T04:43:42Z",
+      "from": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
+      "to": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "amount": "34964.427651",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "0bd30741979e9355f30606e36e5f22bf4b117ecb3e7c1bb243afd7891c34055e"
+    },
+    {
+      "id": "agg-134",
+      "time": "2026-12-04T02:01:48Z",
+      "from": "group:poolG-senders-a",
+      "to": "TPEhvo3YuSwzNdynMXn4UJ1PKu5n7svbNP",
+      "amount": "3857.418257",
+      "token": "USDT",
+      "tag": "move",
+      "count": 5,
+      "note": "Five transfers on 4 Dec between 02:01:48 and 14:30:24."
+    },
+    {
+      "id": "e69022bf341023b28e3b0df853b5448ec56535f91d6c30a002d416b6018282da",
+      "time": "2026-12-04T02:26:27Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TGMobqQoqjkTDRmjZrnsuZYLmjVwuFtC2U",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "e69022bf341023b28e3b0df853b5448ec56535f91d6c30a002d416b6018282da"
+    },
+    {
+      "id": "3f163deb343717f88323bcb578b4e0d05e005eb97cf3061b1226a9d55b86a0f9",
+      "time": "2026-12-04T02:26:42Z",
+      "from": "TGMobqQoqjkTDRmjZrnsuZYLmjVwuFtC2U",
+      "to": "TTNENNdPbBZa5mn8W9RVSNzcZ3GeKws4py",
+      "amount": "499.41",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "3f163deb343717f88323bcb578b4e0d05e005eb97cf3061b1226a9d55b86a0f9"
+    },
+    {
+      "id": "agg-136",
+      "time": "2026-12-04T07:20:36Z",
+      "from": "TUvtdNG3YrovuktCWPvvfoSmnwZVBtGxnY",
+      "to": "TK5VjKJvPkKqj1jHxFFQF7Cvn7jp9VCu1N",
+      "amount": "851.03855",
+      "token": "USDT",
+      "tag": "move"
+    },
+    {
+      "id": "c0790dcfc1f2f048f961e470770973c2a31a28aa16e174f38415bff8596fd4f8",
+      "time": "2026-12-04T11:54:00Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TPCQmkP19ZY5irUY9fnqouAPQ8t31u2FSv",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "c0790dcfc1f2f048f961e470770973c2a31a28aa16e174f38415bff8596fd4f8"
+    },
+    {
+      "id": "f4157aed9b0cf25bf1e8ba151ffc4502adad994fe5315681839ac7d4e726e13b",
+      "time": "2026-12-04T11:54:12Z",
+      "from": "TPCQmkP19ZY5irUY9fnqouAPQ8t31u2FSv",
+      "to": "TPEhvo3YuSwzNdynMXn4UJ1PKu5n7svbNP",
+      "amount": "827.268499",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "f4157aed9b0cf25bf1e8ba151ffc4502adad994fe5315681839ac7d4e726e13b"
+    },
+    {
+      "id": "agg-135",
+      "time": "2026-12-04T13:39:36Z",
+      "from": "group:poolG-senders-b",
+      "to": "TNJpnzpg7qr8CJeu8fq6qJyT6yNuckc7oZ",
+      "amount": "2130.958244",
+      "token": "USDT",
+      "tag": "move",
+      "count": 2,
+      "note": "Two transfers on 4 Dec, at 13:39:36 and 14:35:33."
+    },
+    {
+      "id": "fe99dca4cfa97bf29f426d62e8a2882eb07a3c0ca94bbc3f02d3f5d073d63164",
+      "time": "2026-12-04T16:24:12Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TTNENNdPbBZa5mn8W9RVSNzcZ3GeKws4py",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "fe99dca4cfa97bf29f426d62e8a2882eb07a3c0ca94bbc3f02d3f5d073d63164"
+    },
+    {
+      "id": "143844b44d1b298d012cbce634b7bc4ac55a07dc04c8e13bd664fc1676bcb751",
+      "time": "2026-12-04T16:24:15Z",
+      "from": "TPEhvo3YuSwzNdynMXn4UJ1PKu5n7svbNP",
+      "to": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "amount": "4684.686756",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "143844b44d1b298d012cbce634b7bc4ac55a07dc04c8e13bd664fc1676bcb751"
+    },
+    {
+      "id": "393098c6fea0755f5378b2ff3a703e105d7bbef8a8bf9a764ad1673d769985f5",
+      "time": "2026-12-04T16:24:15Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TNJpnzpg7qr8CJeu8fq6qJyT6yNuckc7oZ",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "393098c6fea0755f5378b2ff3a703e105d7bbef8a8bf9a764ad1673d769985f5"
+    },
+    {
+      "id": "9f667177f0007ba356d18460e7308caabd13d03cf7ef94098782a2981d2fb16f",
+      "time": "2026-12-04T16:24:15Z",
+      "from": "TK5VjKJvPkKqj1jHxFFQF7Cvn7jp9VCu1N",
+      "to": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "amount": "851.03855",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "9f667177f0007ba356d18460e7308caabd13d03cf7ef94098782a2981d2fb16f"
+    },
+    {
+      "id": "559f77c5651961f7b1891fcf0d2d1237eadda19ad3dc268732acf6d8e1663ad1",
+      "time": "2026-12-04T16:24:24Z",
+      "from": "TTNENNdPbBZa5mn8W9RVSNzcZ3GeKws4py",
+      "to": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "amount": "499.41",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "559f77c5651961f7b1891fcf0d2d1237eadda19ad3dc268732acf6d8e1663ad1"
+    },
+    {
+      "id": "0a44aab341b3470c5974c36f294b7418dec749d8a42b56d1e80735130f6b31a8",
+      "time": "2026-12-04T16:24:27Z",
+      "from": "TNJpnzpg7qr8CJeu8fq6qJyT6yNuckc7oZ",
+      "to": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "amount": "2130.958244",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "0a44aab341b3470c5974c36f294b7418dec749d8a42b56d1e80735130f6b31a8"
+    }
+  ]
+}

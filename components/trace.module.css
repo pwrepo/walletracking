@@ -1,0 +1,548 @@
+.page {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  max-width: 70ch;
+  color: var(--ink-2);
+}
+
+.check {
+  text-align: right;
+}
+
+.checked {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.primary,
+.secondary {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.secondary {
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+.secondary:hover {
+  background: var(--wash);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-underline-offset: 2px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+/* While a check runs the last figures stay in place, dimmed. No skeleton, no jump. */
+.stale {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.alert,
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.alert {
+  display: block;
+  border-left: 4px solid var(--critical);
+}
+
+.notice {
+  border-left: 4px solid var(--ink);
+}
+
+.notice p {
+  margin: 0;
+}
+
+/* Summary row */
+.kpis {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.6fr) repeat(3, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.kpiLabel {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.heroValue {
+  margin: 2px 0;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.kpiValue {
+  margin: 6px 0 2px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.kpiNote {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.tab,
+.tabOn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.tab:hover {
+  background: var(--wash);
+}
+
+.tabOn {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+/* Toolbars above a view */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+}
+
+.filters select {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--axis);
+  background: var(--surface);
+}
+
+.toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.hint {
+  margin: 4px 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.legend li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.keyMine,
+.keyFlow,
+.keyUsdd {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.keyMine {
+  stroke: var(--mine);
+}
+
+.keyFlow {
+  stroke: var(--flow);
+}
+
+.keyUsdd {
+  stroke: var(--usdd);
+}
+
+/* Graph */
+.frame {
+  position: relative;
+}
+
+.scroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.scroll svg {
+  display: block;
+}
+
+.edgeFlow,
+.edgeMine,
+.edgeUsdd,
+.edgeTrx {
+  stroke-linecap: round;
+  opacity: 0.5;
+  transition: opacity 0.12s;
+}
+
+.edgeFlow {
+  stroke: var(--flow);
+}
+
+.edgeMine {
+  stroke: var(--mine);
+  opacity: 0.85;
+}
+
+.edgeUsdd {
+  stroke: var(--usdd);
+  opacity: 0.7;
+}
+
+.edgeTrx {
+  stroke: var(--axis);
+  opacity: 0.9;
+}
+
+.edgeDim path:first-child {
+  opacity: 0.08;
+}
+
+.edgeLit path:first-child {
+  opacity: 0.95;
+}
+
+/* A wide invisible stroke so thin lines are easy to point at. */
+.edgeHit {
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+}
+
+.node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.12s;
+}
+
+.nodeDim {
+  opacity: 0.4;
+}
+
+.nodeHit {
+  fill: transparent;
+}
+
+.node:hover .nodeHit,
+.node:focus-visible .nodeHit {
+  fill: var(--wash);
+}
+
+.node:focus-visible .nodeHit {
+  stroke: var(--holding);
+  stroke-width: 2;
+}
+
+.nodeSelected .nodeHit {
+  fill: var(--wash);
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+
+/* Marks: hollow for a wallet, filled when it holds USDT. The surface-coloured ring keeps
+   a mark readable where lines cross it. */
+.mark {
+  fill: var(--surface);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.markMine {
+  stroke: var(--mine);
+  stroke-width: 2.5;
+}
+
+.markHolding {
+  fill: var(--holding);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.label,
+.labelStrong,
+.labelValue,
+.newTag {
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.label {
+  fill: var(--ink-2);
+}
+
+.labelStrong {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.labelValue {
+  fill: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.newTag {
+  fill: var(--ink);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.tooltip p {
+  margin: 0 0 3px;
+}
+
+.tipValue {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.tipValue span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.tipLead {
+  font-weight: 600;
+}
+
+.tipMeta {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tipMono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+/* Details and tables */
+.details {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.details p {
+  margin: 4px 0;
+  max-width: 90ch;
+}
+
+.detailsHead {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.h2 {
+  margin: 18px 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.detailsHead .h2 {
+  margin-top: 0;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--ink-2);
+  font-weight: 600;
+  border-bottom-color: var(--axis);
+  white-space: nowrap;
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  border-top: 1px solid var(--axis);
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.noteCell {
+  min-width: 220px;
+  color: var(--ink-2);
+}
+
+.rowNote {
+  display: block;
+  color: var(--ink-2);
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero {
+    grid-column: 1 / -1;
+  }
+
+  .heroValue {
+    font-size: 40px;
+  }
+
+  .check {
+    text-align: left;
+  }
+}
