@@ -57,6 +57,8 @@ export interface View {
   uncertainTotal: string;
   fixedFloat: { total: string; orders: number };
   stolen: string;
+  /** The owner's own drained wallet, for linking to it. */
+  myWallet?: WalletView;
   lastTopUp?: Transfer;
   discovered: Transfer[];
   checkedAt: string;
@@ -107,6 +109,7 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
     stolen: sumAmounts(
       trace.transfers.filter((transfer) => transfer.tag === 'drain' && wallets.get(transfer.from)?.mine && transfer.token === 'USDT').map((transfer) => transfer.amount),
     ),
+    myWallet: [...wallets.values()].find((wallet) => wallet.mine && wallet.role === 'victim' && wallet.address),
     lastTopUp: topUps[topUps.length - 1],
     discovered,
     checkedAt: snapshot.checkedAt,

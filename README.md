@@ -22,6 +22,7 @@ Open http://localhost:3000. The page first shows the saved trace in `data/`. **C
 | Flow graph | Wallets as nodes, transfers as lines, left to right. Filled blue nodes hold USDT now. Orange is the path of my own funds. Select a node for its transfers. |
 | Freeze list | Wallets tied to the group that hold USDT now, with a total and a **Copy as text** button. Wallets whose owner is uncertain are listed apart and left out of the total. |
 | Timeline | Every recorded movement with its transaction link. Filter by my funds, drains, pool sweeps, FixedFloat orders, USDD, or movements not yet in the saved trace. |
+| Timeline 2 | The same movements on a horizontal time axis, oldest on the left. One dot per movement, in rows by kind, sized by amount. Movements seconds apart fan out above and below their row. Zoom in up to 32×, highlight my funds, and select a dot for its details. |
 
 ## Updating the trace
 
@@ -96,7 +97,7 @@ The mock answers from the data files and adds three made-up movements, so you ca
 ## Checks
 
 ```bash
-npm test             # addresses, amounts, the TronGrid client, the refresh logic, the layout, the saved data
+npm test             # addresses, amounts, the TronGrid client, the refresh logic, both layouts, the saved data
 npm run typecheck
 npm run lint
 npm run check-data
@@ -122,8 +123,8 @@ Fee-wallet top-ups and same-second sweeps show that wallets are run together. Th
 
 ```
 app/                page, styles, GET /api/refresh
-components/         TraceApp, FlowGraph, WalletDetails, FreezeList, Timeline
-lib/                types, tron (TronGrid client), refresh, model, layout, address, format, validate
+components/         TraceApp, FlowGraph, WalletDetails, FreezeList, Timeline, HorizontalTimeline
+lib/                types, tron (TronGrid client), refresh, model, layout, timeline, labels, address, format, validate
 data/               trace.json, snapshot.json
 scripts/            update, check-data
 tests/              unit tests, recorded API responses, the offline mock

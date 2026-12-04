@@ -43,6 +43,7 @@ test('the view adds up the freeze total without the uncertain wallet', () => {
   );
   assert.deepEqual(view.fixedFloat, { total: '251121.59', orders: 29 });
   assert.equal(view.stolen, '11764.45');
+  assert.equal(view.myWallet?.address, 'TFLpEY3KryHM5usENha5spEY2izpSqPjs2');
 });
 
 test('the graph draws every flow left to right and folds away one-time deposit addresses', () => {

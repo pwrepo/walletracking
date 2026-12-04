@@ -432,6 +432,130 @@
   color: var(--ink-2);
 }
 
+/* Horizontal timeline */
+.tlFrame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tlRowLabels {
+  position: relative;
+  border-right: 1px solid var(--hairline);
+}
+
+.tlRowLabel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tlRowLabel span {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.tlScroll {
+  overflow-x: auto;
+}
+
+.tlScroll svg {
+  display: block;
+}
+
+.tlDayLine {
+  stroke: var(--axis);
+}
+
+.tlHourLine,
+.tlRowLine {
+  stroke: var(--hairline);
+}
+
+.tlChecked {
+  stroke: var(--ink-2);
+}
+
+.tlDayText {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tlHourText {
+  fill: var(--ink-2);
+  font-size: 11px;
+}
+
+.tlLabel {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Every dot carries a ring in the surface colour, so dots that touch stay separate. */
+.tlMark {
+  stroke: var(--surface);
+  stroke-width: 2;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.12s;
+}
+
+.tlMine {
+  fill: var(--mine);
+}
+
+.tlUsdt {
+  fill: var(--flow);
+}
+
+.tlUsdd {
+  fill: var(--usdd);
+}
+
+.tlTrx {
+  fill: var(--surface);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+
+.tlNew {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.tlDim {
+  opacity: 0.18;
+}
+
+.tlActive {
+  stroke: var(--ink);
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.tlMark:focus-visible {
+  stroke: var(--holding);
+  stroke-width: 3;
+}
+
 /* Details and tables */
 .details {
   margin-top: 16px;

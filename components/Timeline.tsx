@@ -2,20 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { addressUrl, formatAmount, formatTime, shortHash, txUrl } from '@/lib/format';
+import { TAG_TEXT } from '@/lib/labels';
 import type { View } from '@/lib/model';
-import type { Tag, Transfer } from '@/lib/types';
+import type { Transfer } from '@/lib/types';
 import styles from './trace.module.css';
-
-const TAG_TEXT: Record<Tag, string> = {
-  'fee-topup': 'Fee top-up',
-  drain: 'Drain',
-  sweep: 'Sweep into pool',
-  move: 'Transfer',
-  payout: 'Payout',
-  deposit: 'FixedFloat order',
-  convert: 'Converted to USDD',
-  return: 'Returned',
-};
 
 const FILTERS: { id: string; label: string; keep: (transfer: Transfer) => boolean }[] = [
   { id: 'all', label: 'All movements', keep: () => true },

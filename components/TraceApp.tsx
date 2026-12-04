@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { formatAmount, formatDay, formatTime } from '@/lib/format';
+import { addressUrl, formatAmount, formatDay, formatTime } from '@/lib/format';
 import { buildGraph, buildView } from '@/lib/model';
 import type { Snapshot, Trace } from '@/lib/types';
 import FlowGraph from './FlowGraph';
 import FreezeList from './FreezeList';
+import HorizontalTimeline from './HorizontalTimeline';
 import Timeline from './Timeline';
 import styles from './trace.module.css';
 
@@ -13,6 +14,7 @@ const TABS = [
   { id: 'graph', label: 'Flow graph' },
   { id: 'freeze', label: 'Freeze list' },
   { id: 'timeline', label: 'Timeline' },
+  { id: 'timeline2', label: 'Timeline 2' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -87,7 +89,16 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
             <p className={styles.kpiNote}>USDT in {view.fixedFloat.orders} orders</p>
           </div>
           <div className={styles.card}>
-            <p className={styles.kpiLabel}>Taken from my wallet</p>
+            <p className={styles.kpiLabel}>
+              Taken from{' '}
+              {view.myWallet?.address ? (
+                <a href={addressUrl(view.myWallet.address)} target="_blank" rel="noreferrer">
+                  my wallet
+                </a>
+              ) : (
+                'my wallet'
+              )}
+            </p>
             <p className={styles.kpiValue}>{formatAmount(view.stolen)}</p>
             <p className={styles.kpiNote}>USDT on 28 Nov 2026</p>
           </div>
@@ -139,6 +150,7 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
           {tab === 'graph' && <FlowGraph graph={graph} view={view} selected={selected} onSelect={setSelected} />}
           {tab === 'freeze' && <FreezeList view={view} />}
           {tab === 'timeline' && <Timeline view={view} />}
+          {tab === 'timeline2' && <HorizontalTimeline view={view} />}
         </section>
       </div>
     </main>
