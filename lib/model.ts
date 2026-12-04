@@ -79,6 +79,8 @@ export interface View {
   staleHolders: WalletView[];
   watched: number;
   usingApiKey: boolean;
+  /** False when a key is set but is not shaped like a TronGrid key. */
+  keyLooksRight: boolean;
 }
 
 const GENERIC_LABELS = new Set(['Collector', 'Drained wallet', 'Sender', 'Service wallet', 'Pass-through', 'One-time address', 'TRX pass-through', 'Holding wallet', 'FixedFloat deposit address']);
@@ -146,6 +148,7 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
     staleHolders: holders.filter((wallet) => wallet.balance?.asOf && wallet.balance.asOf !== snapshot.checkedAt),
     watched: trace.wallets.filter((wallet) => wallet.watch && wallet.address).length,
     usingApiKey: Boolean(snapshot.usingApiKey),
+    keyLooksRight: snapshot.keyLooksRight !== false,
   };
 }
 

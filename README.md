@@ -76,12 +76,13 @@ Amounts are strings on purpose. They are added with integer arithmetic, so total
 
 ## Settings
 
-Copy `.env.example` to `.env.local`. Both settings are optional.
+Copy `.env.example` to `.env.local`. All settings are optional.
 
 | Variable | Use |
 | --- | --- |
 | `TRONGRID_API_KEY` | A free TronGrid key. Without one TronGrid limits requests strictly by IP address, and on a shared host such as Vercel most of a check is refused (HTTP 429). The key only reads public data and cannot move funds. |
 | `TRONGRID_BASE_URL` | Another TronGrid-compatible endpoint. Use only a public, rate-limited, read-only one. Never a node with admin or wallet access. |
+| `TRONGRID_MIN_INTERVAL_MS` | The pause between requests, 100 to 10000. Default 1100, about one request a second. Lower it only if the server log shows checks completing with nothing limited. |
 
 `.env.local` is git-ignored. Do not commit keys, and do not paste a key into chat tools or issue trackers.
 
@@ -91,9 +92,19 @@ Copy `.env.example` to `.env.local`. Both settings are optional.
 2. Locally: put it in `.env.local` as `TRONGRID_API_KEY=...`.
 3. On Vercel: Project, Settings, Environment Variables. Add `TRONGRID_API_KEY` for Production, mark it Sensitive, save, then redeploy. A new variable only reaches deployments made after it was added.
 
+### How a check paces itself
+
+A check of seven wallets is about 15 requests. It sends one at a time, about one a second, so it normally takes 15 to 20 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
+
+If TronGrid answers "slow down" (HTTP 429, or 403 with a limit message), the whole check pauses for 5 seconds and asks again at half the pace. If that is refused too, it pauses for 31 seconds, which outlasts the 30-second block TronGrid has documented. If it is refused a third time, the check stops sending anything and leaves the rest for the next check. After a limited check the server also hands back the same result for 45 seconds instead of asking again.
+
 ### When a check cannot read everything
 
-A check reads every balance first and looks for new movements second, so if TronGrid starts refusing requests the balances are usually already in. It retries politely, gives up after about 40 seconds, and then says which wallets it could not read and why. A balance it could not read keeps its last good figure, marked with the time it was read, in the freeze list and in the copied text. The reasons also go to the server log, prefixed `[refresh]`.
+A check reads every balance first and looks for new movements second, so if TronGrid starts refusing requests the balances are usually already in. It gives up after about 75 seconds at most, then says which wallets it could not read and why, in TronGrid's own words where it gave any. A balance it could not read keeps its last good figure, marked with the time it was read, in the freeze list and in the copied text.
+
+The server log has the detail, on lines that start with `[refresh]`: one summary per check (requests sent, answered, limited, not sent, time paused, the pace, and whether a key is set), then one line per "slow down" answer with what TronGrid said and how long after the previous request it came. The key is never logged.
+
+If checks are limited with a key set, look at that summary first. "key set, but not shaped like a TronGrid key" means the wrong value was pasted into the setting. Otherwise the "slow down" lines say what TronGrid objected to.
 
 ## Working offline
 
@@ -102,7 +113,7 @@ npm run mock        # a stand-in for TronGrid on http://127.0.0.1:8787
 TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
 ```
 
-The mock answers from the data files and adds three made-up movements, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. Do not save a snapshot from the mock.
+The mock answers from the data files and adds three made-up movements, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. `MOCK_MIN_GAP_MS=400 npm run mock` refuses a request that comes less than 400 ms after the one before and then blocks for 30 seconds, restarting the block each time it is asked again. Do not save a snapshot from the mock.
 
 ## Checks
 
@@ -120,7 +131,7 @@ Import the GitHub repo in Vercel. Then add `TRONGRID_API_KEY` as an environment 
 
 Two things to know before the site is public:
 
-- `/api/refresh` can be called by anyone who has the URL. It takes no input and is limited to one check every 20 seconds per server instance, but turn on Deployment Protection if only you should use it.
+- `/api/refresh` can be called by anyone who has the URL. It takes no input and is limited to one check every 20 seconds per server instance (45 seconds after TronGrid limited one), but turn on Deployment Protection if only you should use it.
 - `data/trace.json` labels one address as "My wallet". Keep the repo and the deployment private if you do not want that link public.
 
 On Vercel the page shows whatever `snapshot.json` was committed. The button still reads the chain live. To update the saved copy, run `npm run update` locally and commit the file.

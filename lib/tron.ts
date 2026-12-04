@@ -61,15 +61,33 @@ export interface TronGridOptions {
   baseUrl?: string;
   /** Defaults to TRONGRID_API_KEY. Without a key TronGrid limits requests strictly, by IP address. */
   apiKey?: string;
-  /** Pause between requests. */
+  /** Pause between requests. Defaults to TRONGRID_MIN_INTERVAL_MS, then about one request a second. */
   minIntervalMs?: number;
-  /** Total time one client may spend waiting after "slow down" answers before it stops retrying. */
+  /** Total time one client may spend waiting after failed requests (not "slow down" answers) before it stops retrying. */
   retryBudgetMs?: number;
   /** Milliseconds since the epoch. Nothing is requested after this, so a check ends before the host cuts it off. */
   deadline?: number;
   fetchImpl?: typeof fetch;
   /** Tests pass a stand-in so they do not really wait. */
   sleepImpl?: (ms: number) => Promise<unknown>;
+}
+
+/** What one client did, for the server log. Holds no key and no response data. */
+export interface ReaderStats {
+  /** Requests sent. */
+  requests: number;
+  /** Requests TronGrid answered with data. */
+  answered: number;
+  /** "Slow down" answers. */
+  limited: number;
+  /** Requests not sent, because TronGrid was still limiting. */
+  notSent: number;
+  /** Time spent pausing after "slow down" answers. */
+  waitedMs: number;
+  /** The pause between requests at the end. It grows when TronGrid says to slow down. */
+  intervalMs: number;
+  /** One line per "slow down" answer, with TronGrid's own words. */
+  notes: string[];
 }
 
 /** A failed read, with a kind the page can explain. */
@@ -92,23 +110,62 @@ interface Page<T> {
 
 const PAGE_SIZE = 200;
 const REQUEST_TIMEOUT_MS = 8_000;
+/**
+ * About one request a second. TronGrid does not publish fixed limits and says not to hard-code any,
+ * so this stays under every figure it has documented. A check of seven wallets is about 14 requests.
+ */
+const DEFAULT_INTERVAL_MS = 1_100;
+const SLOWEST_INTERVAL_MS = 5_000;
+/**
+ * Pauses for the whole client after a "slow down" answer. A short one first. If that was not enough,
+ * one that outlasts the 30-second block TronGrid has documented for a caller that kept asking.
+ * After both, the client stops sending: more requests would only keep the block in place.
+ */
+const COOL_DOWNS_MS = [5_000, 31_000];
+const LONGEST_COOL_DOWN_MS = 61_000;
+/** Retries for a dropped connection or a server error. */
 const MAX_RETRIES = 3;
 const FIRST_BACKOFF_MS = 1_500;
-const LONGEST_WAIT_MS = 8_000;
+const LONGEST_BACKOFF_MS = 8_000;
+const MAX_NOTES = 6;
+/** TronGrid keys are UUIDs. Used only to say that a setting holds something else. */
+const KEY_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const tidy = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, 160);
 
-/** TronGrid puts its reason in an `Error` field of the body. */
-async function reasonOf(response: Response): Promise<string> {
+/** A pasted key often arrives with spaces or quotes around it. The placeholder from .env.example counts as "no key". */
+function cleanKey(value: string | undefined): string | undefined {
+  const key = value?.trim().replace(/^["']+|["']+$/g, '').trim();
+  return key && key !== 'YOUR_API_KEY_HERE' ? key : undefined;
+}
+
+function intervalFromEnv(): number | undefined {
+  const value = Number(process.env.TRONGRID_MIN_INTERVAL_MS);
+  return Number.isInteger(value) && value >= 100 && value <= 10_000 ? value : undefined;
+}
+
+/**
+ * What the server said when it refused. `reason` is TronGrid's own `Error` text.
+ * `seen` also covers an answer that is not JSON, such as a page from a gateway in front of TronGrid.
+ */
+async function refusal(response: Response): Promise<{ reason: string; seen: string }> {
+  let text = '';
   try {
-    const body = (await response.json()) as Record<string, unknown>;
-    const reason = body.Error ?? body.error ?? body.message;
-    return typeof reason === 'string' ? reason.slice(0, 160) : '';
+    text = await response.text();
   } catch {
-    return '';
+    return { reason: '', seen: '' };
+  }
+  try {
+    const body = JSON.parse(text) as Record<string, unknown>;
+    const said = body.Error ?? body.error ?? body.message;
+    const reason = typeof said === 'string' ? tidy(said) : '';
+    return { reason, seen: reason };
+  } catch {
+    return { reason: '', seen: tidy(text.replace(/<[^>]*>/g, ' ')) };
   }
 }
 
-/** How long the server asked us to wait: a Retry-After header, or a reason that says "suspended for 5s". */
+/** How long the server asked us to wait: a Retry-After header, or a reason that says "suspended for 30s". */
 function requestedWaitMs(response: Response, reason: string): number | undefined {
   const header = Number(response.headers.get('retry-after'));
   if (Number.isFinite(header) && header > 0) return header * 1000;
@@ -119,27 +176,37 @@ function requestedWaitMs(response: Response, reason: string): number | undefined
 export class TronGrid implements TronReader {
   /** Whether requests carry an API key. Lets the page give the right advice when TronGrid limits requests. */
   readonly usesKey: boolean;
+  /** False when a key is set but is not shaped like a TronGrid key, which usually means the wrong value was pasted. */
+  readonly keyLooksRight: boolean;
   private readonly baseUrl: string;
   private readonly apiKey?: string;
-  private readonly minIntervalMs: number;
   private readonly deadline: number;
   private readonly fetchImpl: typeof fetch;
   private readonly sleep: (ms: number) => Promise<unknown>;
+  private intervalMs: number;
   private retryBudgetMs: number;
+  private coolDowns = 0;
+  /** Set once TronGrid keeps limiting after the pauses. Every later request fails with it, unsent. */
+  private stopped?: TronGridError;
   private queue: Promise<unknown> = Promise.resolve();
   private lastRequestAt = 0;
+  private readonly counts = { requests: 0, answered: 0, limited: 0, notSent: 0, waitedMs: 0 };
+  private readonly notes: string[] = [];
 
   constructor(options: TronGridOptions = {}) {
     this.baseUrl = (options.baseUrl ?? process.env.TRONGRID_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
-    // The placeholder from .env.example counts as "no key".
-    const envKey = process.env.TRONGRID_API_KEY;
-    this.apiKey = options.apiKey ?? (envKey && envKey !== 'YOUR_API_KEY_HERE' ? envKey : undefined);
+    this.apiKey = cleanKey(options.apiKey ?? process.env.TRONGRID_API_KEY);
     this.usesKey = Boolean(this.apiKey);
-    this.minIntervalMs = options.minIntervalMs ?? (this.apiKey ? 150 : 600);
+    this.keyLooksRight = !this.apiKey || KEY_SHAPE.test(this.apiKey);
+    this.intervalMs = options.minIntervalMs ?? intervalFromEnv() ?? DEFAULT_INTERVAL_MS;
     this.retryBudgetMs = options.retryBudgetMs ?? 20_000;
     this.deadline = options.deadline ?? Infinity;
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.sleep = options.sleepImpl ?? sleep;
+  }
+
+  get stats(): ReaderStats {
+    return { ...this.counts, intervalMs: this.intervalMs, notes: [...this.notes] };
   }
 
   async getAccount(address: string): Promise<AccountInfo | null> {
@@ -236,9 +303,19 @@ export class TronGrid implements TronReader {
     return rows;
   }
 
+  /** The key must never reach a log or a page, even if a server were to echo it back. */
+  private redact(text: string): string {
+    return this.apiKey ? text.split(this.apiKey).join('[key]') : text;
+  }
+
   /**
-   * One request at a time, spaced out. When TronGrid says "slow down" or fails briefly, it waits and tries
-   * again, but only within the retry budget and the deadline, so a limited endpoint cannot stall a whole check.
+   * One request at a time, spaced out.
+   *
+   * When TronGrid says "slow down", the whole client pauses, then asks again more slowly. If that
+   * happens a third time it stops sending for the rest of the check: TronGrid blocks a caller that
+   * keeps asking, so more requests would only make the block last longer.
+   *
+   * A dropped connection or a server error is retried a few times with a growing wait.
    */
   private get<T>(path: string, params: Record<string, string>): Promise<Page<T>> {
     const run = async (): Promise<Page<T>> => {
@@ -247,43 +324,85 @@ export class TronGrid implements TronReader {
       const headers: Record<string, string> = { accept: 'application/json' };
       if (this.apiKey) headers['TRON-PRO-API-KEY'] = this.apiKey;
 
-      for (let attempt = 0; ; attempt += 1) {
-        const pause = this.lastRequestAt + this.minIntervalMs - Date.now();
+      let retries = 0;
+      let afterCoolDown = false;
+      for (;;) {
+        if (this.stopped) {
+          this.counts.notSent += 1;
+          throw this.stopped;
+        }
+        const pause = this.lastRequestAt + this.intervalMs - Date.now();
         if (pause > 0) await this.sleep(pause);
         const timeLeft = this.deadline - Date.now();
         if (timeLeft <= 0) throw new TronGridError('The check ran out of time before this could be read.', 'out-of-time');
+        const sincePrevious = this.lastRequestAt ? Date.now() - this.lastRequestAt : undefined;
         this.lastRequestAt = Date.now();
+        this.counts.requests += 1;
 
         let failure: TronGridError;
-        let askedToWait: number | undefined;
         try {
           const response = await this.fetchImpl(url, { headers, cache: 'no-store', signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, timeLeft)) });
           if (response.ok) {
             const page = (await response.json()) as Page<T>;
-            if (page.success === false) throw new TronGridError(`TronGrid reported an error: ${page.error ?? 'unknown'}.`, 'http');
+            if (page.success === false) throw new TronGridError(`TronGrid reported an error: ${this.redact(tidy(page.error ?? 'unknown'))}.`, 'http');
+            this.counts.answered += 1;
             return page;
           }
-          const reason = await reasonOf(response);
-          const limited = response.status === 429 || (response.status === 403 && /frequency|limit|suspend/i.test(reason));
-          if (limited) {
-            failure = new TronGridError(`TronGrid is limiting requests from this server (HTTP ${response.status}).`, 'rate-limit');
-            askedToWait = requestedWaitMs(response, reason);
-          } else if (response.status >= 500) {
-            failure = new TronGridError(`TronGrid answered HTTP ${response.status}.`, 'http');
-          } else if (response.status === 401 || response.status === 403) {
+          const said = await refusal(response);
+          const reason = this.redact(said.reason);
+          const seen = this.redact(said.seen);
+          const { status } = response;
+          if (status === 429 || (status === 403 && /frequency|limit|suspend|too many/i.test(seen))) {
+            const limited = new TronGridError(`TronGrid is limiting requests (HTTP ${status}${reason ? `: ${reason}` : ''}).`, 'rate-limit');
+            this.counts.limited += 1;
+            // A refusal straight after a pause says the block is still on, not that the pace was wrong.
+            if (!afterCoolDown) this.intervalMs = Math.min(this.intervalMs * 2, SLOWEST_INTERVAL_MS);
+
+            const asked = requestedWaitMs(response, seen);
+            const step = COOL_DOWNS_MS[this.coolDowns];
+            const wait = step === undefined ? undefined : Math.min(Math.max(step, asked === undefined ? 0 : asked + 1_000), LONGEST_COOL_DOWN_MS);
+            const canWait = wait !== undefined && Date.now() + wait < this.deadline;
+            if (this.notes.length < MAX_NOTES) {
+              this.notes.push(
+                `limited: HTTP ${status} on ${path}, request ${this.counts.requests}` +
+                  (sincePrevious === undefined ? '' : `, ${sincePrevious} ms after the one before`) +
+                  `. TronGrid said: ${seen ? `"${seen}"` : 'nothing'}` +
+                  (asked === undefined ? '' : `, asked for ${asked / 1000} s`) +
+                  `. ${canWait ? `Pausing ${wait / 1000} s` : 'Stopping here'}.`,
+              );
+            }
+            if (!canWait) {
+              this.stopped = new TronGridError('Not asked: TronGrid was still limiting requests, so the check stopped there.', 'rate-limit');
+              throw limited;
+            }
+            this.coolDowns += 1;
+            this.counts.waitedMs += wait;
+            afterCoolDown = true;
+            await this.sleep(wait);
+            continue;
+          }
+          afterCoolDown = false;
+          if (status >= 500) {
+            failure = new TronGridError(`TronGrid answered HTTP ${status}.`, 'http');
+          } else if (status === 401 || status === 403) {
             // Not worth retrying: the key itself is the problem.
-            throw new TronGridError(`TronGrid refused the request (HTTP ${response.status})${reason ? `: ${reason}` : ''}. Check TRONGRID_API_KEY.`, 'http');
+            throw new TronGridError(`TronGrid refused the request (HTTP ${status})${reason ? `: ${reason}` : ''}. Check TRONGRID_API_KEY.`, 'http');
           } else {
-            throw new TronGridError(`TronGrid answered HTTP ${response.status}${reason ? `: ${reason}` : ''}.`, 'http');
+            throw new TronGridError(`TronGrid answered HTTP ${status}${reason ? `: ${reason}` : ''}.`, 'http');
           }
         } catch (error) {
           if (error instanceof TronGridError) throw error;
+          afterCoolDown = false;
           const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
-          failure = new TronGridError(timedOut ? 'TronGrid did not answer in time.' : `TronGrid could not be reached: ${error instanceof Error ? error.message : String(error)}.`, 'network');
+          failure = new TronGridError(
+            timedOut ? 'TronGrid did not answer in time.' : `TronGrid could not be reached: ${this.redact(error instanceof Error ? error.message : String(error))}.`,
+            'network',
+          );
         }
 
-        const wait = Math.min(askedToWait ?? FIRST_BACKOFF_MS * 2 ** attempt, LONGEST_WAIT_MS);
-        if (attempt >= MAX_RETRIES || wait > this.retryBudgetMs || Date.now() + wait >= this.deadline) throw failure;
+        const wait = Math.min(FIRST_BACKOFF_MS * 2 ** retries, LONGEST_BACKOFF_MS);
+        if (retries >= MAX_RETRIES || wait > this.retryBudgetMs || Date.now() + wait >= this.deadline) throw failure;
+        retries += 1;
         this.retryBudgetMs -= wait;
         await this.sleep(wait);
       }

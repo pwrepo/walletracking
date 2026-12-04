@@ -31,7 +31,8 @@
 }
 
 .checked {
-  margin: 6px 0 0;
+  max-width: 44ch;
+  margin: 6px 0 0 auto;
   color: var(--ink-2);
   font-size: 13px;
 }

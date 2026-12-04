@@ -17,8 +17,12 @@ export default function CheckProblems({ view }: { view: View }) {
   if (kinds.has('rate-limit') && !view.usingApiKey) {
     advice =
       'TronGrid is limiting requests from this server because no API key is set. Add a free TronGrid key as TRONGRID_API_KEY in the hosting settings and redeploy. The README has the steps.';
+  } else if (kinds.has('rate-limit') && !view.keyLooksRight) {
+    advice =
+      'TronGrid is limiting requests, and the value in TRONGRID_API_KEY is not shaped like a TronGrid key (five groups of letters and digits joined by hyphens). Check that the API Key itself was pasted into the hosting settings, then redeploy.';
   } else if (kinds.has('rate-limit')) {
-    advice = 'TronGrid is limiting requests for this API key. Wait a minute, then check again.';
+    advice =
+      'TronGrid kept limiting requests for this API key after the check slowed down and paused, so the check stopped asking to let the limit clear. Wait a minute, then check again.';
   } else if (kinds.has('out-of-time')) {
     advice = 'The check ran out of time. Check again to pick up the rest.';
   } else {

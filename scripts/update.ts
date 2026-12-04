@@ -34,7 +34,9 @@ async function main() {
   console.log(`Checking ${watched} watched wallets on TRON…`);
   const reader = new TronGrid();
   if (!reader.usesKey) console.log('No TRONGRID_API_KEY set: TronGrid may limit requests. See the README.');
-  const snapshot = { ...(await refreshTrace(trace, previous, reader)), usingApiKey: reader.usesKey };
+  else if (!reader.keyLooksRight) console.log('TRONGRID_API_KEY is set, but it is not shaped like a TronGrid key. Check the value in .env.local.');
+  console.log(`About one request a second, so this takes around ${Math.ceil((watched * 2 * reader.stats.intervalMs) / 1000)} seconds.`);
+  const snapshot = { ...(await refreshTrace(trace, previous, reader)), usingApiKey: reader.usesKey, keyLooksRight: reader.keyLooksRight };
   writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
 
   const view = buildView(trace, snapshot);
@@ -57,6 +59,9 @@ async function main() {
     console.log('\nNo movements beyond the saved trace.');
   }
 
+  const { notes, ...stats } = reader.stats;
+  console.log(`\n${stats.requests} requests sent, ${stats.answered} answered, ${stats.limited} limited, ${stats.notSent} not sent.`);
+  for (const note of notes) console.error(note);
   for (const error of snapshot.errors) console.error(`Could not read ${error.what ?? 'wallet'} of ${error.address}: ${error.message}`);
   if (snapshot.errors.length) process.exitCode = 1;
 }

@@ -10,6 +10,10 @@
  *   TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
  *
  * MOCK_LIMIT_AFTER=5 makes it refuse everything after five requests, to see how the app copes.
+ *
+ * MOCK_MIN_GAP_MS=400 refuses a request that comes less than 400 ms after the one before, and then
+ * refuses everything for MOCK_PENALTY_MS (default 30000). Each request during that block restarts it,
+ * which is how a caller that keeps asking stays blocked.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -55,15 +59,26 @@ if (process.env.MOCK_SCENARIO !== 'quiet') {
 const PORT = Number(process.env.MOCK_PORT ?? 8787);
 /** MOCK_LIMIT_AFTER=5 answers five requests, then refuses the rest with HTTP 429, like a rate-limited endpoint. */
 const LIMIT_AFTER = Number(process.env.MOCK_LIMIT_AFTER ?? Infinity);
+const MIN_GAP_MS = Number(process.env.MOCK_MIN_GAP_MS ?? 0);
+const PENALTY_MS = Number(process.env.MOCK_PENALTY_MS ?? 30_000);
 let answered = 0;
+let lastRequestAt = 0;
+let blockedUntil = 0;
 createServer((request, response) => {
   const url = new URL(request.url ?? '/', `http://127.0.0.1:${PORT}`);
   answered += 1;
-  if (answered > LIMIT_AFTER) {
+  const now = Date.now();
+  const tooSoon = MIN_GAP_MS > 0 && now - lastRequestAt < MIN_GAP_MS;
+  const blocked = now < blockedUntil;
+  lastRequestAt = now;
+  if (tooSoon || blocked) blockedUntil = now + PENALTY_MS;
+  if (answered > LIMIT_AFTER || tooSoon || blocked) {
+    console.log(`  ${new Date(now).toISOString().slice(11, 23)} 429 ${url.pathname}`);
     response.writeHead(429, { 'content-type': 'application/json' });
-    response.end('{}');
+    response.end(JSON.stringify({ success: false, error: 'The key exceeds the frequency limit', statusCode: 429 }));
     return;
   }
+  console.log(`  ${new Date(now).toISOString().slice(11, 23)} 200 ${url.pathname}`);
   const match = url.pathname.match(/^\/v1\/accounts\/(T[1-9A-HJ-NP-Za-km-z]{33})(\/transactions(\/trc20)?)?$/);
   const send = (status: number, body: unknown) => {
     response.writeHead(status, { 'content-type': 'application/json' });

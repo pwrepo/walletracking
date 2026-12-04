@@ -59,7 +59,9 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
             {status === 'checking' ? 'Checking…' : 'Check wallets now'}
           </button>
           <p className={styles.checked} role="status">
-            {status === 'live' ? 'Live check' : 'Saved check'}: {formatTime(view.checkedAt, false)}
+            {status === 'checking'
+              ? `Reading ${view.watched} wallets at about one request a second. Usually under 20 seconds, longer if TronGrid asks the app to wait.`
+              : `${status === 'live' ? 'Live check' : 'Saved check'}: ${formatTime(view.checkedAt, false)}`}
           </p>
         </div>
       </header>

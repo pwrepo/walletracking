@@ -107,4 +107,23 @@ export interface Snapshot {
   errors: CheckProblem[];
   /** Whether the check sent a TronGrid API key. Decides what advice to give when requests are limited. */
   usingApiKey?: boolean;
+  /** False when a key is set but is not shaped like a TronGrid key. The key itself is never stored. */
+  keyLooksRight?: boolean;
+  /** What the live check did. Only on a live check, for working out why one was limited. */
+  stats?: CheckStats;
+}
+
+export interface CheckStats {
+  /** Requests sent to TronGrid. */
+  requests: number;
+  answered: number;
+  /** "Slow down" answers. */
+  limited: number;
+  /** Requests not sent because TronGrid was still limiting. */
+  notSent: number;
+  /** Time spent pausing after "slow down" answers. */
+  waitedMs: number;
+  /** The pause between requests at the end of the check. */
+  intervalMs: number;
+  tookMs: number;
 }

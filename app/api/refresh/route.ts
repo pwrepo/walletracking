@@ -6,22 +6,41 @@ import { TronGrid } from '@/lib/tron';
 import type { Snapshot, Trace } from '@/lib/types';
 
 // The host may end a request at this many seconds. A check stops itself well before that.
-export const maxDuration = 60;
-const TIME_BUDGET_MS = 40_000;
+// A normal check takes about 15 seconds. The rest is room to pause when TronGrid says to slow down.
+export const maxDuration = 100;
+const TIME_BUDGET_MS = 75_000;
 
 /** Repeat clicks inside this window get the last result instead of new requests to TronGrid. */
 const MIN_GAP_MS = 20_000;
 /** A shorter window after a check that could not read everything, so trying again is quick. */
 const MIN_GAP_AFTER_PROBLEMS_MS = 5_000;
+/** A longer one after TronGrid limited the check: asking again at once would keep its block in place. */
+const MIN_GAP_AFTER_LIMIT_MS = 45_000;
 let last: { at: number; snapshot: Snapshot } | null = null;
 let running: Promise<Snapshot> | null = null;
 
+function gapAfter(snapshot: Snapshot): number {
+  if (snapshot.errors.some((problem) => problem.kind === 'rate-limit')) return MIN_GAP_AFTER_LIMIT_MS;
+  return snapshot.errors.length ? MIN_GAP_AFTER_PROBLEMS_MS : MIN_GAP_MS;
+}
+
 async function check(): Promise<Snapshot> {
-  const reader = new TronGrid({ deadline: Date.now() + TIME_BUDGET_MS });
+  const startedAt = Date.now();
+  const reader = new TronGrid({ deadline: startedAt + TIME_BUDGET_MS });
   const snapshot = await refreshTrace(savedTrace as unknown as Trace, last?.snapshot ?? (savedSnapshot as unknown as Snapshot), reader);
-  // Shows up in the host's function logs. Addresses are public; no key is ever logged.
+  const { notes, ...stats } = reader.stats;
+  const tookMs = Date.now() - startedAt;
+
+  // These lines show up in the host's function logs. Addresses are public. The key is never logged, only whether one is set.
+  const key = reader.usesKey ? (reader.keyLooksRight ? 'set' : 'set, but not shaped like a TronGrid key') : 'not set';
+  console.log(
+    `[refresh] ${snapshot.errors.length ? 'incomplete' : 'complete'} in ${(tookMs / 1000).toFixed(1)} s: ` +
+      `${stats.requests} requests sent, ${stats.answered} answered, ${stats.limited} limited, ${stats.notSent} not sent, ` +
+      `paused ${(stats.waitedMs / 1000).toFixed(0)} s, pace ${stats.intervalMs} ms, key ${key}`,
+  );
+  for (const note of notes) console.warn(`[refresh] ${note}`);
   for (const problem of snapshot.errors) console.warn(`[refresh] ${problem.address} ${problem.what ?? ''}: ${problem.message}`);
-  return { ...snapshot, usingApiKey: reader.usesKey };
+  return { ...snapshot, usingApiKey: reader.usesKey, keyLooksRight: reader.keyLooksRight, stats: { ...stats, tookMs } };
 }
 
 /**
@@ -30,10 +49,7 @@ async function check(): Promise<Snapshot> {
  */
 export async function GET() {
   await connection();
-  if (last) {
-    const gap = last.snapshot.errors.length ? MIN_GAP_AFTER_PROBLEMS_MS : MIN_GAP_MS;
-    if (Date.now() - last.at < gap) return Response.json(last.snapshot);
-  }
+  if (last && Date.now() - last.at < gapAfter(last.snapshot)) return Response.json(last.snapshot);
 
   try {
     running ??= check();
