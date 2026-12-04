@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { TronGrid } from '../lib/tron';
+import { TronGrid, TronGridError } from '../lib/tron';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
 const POOL_G = 'TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S';
@@ -79,18 +79,136 @@ test('sends the API key only as a header and only when one is set', async () => 
   assert.equal('TRON-PRO-API-KEY' in without.calls[0].headers, false);
 });
 
-test('retries when the endpoint says it is busy', async () => {
+/** Collects the waits a client asks for, so tests run instantly and can check the pacing. */
+function noWaiting() {
+  const waits: number[] = [];
+  return { waits, sleepImpl: async (ms: number) => void waits.push(ms) };
+}
+const limited = (body = '{}', headers: Record<string, string> = {}) =>
+  (async () => new Response(body, { status: 429, headers: { 'content-type': 'application/json', ...headers } })) as unknown as typeof fetch;
+
+test('retries when the endpoint says it is busy, waiting longer each time', async () => {
   let attempts = 0;
   const { impl } = fakeFetch(() => {
     attempts += 1;
-    return attempts === 1 ? { status: 429, body: '{}' } : { body: fixture('account') };
+    return attempts <= 2 ? { status: 429, body: '{}' } : { body: fixture('account') };
   });
-  const account = await new TronGrid({ fetchImpl: impl, minIntervalMs: 0 }).getAccount(POOL_G);
+  const { waits, sleepImpl } = noWaiting();
+  const account = await new TronGrid({ fetchImpl: impl, minIntervalMs: 0, sleepImpl }).getAccount(POOL_G);
   assert.equal(account?.usdtRaw, 8166093550n);
-  assert.equal(attempts, 2);
+  assert.equal(attempts, 3);
+  assert.deepEqual(waits, [1500, 3000]);
+});
+
+test('gives up on a limited endpoint with a reason the page can explain', async () => {
+  let attempts = 0;
+  const impl = (async () => {
+    attempts += 1;
+    return new Response('{}', { status: 429 });
+  }) as unknown as typeof fetch;
+  const { waits, sleepImpl } = noWaiting();
+  const client = new TronGrid({ fetchImpl: impl, minIntervalMs: 0, sleepImpl });
+  await assert.rejects(client.getAccount(POOL_G), (error: unknown) => {
+    assert.ok(error instanceof TronGridError);
+    assert.equal(error.kind, 'rate-limit');
+    assert.match(error.message, /limiting requests from this server \(HTTP 429\)/);
+    return true;
+  });
+  assert.equal(attempts, 4, 'one try and three retries');
+  assert.deepEqual(waits, [1500, 3000, 6000]);
+});
+
+test('stops waiting once the retry budget is spent, so later reads fail fast', async () => {
+  let attempts = 0;
+  const impl = (async () => {
+    attempts += 1;
+    return new Response('{}', { status: 429 });
+  }) as unknown as typeof fetch;
+  const { waits, sleepImpl } = noWaiting();
+  const client = new TronGrid({ fetchImpl: impl, minIntervalMs: 0, sleepImpl, retryBudgetMs: 5000 });
+  await assert.rejects(client.getAccount(POOL_G), /HTTP 429/);
+  assert.deepEqual(waits, [1500, 3000], 'the third wait of 6 s would exceed what is left of the budget');
+  attempts = 0;
+  await assert.rejects(client.getAccount(FEE), /HTTP 429/);
+  assert.equal(attempts, 1, 'no budget left: one try, no waiting');
+});
+
+test('waits as long as the server asks', async () => {
+  const header = noWaiting();
+  await assert.rejects(new TronGrid({ fetchImpl: limited('{}', { 'retry-after': '2' }), minIntervalMs: 0, sleepImpl: header.sleepImpl }).getAccount(POOL_G));
+  assert.deepEqual(header.waits, [2000, 2000, 2000]);
+
+  // TronGrid can also answer 403 with the wait in the text.
+  const inText = noWaiting();
+  const suspended = (async () => new Response('{"Error":"exceeds the frequency limit, suspended for 5s"}', { status: 403 })) as unknown as typeof fetch;
+  await assert.rejects(new TronGrid({ fetchImpl: suspended, minIntervalMs: 0, sleepImpl: inText.sleepImpl }).getAccount(POOL_G), (error: unknown) => {
+    assert.ok(error instanceof TronGridError && error.kind === 'rate-limit');
+    return true;
+  });
+  assert.deepEqual(inText.waits, [5000, 5000, 5000]);
+});
+
+test('does not start a request after the deadline', async () => {
+  const { impl, calls } = fakeFetch(() => ({ body: fixture('account') }));
+  const late = new TronGrid({ fetchImpl: impl, minIntervalMs: 0, deadline: Date.now() - 1 });
+  await assert.rejects(late.getAccount(POOL_G), (error: unknown) => {
+    assert.ok(error instanceof TronGridError);
+    assert.equal(error.kind, 'out-of-time');
+    return true;
+  });
+  assert.equal(calls.length, 0);
+
+  // A retry that would end after the deadline is not attempted either.
+  const { waits, sleepImpl } = noWaiting();
+  await assert.rejects(new TronGrid({ fetchImpl: limited(), minIntervalMs: 0, sleepImpl, deadline: Date.now() + 1000 }).getAccount(POOL_G), /HTTP 429/);
+  assert.deepEqual(waits, []);
+});
+
+test('a refused key is reported at once and points at the setting', async () => {
+  let attempts = 0;
+  const impl = (async () => {
+    attempts += 1;
+    return new Response('{"Error":"ApiKey not exists"}', { status: 401 });
+  }) as unknown as typeof fetch;
+  await assert.rejects(new TronGrid({ fetchImpl: impl, minIntervalMs: 0, apiKey: 'wrong' }).getAccount(POOL_G), (error: unknown) => {
+    assert.ok(error instanceof TronGridError);
+    assert.equal(error.kind, 'http');
+    assert.match(error.message, /HTTP 401.*ApiKey not exists.*TRONGRID_API_KEY/);
+    assert.equal(error.message.includes('wrong'), false, 'the key itself never appears in an error');
+    return true;
+  });
+  assert.equal(attempts, 1);
+});
+
+test('retries a dropped connection, then says it could not reach TronGrid', async () => {
+  let attempts = 0;
+  const impl = (async () => {
+    attempts += 1;
+    throw new TypeError('fetch failed');
+  }) as unknown as typeof fetch;
+  const { sleepImpl } = noWaiting();
+  await assert.rejects(new TronGrid({ fetchImpl: impl, minIntervalMs: 0, sleepImpl }).getAccount(POOL_G), (error: unknown) => {
+    assert.ok(error instanceof TronGridError);
+    assert.equal(error.kind, 'network');
+    assert.match(error.message, /could not be reached: fetch failed/);
+    return true;
+  });
+  assert.equal(attempts, 4);
 });
 
 test('reports a clear error for other HTTP failures', async () => {
-  const { impl } = fakeFetch(() => ({ status: 403, body: '{}' }));
-  await assert.rejects(new TronGrid({ fetchImpl: impl, minIntervalMs: 0 }).getAccount(POOL_G), /HTTP 403/);
+  const { impl, calls } = fakeFetch(() => ({ status: 404, body: '{}' }));
+  await assert.rejects(new TronGrid({ fetchImpl: impl, minIntervalMs: 0 }).getAccount(POOL_G), /HTTP 404/);
+  assert.equal(calls.length, 1);
+});
+
+test('knows whether it is using a key, and ignores the placeholder', () => {
+  const before = process.env.TRONGRID_API_KEY;
+  process.env.TRONGRID_API_KEY = 'YOUR_API_KEY_HERE';
+  assert.equal(new TronGrid().usesKey, false);
+  process.env.TRONGRID_API_KEY = 'a-real-looking-key';
+  assert.equal(new TronGrid().usesKey, true);
+  delete process.env.TRONGRID_API_KEY;
+  assert.equal(new TronGrid().usesKey, false);
+  if (before !== undefined) process.env.TRONGRID_API_KEY = before;
 });

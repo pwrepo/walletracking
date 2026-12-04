@@ -1,0 +1,57 @@
+'use client';
+
+import { formatTime } from '@/lib/format';
+import type { View } from '@/lib/model';
+import styles from './trace.module.css';
+
+/** Says plainly what the latest check could not read, why, and what to do about it. */
+export default function CheckProblems({ view }: { view: View }) {
+  const { problems } = view;
+  if (problems.length === 0) return null;
+
+  const kinds = new Set(problems.flatMap((problem) => problem.kinds));
+  const stale = problems.filter((problem) => problem.balance).length;
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  let advice: string;
+  if (kinds.has('rate-limit') && !view.usingApiKey) {
+    advice =
+      'TronGrid is limiting requests from this server because no API key is set. Add a free TronGrid key as TRONGRID_API_KEY in the hosting settings and redeploy. The README has the steps.';
+  } else if (kinds.has('rate-limit')) {
+    advice = 'TronGrid is limiting requests for this API key. Wait a minute, then check again.';
+  } else if (kinds.has('out-of-time')) {
+    advice = 'The check ran out of time. Check again to pick up the rest.';
+  } else {
+    advice = 'TronGrid could not be reached or returned an error. Check again in a minute.';
+  }
+
+  return (
+    <div className={styles.alert} role="alert">
+      <p>
+        <strong>
+          {problems.length} of {count(view.watched, 'watched wallet', 'watched wallets')} could not be read in full.
+        </strong>{' '}
+        {stale > 0
+          ? `${count(stale, 'balance is', 'balances are')} from an earlier check and ${stale === 1 ? 'is' : 'are'} marked in the freeze list.`
+          : 'Every balance was read. Only the search for new movements is incomplete.'}
+      </p>
+      <p>{advice}</p>
+      <details>
+        <summary>What could not be read</summary>
+        <ul>
+          {problems.map((problem) => (
+            <li key={problem.wallet.id}>
+              <strong>{problem.wallet.name}:</strong>{' '}
+              {problem.balance
+                ? problem.wallet.balance?.asOf
+                  ? `balance not read, showing the figure from ${formatTime(problem.wallet.balance.asOf, false)}`
+                  : 'balance not read'
+                : 'balance read'}
+              {problem.movements ? ', new movements not checked' : ''}. {problem.messages.join(' ')}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}

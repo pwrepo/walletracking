@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { addressUrl, formatAmount, formatDay, formatTime } from '@/lib/format';
 import { buildGraph, buildView } from '@/lib/model';
 import type { Snapshot, Trace } from '@/lib/types';
+import CheckProblems from './CheckProblems';
 import FlowGraph from './FlowGraph';
 import FreezeList from './FreezeList';
 import HorizontalTimeline from './HorizontalTimeline';
@@ -44,6 +45,7 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
   }
 
   const holdersInTotal = view.holders.filter((wallet) => !wallet.uncertain).length;
+  const staleInTotal = view.staleHolders.filter((wallet) => !wallet.uncertain).length;
 
   return (
     <main className={styles.page}>
@@ -67,12 +69,7 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
           <strong>Check failed.</strong> {problem} The figures below are from the last good check.
         </p>
       )}
-      {view.errors.length > 0 && (
-        <p className={styles.alert} role="alert">
-          <strong>{view.errors.length === 1 ? '1 wallet' : `${view.errors.length} wallets`} could not be read.</strong> Their figures are from the
-          last good check.
-        </p>
-      )}
+      <CheckProblems view={view} />
 
       <div className={status === 'checking' ? styles.stale : undefined}>
         <section className={styles.kpis} aria-label="Summary">
@@ -80,7 +77,10 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
             <p className={styles.kpiLabel}>USDT in the group&apos;s wallets now</p>
             <p className={styles.heroValue}>{formatAmount(view.groupTotal)}</p>
             <p className={styles.kpiNote}>
-              In {holdersInTotal} {holdersInTotal === 1 ? 'wallet' : 'wallets'}. Tether can freeze USDT on a law-enforcement request.
+              In {holdersInTotal} {holdersInTotal === 1 ? 'wallet' : 'wallets'}.{' '}
+              {staleInTotal > 0
+                ? `${staleInTotal} of the figures ${staleInTotal === 1 ? 'is' : 'are'} from an earlier check.`
+                : 'Tether can freeze USDT on a law-enforcement request.'}
             </p>
           </div>
           <div className={styles.card}>

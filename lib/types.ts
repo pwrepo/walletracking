@@ -84,6 +84,19 @@ export interface Balance {
   trx: string;
   /** `account`: read from the account record. `transfers`: summed from transfer history. */
   source: 'account' | 'transfers';
+  /** When this figure was read, if that was before `checkedAt` (the wallet could not be read in the latest check). */
+  asOf?: string;
+}
+
+/** Why a read failed. `rate-limit` is the one a TronGrid API key fixes. */
+export type ProblemKind = 'rate-limit' | 'out-of-time' | 'http' | 'network';
+
+export interface CheckProblem {
+  address: string;
+  message: string;
+  /** Which part of the wallet's check failed. */
+  what?: 'balance' | 'movements';
+  kind?: ProblemKind;
 }
 
 export interface Snapshot {
@@ -91,5 +104,7 @@ export interface Snapshot {
   balances: Record<string, Balance>;
   /** Transfers seen on-chain that are not in trace.json. */
   discovered: Transfer[];
-  errors: { address: string; message: string }[];
+  errors: CheckProblem[];
+  /** Whether the check sent a TronGrid API key. Decides what advice to give when requests are limited. */
+  usingApiKey?: boolean;
 }

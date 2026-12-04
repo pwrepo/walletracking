@@ -133,14 +133,53 @@ test('keeps earlier finds until they are added to the trace, without repeating t
   assert.deepEqual(third.discovered, []);
 });
 
-test('one wallet failing does not lose the others, and keeps its last good figure', async () => {
+test('one wallet failing does not lose the others, and keeps its last good figure with its date', async () => {
   const chain = quietChain();
   chain.fail = POOL;
   const previous: Snapshot = { checkedAt: '2026-12-04T19:11:00Z', balances: { [POOL]: { usdt: '499.41', trx: '1', source: 'account' } }, discovered: [], errors: [] };
-  const snapshot = await refreshTrace(trace, previous, reader(chain).api);
-  assert.deepEqual(snapshot.errors, [{ address: POOL, message: 'TronGrid did not answer' }]);
-  assert.equal(snapshot.balances[POOL].usdt, '499.41');
+  const snapshot = await refreshTrace(trace, previous, reader(chain).api, new Date('2026-12-04T21:00:00Z'));
+  assert.deepEqual(snapshot.errors, [{ address: POOL, what: 'balance', message: 'TronGrid did not answer' }]);
+  assert.deepEqual(snapshot.balances[POOL], { usdt: '499.41', trx: '1', source: 'account', asOf: '2026-12-04T19:11:00Z' });
   assert.equal(snapshot.balances[FEE].trx, '5');
+  assert.equal(snapshot.balances[FEE].asOf, undefined, 'a figure read in this check carries no earlier date');
+  assert.equal(snapshot.balances[QUIET].usdt, '3000');
+
+  // Failing again keeps the date of the last real read, not of the failed check in between.
+  const again = await refreshTrace(trace, snapshot, reader(chain).api, new Date('2026-12-04T22:00:00Z'));
+  assert.equal(again.balances[POOL].asOf, '2026-12-04T19:11:00Z');
+
+  // Once it can be read again the date goes away.
+  chain.fail = undefined;
+  const recovered = await refreshTrace(trace, again, reader(chain).api);
+  assert.deepEqual(recovered.balances[POOL], { usdt: '499.41', trx: '1', source: 'account' });
+  assert.deepEqual(recovered.errors, []);
+});
+
+test('every balance is read before any search for movements', async () => {
+  const { api, asked } = reader(quietChain());
+  await refreshTrace(trace, null, api);
+  const lastBalanceRead = asked.findLastIndex((call) => call.kind === 'account');
+  const firstMovementSearch = asked.findIndex((call) => call.query?.direction === 'out');
+  assert.ok(lastBalanceRead < firstMovementSearch);
+  // The fee wallet is searched first: a new top-up is the earliest sign of a new drain.
+  assert.deepEqual([asked[firstMovementSearch].kind, asked[firstMovementSearch].address], ['trx', FEE]);
+});
+
+test('when the source refuses part-way through, balances already read stay fresh', async () => {
+  const chain = quietChain();
+  const { api } = reader(chain);
+  const refuse = Object.assign(new Error('TronGrid is limiting requests from this server (HTTP 429).'), { kind: 'rate-limit' });
+  const limitedApi = { ...api, getTrxTransfers: async () => Promise.reject(refuse), getUsdtTransfers: async (address: string, query?: TransferQuery) => (query?.direction === 'out' ? Promise.reject(refuse) : api.getUsdtTransfers(address, query)) };
+  const snapshot = await refreshTrace(trace, null, limitedApi, new Date('2026-12-04T21:00:00Z'));
+  assert.deepEqual(
+    snapshot.errors.map((error) => [error.address, error.what, error.kind]),
+    [
+      [FEE, 'movements', 'rate-limit'],
+      [POOL, 'movements', 'rate-limit'],
+      [QUIET, 'movements', 'rate-limit'],
+    ],
+  );
+  assert.deepEqual(snapshot.balances[POOL], { usdt: '499.41', trx: '1', source: 'account' });
   assert.equal(snapshot.balances[QUIET].usdt, '3000');
 });
 

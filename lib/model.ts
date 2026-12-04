@@ -4,7 +4,7 @@
  */
 import { shortAddress, sumAmounts, toRaw } from './format';
 import { layoutGraph } from './layout';
-import type { Balance, Role, Snapshot, Token, Trace, Transfer, Wallet } from './types';
+import type { Balance, ProblemKind, Role, Snapshot, Token, Trace, Transfer, Wallet } from './types';
 
 export interface WalletView extends Wallet {
   /** Label plus a short address where the label alone would be ambiguous. */
@@ -47,6 +47,17 @@ export interface Graph {
   maxAmount: number;
 }
 
+/** One wallet the latest check could not read in full. */
+export interface WalletProblem {
+  wallet: WalletView;
+  /** The balance was not read, so the figure shown is from an earlier check. */
+  balance: boolean;
+  /** New movements were not looked for. */
+  movements: boolean;
+  messages: string[];
+  kinds: ProblemKind[];
+}
+
 export interface View {
   wallets: Map<string, WalletView>;
   /** Saved and newly found transfers, oldest first. */
@@ -62,7 +73,12 @@ export interface View {
   lastTopUp?: Transfer;
   discovered: Transfer[];
   checkedAt: string;
-  errors: Snapshot['errors'];
+  /** Wallets the latest check could not read in full, one entry per wallet. */
+  problems: WalletProblem[];
+  /** Holders whose figure comes from an earlier check. */
+  staleHolders: WalletView[];
+  watched: number;
+  usingApiKey: boolean;
 }
 
 const GENERIC_LABELS = new Set(['Collector', 'Drained wallet', 'Sender', 'Service wallet', 'Pass-through', 'One-time address', 'TRX pass-through', 'Holding wallet', 'FixedFloat deposit address']);
@@ -99,6 +115,19 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
   const orders = trace.transfers.filter((transfer) => transfer.tag === 'deposit' && transfer.show !== 'graph');
   const topUps = transfers.filter((transfer) => transfer.tag === 'fee-topup');
 
+  const problems = new Map<string, WalletProblem>();
+  for (const error of snapshot.errors) {
+    const wallet = wallets.get(error.address);
+    if (!wallet) continue;
+    const entry = problems.get(error.address) ?? { wallet, balance: false, movements: false, messages: [], kinds: [] };
+    problems.set(error.address, entry);
+    // Results saved by an earlier version carry no `what`: treat those as "nothing was read".
+    if (error.what !== 'movements') entry.balance = true;
+    if (error.what !== 'balance') entry.movements = true;
+    if (!entry.messages.includes(error.message)) entry.messages.push(error.message);
+    if (error.kind && !entry.kinds.includes(error.kind)) entry.kinds.push(error.kind);
+  }
+
   return {
     wallets,
     transfers,
@@ -113,7 +142,10 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
     lastTopUp: topUps[topUps.length - 1],
     discovered,
     checkedAt: snapshot.checkedAt,
-    errors: snapshot.errors,
+    problems: [...problems.values()],
+    staleHolders: holders.filter((wallet) => wallet.balance?.asOf && wallet.balance.asOf !== snapshot.checkedAt),
+    watched: trace.wallets.filter((wallet) => wallet.watch && wallet.address).length,
+    usingApiKey: Boolean(snapshot.usingApiKey),
   };
 }
 

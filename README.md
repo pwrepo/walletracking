@@ -80,10 +80,20 @@ Copy `.env.example` to `.env.local`. Both settings are optional.
 
 | Variable | Use |
 | --- | --- |
-| `TRONGRID_API_KEY` | A free TronGrid key raises the rate limit. Without one, a check takes a few seconds longer. The key only reads public data. |
+| `TRONGRID_API_KEY` | A free TronGrid key. Without one TronGrid limits requests strictly by IP address, and on a shared host such as Vercel most of a check is refused (HTTP 429). The key only reads public data and cannot move funds. |
 | `TRONGRID_BASE_URL` | Another TronGrid-compatible endpoint. Use only a public, rate-limited, read-only one. Never a node with admin or wallet access. |
 
-`.env.local` is git-ignored. Do not commit keys.
+`.env.local` is git-ignored. Do not commit keys, and do not paste a key into chat tools or issue trackers.
+
+### Getting a TronGrid key
+
+1. Sign in at https://www.trongrid.io and create an API key in the dashboard.
+2. Locally: put it in `.env.local` as `TRONGRID_API_KEY=...`.
+3. On Vercel: Project, Settings, Environment Variables. Add `TRONGRID_API_KEY` for Production, mark it Sensitive, save, then redeploy. A new variable only reaches deployments made after it was added.
+
+### When a check cannot read everything
+
+A check reads every balance first and looks for new movements second, so if TronGrid starts refusing requests the balances are usually already in. It retries politely, gives up after about 40 seconds, and then says which wallets it could not read and why. A balance it could not read keeps its last good figure, marked with the time it was read, in the freeze list and in the copied text. The reasons also go to the server log, prefixed `[refresh]`.
 
 ## Working offline
 
@@ -92,7 +102,7 @@ npm run mock        # a stand-in for TronGrid on http://127.0.0.1:8787
 TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
 ```
 
-The mock answers from the data files and adds three made-up movements, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out. Do not save a snapshot from the mock.
+The mock answers from the data files and adds three made-up movements, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. Do not save a snapshot from the mock.
 
 ## Checks
 
@@ -106,7 +116,7 @@ npm run build
 
 ## Deploying to Vercel
 
-Import the GitHub repo in Vercel. No settings are required. Add `TRONGRID_API_KEY` as an environment variable if you have one.
+Import the GitHub repo in Vercel. Then add `TRONGRID_API_KEY` as an environment variable and redeploy (steps above). Without the key the page still shows the saved trace, but **Check wallets now** will mostly be refused by TronGrid.
 
 Two things to know before the site is public:
 

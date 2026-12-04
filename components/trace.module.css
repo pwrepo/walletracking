@@ -107,6 +107,36 @@
   border-left: 4px solid var(--critical);
 }
 
+.alert p {
+  margin: 0 0 4px;
+  max-width: 100ch;
+}
+
+.alert details {
+  margin-top: 6px;
+  color: var(--ink-2);
+}
+
+.alert summary {
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.alert ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.alert li {
+  margin-bottom: 2px;
+}
+
+.staleNote {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .notice {
   border-left: 4px solid var(--ink);
 }

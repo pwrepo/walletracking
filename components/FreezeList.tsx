@@ -18,7 +18,10 @@ function Rows({ wallets }: { wallets: WalletView[] }) {
           </td>
           <td className={styles.num}>{formatAmount(wallet.balance!.usdt, 'full')}</td>
           <td className={styles.num}>{formatAmount(wallet.balance!.trx)}</td>
-          <td className={styles.noteCell}>{wallet.note}</td>
+          <td className={styles.noteCell}>
+            {wallet.balance!.asOf && <strong className={styles.staleNote}>Not read in the latest check. Figure from {formatTime(wallet.balance!.asOf, false)}.</strong>}
+            {wallet.note}
+          </td>
         </tr>
       ))}
     </>
@@ -32,7 +35,10 @@ export default function FreezeList({ view }: { view: View }) {
 
   const text = [
     `USDT (TRC-20) in wallets run by the group. Checked ${formatTime(view.checkedAt, false)}.`,
-    ...group.map((wallet) => `${wallet.address} - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label})`),
+    ...group.map(
+      (wallet) =>
+        `${wallet.address} - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label}${wallet.balance!.asOf ? `; figure from ${formatTime(wallet.balance!.asOf, false)}, not re-read` : ''})`,
+    ),
     `Total: ${formatAmount(view.groupTotal, 'full')} USDT in ${group.length} wallets.`,
   ].join('\n');
 
@@ -54,7 +60,10 @@ export default function FreezeList({ view }: { view: View }) {
     <div>
       <div className={styles.toolbar}>
         <p className={styles.hint}>
-          Wallets the trace ties to the group that held USDT at {formatTime(view.checkedAt, false)}. Check again right before you send this list.
+          Wallets the trace ties to the group that held USDT at {formatTime(view.checkedAt, false)}.{' '}
+          {view.staleHolders.length > 0
+            ? `${view.staleHolders.length} of the figures could not be re-read and ${view.staleHolders.length === 1 ? 'is' : 'are'} marked below. Check again before you send this list.`
+            : 'Check again right before you send this list.'}
         </p>
         <button type="button" className={styles.secondary} onClick={copy}>
           {copied ? 'Copied' : 'Copy as text'}

@@ -76,3 +76,36 @@ test('movements found by a check show up as new, with unlabeled wallets', () => 
   const graph = buildGraph(view);
   assert.ok(graph.edges.some((edge) => edge.discovered && edge.to === 'TLZ6uZzsfN3UQSgxEA71wFRZeXRoty2xYT'));
 });
+
+test('problems from a check are grouped by wallet and stale figures are flagged', () => {
+  const poolE = 'TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg';
+  const poolG = 'TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S';
+  const limited = 'TronGrid is limiting requests from this server (HTTP 429).';
+  const live: Snapshot = {
+    ...snapshot,
+    checkedAt: '2026-12-04T20:57:18Z',
+    balances: { ...snapshot.balances, [poolE]: { ...snapshot.balances[poolE], asOf: '2026-12-04T19:37:00Z' } },
+    errors: [
+      { address: poolE, what: 'balance', kind: 'rate-limit', message: limited },
+      { address: poolE, what: 'movements', kind: 'rate-limit', message: limited },
+      { address: poolG, what: 'movements', kind: 'out-of-time', message: 'The check ran out of time before this could be read.' },
+    ],
+  };
+  const view = buildView(trace, live);
+  assert.equal(view.watched, 7);
+  assert.equal(view.usingApiKey, false);
+  assert.deepEqual(
+    view.problems.map((problem) => [problem.wallet.label, problem.balance, problem.movements, problem.messages.length, problem.kinds]),
+    [
+      ['Pool E', true, true, 1, ['rate-limit']],
+      ['Pool G', false, true, 1, ['out-of-time']],
+    ],
+  );
+  assert.deepEqual(view.staleHolders.map((wallet) => wallet.label), ['Pool E']);
+  assert.equal(view.groupTotal, '178984.165931', 'a stale figure still counts, and is flagged rather than dropped');
+
+  // Results saved by the first version had no "what": treat them as nothing read.
+  const old = buildView(trace, { ...snapshot, errors: [{ address: poolG, message: 'TronGrid did not answer' }] });
+  assert.deepEqual([old.problems[0].balance, old.problems[0].movements], [true, true]);
+  assert.deepEqual(buildView(trace, snapshot).problems, []);
+});

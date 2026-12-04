@@ -32,14 +32,17 @@ async function main() {
 
   const watched = trace.wallets.filter((wallet) => wallet.watch).length;
   console.log(`Checking ${watched} watched wallets on TRON…`);
-  const snapshot = await refreshTrace(trace, previous, new TronGrid());
+  const reader = new TronGrid();
+  if (!reader.usesKey) console.log('No TRONGRID_API_KEY set: TronGrid may limit requests. See the README.');
+  const snapshot = { ...(await refreshTrace(trace, previous, reader)), usingApiKey: reader.usesKey };
   writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
 
   const view = buildView(trace, snapshot);
   console.log(`\nChecked ${formatTime(snapshot.checkedAt)}`);
   for (const wallet of view.holders) {
     const amount = formatAmount(wallet.balance!.usdt, 'full').padStart(18);
-    console.log(`  ${wallet.address}  ${amount} USDT  ${wallet.label}${wallet.uncertain ? ' (owner uncertain)' : ''}`);
+    const stale = wallet.balance!.asOf ? ` (not re-read, figure from ${formatTime(wallet.balance!.asOf)})` : '';
+    console.log(`  ${wallet.address}  ${amount} USDT  ${wallet.label}${wallet.uncertain ? ' (owner uncertain)' : ''}${stale}`);
   }
   console.log(`  Total in the group's wallets: ${formatAmount(view.groupTotal, 'full')} USDT`);
 
@@ -54,7 +57,7 @@ async function main() {
     console.log('\nNo movements beyond the saved trace.');
   }
 
-  for (const error of snapshot.errors) console.error(`Could not read ${error.address}: ${error.message}`);
+  for (const error of snapshot.errors) console.error(`Could not read ${error.what ?? 'wallet'} of ${error.address}: ${error.message}`);
   if (snapshot.errors.length) process.exitCode = 1;
 }
 

@@ -37,7 +37,8 @@ export default function WalletDetails({ wallet, view, onClose }: { wallet: Walle
       )}
       {wallet.balance && (
         <p>
-          Holds <strong>{formatAmount(wallet.balance.usdt, 'full')} USDT</strong> and {formatAmount(wallet.balance.trx)} TRX at the last check.
+          Holds <strong>{formatAmount(wallet.balance.usdt, 'full')} USDT</strong> and {formatAmount(wallet.balance.trx)} TRX{' '}
+          {wallet.balance.asOf ? `as of ${formatTime(wallet.balance.asOf, false)}. It could not be read in the latest check.` : 'at the last check.'}
           {wallet.balance.source === 'transfers' && ' The USDT figure is added up from its transfers because the address is not activated.'}
         </p>
       )}

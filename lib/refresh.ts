@@ -1,18 +1,33 @@
 /**
  * The on-demand check: read balances of the watched wallets and look for
  * movements that are not in the saved trace yet. Read-only.
+ *
+ * Balances are read first for every wallet, then movements. If the data
+ * source starts refusing requests part-way through, the figures that matter
+ * most are already in.
  */
 import { fromRaw } from './format';
 import type { TronReader } from './tron';
-import type { Balance, Snapshot, Trace, Transfer } from './types';
+import type { Balance, CheckProblem, ProblemKind, Snapshot, Trace, Transfer, Wallet } from './types';
 
 /** How long after a fee-wallet top-up a drain is expected. */
 const DRAIN_WINDOW_MS = 120_000;
 /** Top-ups are 0.6 TRX. Anything much larger is not the drain pattern. */
 const TOPUP_MAX_SUN = 5_000_000n;
+const KINDS: ProblemKind[] = ['rate-limit', 'out-of-time', 'http', 'network'];
 
 function iso(ms: number): string {
   return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+}
+
+function problem(address: string, what: CheckProblem['what'], error: unknown): CheckProblem {
+  const kind = (error as { kind?: ProblemKind } | null)?.kind;
+  return {
+    address,
+    what,
+    message: error instanceof Error ? error.message : String(error),
+    ...(kind && KINDS.includes(kind) ? { kind } : {}),
+  };
 }
 
 export async function refreshTrace(
@@ -27,8 +42,9 @@ export async function refreshTrace(
     if (!known.has(transfer.id)) discovered.set(transfer.id, transfer);
   }
   const balances: Record<string, Balance> = {};
-  const errors: Snapshot['errors'] = [];
+  const errors: CheckProblem[] = [];
   const tracedTo = Date.parse(trace.meta.tracedTo);
+  const watched = trace.wallets.filter((wallet): wallet is Wallet & { address: string } => Boolean(wallet.watch && wallet.address));
 
   /** The time of the latest saved transfer sent from this wallet, else the wallet's first saved transfer. */
   const lastSeen = (address: string): number => {
@@ -46,9 +62,8 @@ export async function refreshTrace(
     if (!known.has(transfer.id) && !discovered.has(transfer.id)) discovered.set(transfer.id, transfer);
   };
 
-  for (const wallet of trace.wallets) {
-    if (!wallet.watch || !wallet.address) continue;
-    const address = wallet.address;
+  // 1. Balances.
+  for (const { address } of watched) {
     try {
       const account = await reader.getAccount(address);
       if (account) {
@@ -59,9 +74,20 @@ export async function refreshTrace(
         const net = history.reduce((total, t) => total + (t.to === address ? t.raw : 0n) - (t.from === address ? t.raw : 0n), 0n);
         balances[address] = { usdt: fromRaw(net), trx: '0', source: 'transfers' };
       }
+    } catch (error) {
+      errors.push(problem(address, 'balance', error));
+      // Keep the last good figure, marked with when it was read, rather than showing nothing.
+      const last = previous?.balances[address];
+      if (last && previous) balances[address] = { ...last, asOf: last.asOf ?? previous.checkedAt };
+    }
+  }
 
+  // 2. Movements. The fee wallet goes first: a new top-up is the earliest sign of a new drain.
+  const byPriority = [...watched].sort((a, b) => Number(b.role === 'fee') - Number(a.role === 'fee'));
+  for (const wallet of byPriority) {
+    const { address } = wallet;
+    try {
       const since = lastSeen(address);
-
       if (wallet.role === 'fee') {
         const topups = await reader.getTrxTransfers(address, { direction: 'out', since, max: 200 });
         for (const topup of topups) {
@@ -117,9 +143,7 @@ export async function refreshTrace(
         }
       }
     } catch (error) {
-      errors.push({ address, message: error instanceof Error ? error.message : String(error) });
-      // Keep the last good figure rather than showing nothing.
-      if (previous?.balances[address]) balances[address] = previous.balances[address];
+      errors.push(problem(address, 'movements', error));
     }
   }
 

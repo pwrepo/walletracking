@@ -8,6 +8,8 @@
  *
  *   npm run mock
  *   TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
+ *
+ * MOCK_LIMIT_AFTER=5 makes it refuse everything after five requests, to see how the app copes.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -51,8 +53,17 @@ if (process.env.MOCK_SCENARIO !== 'quiet') {
 }
 
 const PORT = Number(process.env.MOCK_PORT ?? 8787);
+/** MOCK_LIMIT_AFTER=5 answers five requests, then refuses the rest with HTTP 429, like a rate-limited endpoint. */
+const LIMIT_AFTER = Number(process.env.MOCK_LIMIT_AFTER ?? Infinity);
+let answered = 0;
 createServer((request, response) => {
   const url = new URL(request.url ?? '/', `http://127.0.0.1:${PORT}`);
+  answered += 1;
+  if (answered > LIMIT_AFTER) {
+    response.writeHead(429, { 'content-type': 'application/json' });
+    response.end('{}');
+    return;
+  }
   const match = url.pathname.match(/^\/v1\/accounts\/(T[1-9A-HJ-NP-Za-km-z]{33})(\/transactions(\/trc20)?)?$/);
   const send = (status: number, body: unknown) => {
     response.writeHead(status, { 'content-type': 'application/json' });
