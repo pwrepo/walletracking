@@ -12,6 +12,8 @@ const trace = load<Trace>('trace');
 const snapshot = load<Snapshot>('snapshot');
 const POOL_E = 'TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg';
 const POOL_G = 'TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S';
+const STAGING = 'TE2Vv7ZPN1Ka5jKvgLkvV3TfSKVb7dBH6P';
+const COLLECTOR = 'TXKqAyMFuP7ccQpuSepNkqdApvrDdbwpg6';
 
 function explain(from: Snapshot = snapshot, timeZone?: string) {
   const view = buildView(trace, from);
@@ -34,18 +36,18 @@ test('the facts are worked out from the trace, not typed in', () => {
   assert.equal(facts.pathOrders.length, 14);
   assert.equal(facts.pathOrdersTotal, '129639.59');
 
-  assert.equal(facts.topUps.length, 18);
-  assert.equal(facts.drains.length, 12);
-  assert.equal(facts.drainedTotal, '25833.455493');
-  assert.equal(facts.drainsAfterTopUp, 11, 'one drain on the trace has no top-up before it');
+  assert.equal(facts.topUps.length, 19);
+  assert.equal(facts.drains.length, 14);
+  assert.equal(facts.drainedTotal, '31712.228666');
+  assert.equal(facts.drainsAfterTopUp, 12, 'two drains on the trace have no top-up before them');
   assert.deepEqual(facts.drainSeconds, [12, 15]);
   assert.equal(facts.sweepsAfterTopUp.length, 7);
   assert.deepEqual(facts.sweepSeconds, [9, 12]);
   assert.deepEqual(
     facts.pools.map((pool) => pool.wallet.label),
-    ['Pool A', 'Pool B', 'Pool C', 'Pool D', 'Pool E', 'Pool F', 'Pool G'],
+    ['Pool A', 'Pool B', 'Pool C', 'Pool D', 'Pool E', 'Pool F', 'Pool H', 'Pool G'],
   );
-  assert.equal(facts.sweptTotal, '581307.675411');
+  assert.equal(facts.sweptTotal, '588270.75759');
 
   assert.equal(facts.fixedFloat.wallet?.address, 'TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf');
   assert.equal(facts.fixedFloat.orders.length, 29);
@@ -60,8 +62,8 @@ test('the facts are worked out from the trace, not typed in', () => {
   );
   assert.equal(facts.usdd.conversions.length, 3);
   assert.equal(facts.usdd.total, '312615.5075');
-  assert.equal(facts.holders.length, 5);
-  assert.equal(facts.holdersTotal, '178984.165931');
+  assert.equal(facts.holders.length, 2);
+  assert.equal(facts.holdersTotal, '162068.612689');
   assert.equal(facts.uncertainTotal, '3000');
 });
 
@@ -84,9 +86,9 @@ test('the explanation says what happened in order, in full and in the third pers
   assert.match(text, /On 28 Nov 2026 at 00:01:03 UTC, 11,764\.45 USDT was moved out of the reporting victim's wallet/);
   assert.match(text, /in the same minute as 4 other collector wallets/);
   assert.match(text, /between 18:25:45 and 18:38:57 UTC, 129,639\.59 USDT from that pool was sent to FixedFloat, a coin-swap service, in 14 orders/);
-  assert.match(text, /It did this 15 seconds before the theft\. Between 26 Nov 2026 and 4 Dec 2026 it did the same before 10 other drains and before 7 collector wallets were emptied\./);
-  assert.match(text, /5 wallets tied to the group held 178,984\.17 USDT/);
-  assert.match(text, /11 of the 12 drains on this trace came 12 to 15 seconds after/);
+  assert.match(text, /It did this 15 seconds before the theft\. Between 26 Nov 2026 and 5 Dec 2026 it did the same before 11 other drains and before 7 collector wallets were emptied\./);
+  assert.match(text, /2 wallets tied to the group held 162,068\.61 USDT/);
+  assert.match(text, /12 of the 14 drains on this trace came 12 to 15 seconds after/);
 
   // What a detective has to copy is written out in full.
   for (const value of [
@@ -96,11 +98,11 @@ test('the explanation says what happened in order, in full and in the third pers
     'TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK',
     'TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf',
     'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
-    'Total in 5 wallets | USDT: 178,984.165931',
+    'Total in 2 wallets | USDT: 162,068.612689',
   ]) {
     assert.ok(text.includes(value), value);
   }
-  for (const holder of ['TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w', POOL_E, 'TGc4VbY2hRovMYBsovHtYaEmugsGHZi3K9', POOL_G, 'TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7']) {
+  for (const holder of [STAGING, COLLECTOR]) {
     assert.ok(text.includes(holder), holder);
   }
 
@@ -116,21 +118,25 @@ test('the local time of the theft is added only when a time zone is given', () =
 });
 
 test('a figure that could not be re-read is called out', () => {
-  const stale: Snapshot = { ...snapshot, checkedAt: '2026-12-05T01:00:00Z', balances: { ...snapshot.balances, [POOL_E]: { ...snapshot.balances[POOL_E], asOf: '2026-12-04T19:37:00Z' } } };
+  const stale: Snapshot = { ...snapshot, checkedAt: '2026-12-06T01:00:00Z', balances: { ...snapshot.balances, [STAGING]: { ...snapshot.balances[STAGING], asOf: '2026-12-05T20:02:00Z' } } };
   const { text } = explain(stale);
-  assert.match(text, /At the last check, 5 Dec 2026, 01:00 UTC, 5 wallets/);
+  assert.match(text, /At the last check, 6 Dec 2026, 01:00 UTC, 2 wallets/);
   assert.match(text, /1 of those figures is from an earlier check\./);
-  assert.match(text, /Not read in the latest check\. Figure from 4 Dec 2026, 19:37 UTC\./);
+  assert.match(text, /Not read in the latest check\. Figure from 5 Dec 2026, 20:02 UTC\./);
 });
 
 test('the figures follow the latest check', () => {
-  const emptied: Snapshot = { ...snapshot, balances: { ...snapshot.balances, [POOL_G]: { ...snapshot.balances[POOL_G], usdt: '0' } } };
+  // The collector is swept, and the check has also read Pool G and found it empty.
+  const emptied: Snapshot = {
+    ...snapshot,
+    balances: { ...snapshot.balances, [COLLECTOR]: { ...snapshot.balances[COLLECTOR], usdt: '0' }, [POOL_G]: { usdt: '0', trx: '0', source: 'account' } },
+  };
   const { facts, text } = explain(emptied);
-  assert.equal(facts.holders.length, 4);
-  assert.equal(facts.holdersTotal, '170818.072381');
-  assert.match(text, /4 wallets tied to the group held 170,818\.07 USDT/);
-  assert.ok(!text.includes(`Address: ${POOL_G} | USDT:`), 'an emptied wallet leaves the freeze list');
-  assert.ok(text.includes(`Pool: Pool G | Address: ${POOL_G} | First filled (UTC): 4 Dec 2026, 16:24:15 | USDT swept in: 8,166.09 | USDT held now: 0.00 |`), 'a watched pool shows what the check read');
+  assert.equal(facts.holders.length, 1);
+  assert.equal(facts.holdersTotal, '156189.839516');
+  assert.match(text, /1 wallet tied to the group held 156,189\.84 USDT/);
+  assert.ok(!text.includes(`Address: ${COLLECTOR} | USDT:`), 'an emptied wallet leaves the freeze list');
+  assert.ok(text.includes(`Pool: Pool G | Address: ${POOL_G} | First filled (UTC): 4 Dec 2026, 16:24:15 | USDT swept in: 8,166.09 | USDT held now: 0.00 |`), 'a pool the check read shows what it read');
   assert.ok(text.includes('Pool: Pool A | Address: TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC | First filled (UTC): 26 Nov 2026, 16:48:57 | USDT swept in: 267,573.05 | USDT held now: Emptied |'));
 });
 
@@ -140,7 +146,7 @@ test('movements nobody has reviewed are mentioned but not counted', () => {
     discovered: [{ id: 'f'.repeat(64), hash: 'f'.repeat(64), time: '2026-12-05T02:10:14Z', from: POOL_G, to: POOL_E, amount: '100', token: 'USDT', tag: 'drain', discovered: true }],
   };
   const { facts, text } = explain(found);
-  assert.equal(facts.drains.length, 12);
+  assert.equal(facts.drains.length, 14);
   assert.equal(facts.discovered.length, 1);
   assert.match(text, /found 1 movement that is not in the saved trace yet/);
 });

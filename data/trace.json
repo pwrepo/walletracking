@@ -7,7 +7,7 @@
       "contract": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
       "decimals": 6
     },
-    "tracedTo": "2026-12-04T19:37:00Z",
+    "tracedTo": "2026-12-05T20:02:00Z",
     "note": "Fee-wallet top-ups and same-second sweeps show these wallets are run together. They do not show who runs them."
   },
   "wallets": [
@@ -94,6 +94,20 @@
       "address": "TPCQmkP19ZY5irUY9fnqouAPQ8t31u2FSv",
       "label": "Drained wallet",
       "role": "victim"
+    },
+    {
+      "id": "TXjM7PbpbmWKzzCTavGGZ98yUBYfHruGGK",
+      "address": "TXjM7PbpbmWKzzCTavGGZ98yUBYfHruGGK",
+      "label": "Drained wallet",
+      "role": "victim",
+      "note": "Emptied of 5,078.773173 USDT on 5 Dec at 16:44:06. No fee-wallet top-up, but TUi5qPcj delegated energy to it three seconds before."
+    },
+    {
+      "id": "TSM5KMPQpTqvM15UvdCFHV6hdvYTLR1ART",
+      "address": "TSM5KMPQpTqvM15UvdCFHV6hdvYTLR1ART",
+      "label": "Drained wallet",
+      "role": "victim",
+      "note": "Received 800 USDT from TXjM7Pbp on 5 Dec at 00:52:45. Drained at 16:44:15, nine seconds after TXjM7Pbp."
     },
     {
       "id": "TV1ewNiwaJXYV2Ph1rusZQh2BhM1xqWgKX",
@@ -343,6 +357,42 @@
       "role": "collector"
     },
     {
+      "id": "TVoDDBVwcXgWHqLfHXtLzTBwAbX5m6Taku",
+      "address": "TVoDDBVwcXgWHqLfHXtLzTBwAbX5m6Taku",
+      "label": "Collector",
+      "role": "collector",
+      "note": "Took in 12.406189 USDT from two senders on 3 Dec. Emptied into Pool H at 16:34:12 with no fee-wallet top-up."
+    },
+    {
+      "id": "TQHSSxouUe9Zo57RMEg1MDg2Wgcvsa137R",
+      "address": "TQHSSxouUe9Zo57RMEg1MDg2Wgcvsa137R",
+      "label": "Collector",
+      "role": "collector",
+      "note": "Took in 3,151.119623 USDT from two senders on 3 Dec. Emptied into Pool H at 16:34:15 with no fee-wallet top-up."
+    },
+    {
+      "id": "THky8d76D3WTcYDi2mBbjNcheEB1gS1q5Z",
+      "address": "THky8d76D3WTcYDi2mBbjNcheEB1gS1q5Z",
+      "label": "Collector",
+      "role": "collector",
+      "note": "Took in 3,799.556367 USDT from three senders on 3 Dec. Emptied into Pool H at 16:34:15 with no fee-wallet top-up."
+    },
+    {
+      "id": "THf6jjjfEnJTNohAsCt6DgAfFLkEoNCEFT",
+      "address": "THf6jjjfEnJTNohAsCt6DgAfFLkEoNCEFT",
+      "label": "Collector",
+      "role": "collector",
+      "note": "Took in 7.064406 USDT from two senders on 30 Nov. Emptied into the consolidation wallet on 5 Dec at 10:06:36."
+    },
+    {
+      "id": "TXKqAyMFuP7ccQpuSepNkqdApvrDdbwpg6",
+      "address": "TXKqAyMFuP7ccQpuSepNkqdApvrDdbwpg6",
+      "label": "Collector",
+      "role": "collector",
+      "watch": true,
+      "note": "Received 5,878.773173 USDT from two wallets drained on 5 Dec at 16:44. Not swept into a pool when last traced."
+    },
+    {
       "id": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
       "address": "TLk6hTg4Nh3Rp4i4kskkwLXsxdRS5tdaCC",
       "label": "Pool A",
@@ -376,24 +426,28 @@
       "address": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
       "label": "Pool E",
       "role": "pool",
-      "watch": true,
-      "note": "Filled 2 Dec at 02:05 by four collectors."
+      "note": "Filled 2 Dec at 02:05 by four collectors. Emptied into the consolidation wallet on 5 Dec at 10:02:42."
     },
     {
       "id": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
       "address": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
       "label": "Pool F",
       "role": "pool",
-      "watch": true,
-      "note": "Filled 2 Dec at 16:32 by four collectors. Took in all of Pool D on 3 Dec."
+      "note": "Filled 2 Dec at 16:32 by four collectors. Took in all of Pool D on 3 Dec. Emptied into the consolidation wallet on 5 Dec at 10:02:42."
     },
     {
       "id": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
       "address": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
       "label": "Pool G",
       "role": "pool",
-      "watch": true,
-      "note": "Created 4 Dec at 16:24:15 and filled within 12 seconds by four collectors."
+      "note": "Created 4 Dec at 16:24:15 and filled within 12 seconds by four collectors. Emptied into the consolidation wallet on 5 Dec at 10:02:42."
+    },
+    {
+      "id": "TWMXoun8Qd3wF5EZvxBCmvavjyVePykqN9",
+      "address": "TWMXoun8Qd3wF5EZvxBCmvavjyVePykqN9",
+      "label": "Pool H",
+      "role": "pool",
+      "note": "Filled 3 Dec at 16:34 by three collectors. Found on 5 Dec, when it was emptied in the same second as Pools E, F and G."
     },
     {
       "id": "TXz4CB94UnSJMPrHdTinB1v3fjaFZ5Rt3c",
@@ -441,8 +495,7 @@
       "address": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
       "label": "Holding wallet",
       "role": "relay",
-      "watch": true,
-      "note": "Received Pool A funds and Pool B leftover TRX. Still holds USDT and about 54,131 TRX."
+      "note": "Received Pool A funds and Pool B leftover TRX. Sent its last 1,685.631855 USDT and about 54,130 TRX to the consolidation wallet on 5 Dec at 10:02."
     },
     {
       "id": "TCHZ4QVrYZPhCEqZije6utsYKmmtgJrVqX",
@@ -495,8 +548,7 @@
       "address": "TGc4VbY2hRovMYBsovHtYaEmugsGHZi3K9",
       "label": "Holding wallet (Pool C)",
       "role": "relay",
-      "watch": true,
-      "note": "Received 29,764.473 USDT of Pool C, then 96.23 TRX for fees from the same sender."
+      "note": "Received 29,764.473 USDT of Pool C, then 96.23 TRX for fees from the same sender. Sent all of the USDT and 94.85 TRX to the bridge sender on 5 Dec at 09:41."
     },
     {
       "id": "TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h",
@@ -620,6 +672,49 @@
       "label": "Service wallet",
       "role": "service",
       "note": "Busy wallet taking many small deposits. Paid 14,609.08 USDT into USDD converter 2."
+    },
+    {
+      "id": "TUfKoEqkFTzdEAxYtspj6acZzeytzJ2hdb",
+      "address": "TUfKoEqkFTzdEAxYtspj6acZzeytzJ2hdb",
+      "label": "Bridge sender (Pool C)",
+      "role": "relay",
+      "note": "Received 29,764.473 USDT and 94.85 TRX from the Pool C holding wallet on 5 Dec at 09:41. Sent all of the USDT to Ethereum through the USDT0 bridge in two transactions, at 09:43:09 and 09:46:33."
+    },
+    {
+      "id": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "address": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "label": "Consolidation wallet",
+      "role": "relay",
+      "note": "Took in Pools E, F, G and H and the holding wallet in the same second on 5 Dec at 10:02:42, then their leftover TRX. Paid all 156,189.839516 USDT on at 12:54:51."
+    },
+    {
+      "id": "TE2Vv7ZPN1Ka5jKvgLkvV3TfSKVb7dBH6P",
+      "address": "TE2Vv7ZPN1Ka5jKvgLkvV3TfSKVb7dBH6P",
+      "label": "Bridge staging wallet",
+      "role": "relay",
+      "watch": true,
+      "note": "Received 156,189.839516 USDT and 200 TRX from the consolidation wallet on 5 Dec. At 12:59:15 it approved the USDT0 bridge to take the full amount, the step the Pool C bridge sender took before it sent to Ethereum. Energy came from TUi5qPcj."
+    },
+    {
+      "id": "TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg",
+      "address": "TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg",
+      "label": "Energy wallet",
+      "role": "relay",
+      "note": "Lends energy, the TRON resource that pays for token transfers. It delegated energy to my wallet six seconds before the theft, to the two wallets drained on 5 Dec seconds before each drain, and to every wallet in the 5 Dec consolidation seconds before it moved. Received 67,500 TRX from the consolidation wallet and staked 75,000 TRX 39 seconds later. Created 30 Mar 2024."
+    },
+    {
+      "id": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "address": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "label": "USDT0 bridge",
+      "role": "service",
+      "note": "Smart contract named UsdtOFT on chain: the TRON side of the USDT0 Legacy Mesh, a bridge that runs on LayerZero. USDT paid in is paid out as USDT on another blockchain, less 0.03%. The destination is public in each transaction. Pool C's funds went to Ethereum address 0xc8f78e421CC58423045F3339dD58D3484c08D451. On 5 Dec at 13:05:59 that address sent all 129,725.543659 USDT it held to 0x4FF06c814ee493C083Ca280aca491149176A3225 (Ethereum transaction 0xf25573fc50477f4fdee6ea635f274255d1138be2b51182e7e7f901f0f1ea5a1b), which still held it when last traced and has approved the Ethereum side of this bridge. The check does not read Ethereum, so that balance is not in the freeze total. Tether can freeze USDT on Ethereum too."
+    },
+    {
+      "id": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "address": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "label": "Large bridge sender",
+      "role": "service",
+      "note": "Owner unknown. Nothing on this trace ties it to the drains. It paid 688,122.517986 USDT into the bridge in eight payments on 2 Dec between 00:19:51 and 00:50:24. One of them, 100,000 USDT, went to 0xc8f78e421CC58423045F3339dD58D3484c08D451, the Ethereum address that received Pool C's funds three days later. Where the other seven went has not been read."
     },
     {
       "id": "TV93muuGFyqQLM3fgc82vivUDbjojDfCox",
@@ -1886,6 +1981,17 @@
       "hash": "05d298416c02ac0b26ad92ebed8522dff69de91a91911a76debd2c8418803119"
     },
     {
+      "id": "44311f0f46cd49bc4fd76830edf9d4121bb9adaa04768806d40b864ef9fb040e",
+      "time": "2026-12-02T00:39:33Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "44311f0f46cd49bc4fd76830edf9d4121bb9adaa04768806d40b864ef9fb040e",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0xc8f78e421CC58423045F3339dD58D3484c08D451 at 00:41:35 in Ethereum transaction 0x1d325c79a0b7b3df4e03864148e81b23a34cf69cea43fc07d3ea085bb1f2fd02. One of eight payments this wallet made to the bridge that night."
+    },
+    {
       "id": "aaf7c34844d52292dede3556067301d571007d2b0b42a8f2573abada0a1238e2",
       "time": "2026-12-02T02:05:21Z",
       "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
@@ -2196,6 +2302,36 @@
       "hash": "0bd30741979e9355f30606e36e5f22bf4b117ecb3e7c1bb243afd7891c34055e"
     },
     {
+      "id": "2104a947ce8329c6abae0e0e3747eb6f7c30b032981eb23976a28b4026f8302a",
+      "time": "2026-12-03T16:34:12Z",
+      "from": "TVoDDBVwcXgWHqLfHXtLzTBwAbX5m6Taku",
+      "to": "TWMXoun8Qd3wF5EZvxBCmvavjyVePykqN9",
+      "amount": "12.406189",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "2104a947ce8329c6abae0e0e3747eb6f7c30b032981eb23976a28b4026f8302a"
+    },
+    {
+      "id": "6a7f30ab17061a4a798b7fe4eb1e72aa593bec267c19cc788f11638a41673dca",
+      "time": "2026-12-03T16:34:15Z",
+      "from": "TQHSSxouUe9Zo57RMEg1MDg2Wgcvsa137R",
+      "to": "TWMXoun8Qd3wF5EZvxBCmvavjyVePykqN9",
+      "amount": "3151.119623",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "6a7f30ab17061a4a798b7fe4eb1e72aa593bec267c19cc788f11638a41673dca"
+    },
+    {
+      "id": "aeb719027f11f94224fa23299f230985d21b3d492eb4ce3188820b86aefae1ff",
+      "time": "2026-12-03T16:34:15Z",
+      "from": "THky8d76D3WTcYDi2mBbjNcheEB1gS1q5Z",
+      "to": "TWMXoun8Qd3wF5EZvxBCmvavjyVePykqN9",
+      "amount": "3799.556367",
+      "token": "USDT",
+      "tag": "sweep",
+      "hash": "aeb719027f11f94224fa23299f230985d21b3d492eb4ce3188820b86aefae1ff"
+    },
+    {
       "id": "agg-134",
       "time": "2026-12-04T02:01:48Z",
       "from": "group:poolG-senders-a",
@@ -2325,6 +2461,159 @@
       "token": "USDT",
       "tag": "sweep",
       "hash": "0a44aab341b3470c5974c36f294b7418dec749d8a42b56d1e80735130f6b31a8"
+    },
+    {
+      "id": "931289ca3d3a7b9255102ebd32d6c5237b79243fe733a90649f5fcf6b82b1804",
+      "time": "2026-12-05T09:41:09Z",
+      "from": "TGc4VbY2hRovMYBsovHtYaEmugsGHZi3K9",
+      "to": "TUfKoEqkFTzdEAxYtspj6acZzeytzJ2hdb",
+      "amount": "29764.473",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "931289ca3d3a7b9255102ebd32d6c5237b79243fe733a90649f5fcf6b82b1804",
+      "note": "Followed three seconds later by 94.853043 TRX for fees from the same sender."
+    },
+    {
+      "id": "7ec685e9f839ad101d2dc06162938ae806b6d810c0a063f1f594523554c3ecc3",
+      "time": "2026-12-05T09:43:09Z",
+      "from": "TUfKoEqkFTzdEAxYtspj6acZzeytzJ2hdb",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "9764",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "7ec685e9f839ad101d2dc06162938ae806b6d810c0a063f1f594523554c3ecc3",
+      "note": "Bridged to Ethereum. 9,761.0708 USDT reached 0xc8f78e421CC58423045F3339dD58D3484c08D451 at 09:45:11 in Ethereum transaction 0x6bcf96be7702c4fadb3b9a6756a1c3363886e42b6b332c1f47c0846bffbec232."
+    },
+    {
+      "id": "811a966068ba163ac91acc560a869c232ca982d1574ec22a0750617d6dfe6311",
+      "time": "2026-12-05T09:46:33Z",
+      "from": "TUfKoEqkFTzdEAxYtspj6acZzeytzJ2hdb",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "20000.473",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "811a966068ba163ac91acc560a869c232ca982d1574ec22a0750617d6dfe6311",
+      "note": "Bridged to Ethereum. 19,994.472859 USDT reached 0xc8f78e421CC58423045F3339dD58D3484c08D451 at 09:48:35 in Ethereum transaction 0x06305f432d9edc3f974a44a2d27edb3409dbd17806a8cc2f96d7ce2c8d001ae5."
+    },
+    {
+      "id": "b6a588773b97f3349573bc8c6cbbe1500df27d78f1d14152a376a25aed46b3bb",
+      "time": "2026-12-05T10:02:42Z",
+      "from": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
+      "to": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "amount": "62025.023614",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "b6a588773b97f3349573bc8c6cbbe1500df27d78f1d14152a376a25aed46b3bb",
+      "note": "Energy was delegated by TUi5qPcj at 10:02:39."
+    },
+    {
+      "id": "9cb3bc953655c1b1001e7aa28f493f1753827ac4ee7b73198defeba35bd052fe",
+      "time": "2026-12-05T10:02:42Z",
+      "from": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
+      "to": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "amount": "77342.943912",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "9cb3bc953655c1b1001e7aa28f493f1753827ac4ee7b73198defeba35bd052fe",
+      "note": "Energy was delegated by TUi5qPcj at 10:02:39."
+    },
+    {
+      "id": "61dca891dd46f9ca18a9cee37e532589153b797b858bd225f0cbba02b44024b4",
+      "time": "2026-12-05T10:02:42Z",
+      "from": "TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S",
+      "to": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "amount": "8166.09355",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "61dca891dd46f9ca18a9cee37e532589153b797b858bd225f0cbba02b44024b4",
+      "note": "Energy was delegated by TUi5qPcj at 10:02:39."
+    },
+    {
+      "id": "fdb7daacfb82d688f4029a7993f1642991e8aaeb73dcef5c6ea9ac35a5b63a90",
+      "time": "2026-12-05T10:02:42Z",
+      "from": "TWMXoun8Qd3wF5EZvxBCmvavjyVePykqN9",
+      "to": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "amount": "6963.082179",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "fdb7daacfb82d688f4029a7993f1642991e8aaeb73dcef5c6ea9ac35a5b63a90",
+      "note": "Energy was delegated by TUi5qPcj at 10:02:39."
+    },
+    {
+      "id": "c68d68ac607ef83e65e8f3440178faecdbd1c4ff93245c537b73cceae3536306",
+      "time": "2026-12-05T10:02:42Z",
+      "from": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "to": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "amount": "1685.631855",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "c68d68ac607ef83e65e8f3440178faecdbd1c4ff93245c537b73cceae3536306",
+      "note": "Energy was delegated by TUi5qPcj at 10:02:39."
+    },
+    {
+      "id": "f77ffb738dd2304effdc7df67651e982ef969945bae9ef671482c159b210cdba",
+      "time": "2026-12-05T10:06:36Z",
+      "from": "THf6jjjfEnJTNohAsCt6DgAfFLkEoNCEFT",
+      "to": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "amount": "7.064406",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "f77ffb738dd2304effdc7df67651e982ef969945bae9ef671482c159b210cdba",
+      "note": "Energy was delegated by TUi5qPcj at 10:06:33."
+    },
+    {
+      "id": "40dc0bd4a28bb1583b82fe5040c14824cbc5ea6e14d16ed7afa9fde89058c4e1",
+      "time": "2026-12-05T12:54:51Z",
+      "from": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "to": "TE2Vv7ZPN1Ka5jKvgLkvV3TfSKVb7dBH6P",
+      "amount": "156189.839516",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "40dc0bd4a28bb1583b82fe5040c14824cbc5ea6e14d16ed7afa9fde89058c4e1",
+      "note": "Energy was delegated by TUi5qPcj at 12:54:33. Followed by 200 TRX for fees from the same sender."
+    },
+    {
+      "id": "a0b8c9e28e11f851d56ea44164ce1f9b316543d7afd2b0bc220438ad69dd30d6",
+      "time": "2026-12-05T12:55:54Z",
+      "from": "TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS",
+      "to": "TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg",
+      "amount": "67500",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "a0b8c9e28e11f851d56ea44164ce1f9b316543d7afd2b0bc220438ad69dd30d6",
+      "note": "TRX swept from the emptied pools. TUi5qPcj staked 75,000 TRX for energy 39 seconds later."
+    },
+    {
+      "id": "0eeadc61bdeab20658086b5b9e076bc95a86ea4553da69e0f463bfc72ea9967c",
+      "time": "2026-12-05T16:44:03Z",
+      "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
+      "to": "TSM5KMPQpTqvM15UvdCFHV6hdvYTLR1ART",
+      "amount": "0.6",
+      "token": "TRX",
+      "tag": "fee-topup",
+      "hash": "0eeadc61bdeab20658086b5b9e076bc95a86ea4553da69e0f463bfc72ea9967c"
+    },
+    {
+      "id": "b6f4b55eec8bd70623e30a28e39ddba66aa0d0eaccee0b3f6ec1718e73eb4420",
+      "time": "2026-12-05T16:44:06Z",
+      "from": "TXjM7PbpbmWKzzCTavGGZ98yUBYfHruGGK",
+      "to": "TXKqAyMFuP7ccQpuSepNkqdApvrDdbwpg6",
+      "amount": "5078.773173",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "b6f4b55eec8bd70623e30a28e39ddba66aa0d0eaccee0b3f6ec1718e73eb4420",
+      "note": "No fee-wallet top-up. Energy for this transfer was delegated by TUi5qPcj at 16:44:03."
+    },
+    {
+      "id": "2b20ccfd31d8074918b4e7760efa8a0adaeaca71c7cd4a8a7d533a7619b86f3e",
+      "time": "2026-12-05T16:44:15Z",
+      "from": "TSM5KMPQpTqvM15UvdCFHV6hdvYTLR1ART",
+      "to": "TXKqAyMFuP7ccQpuSepNkqdApvrDdbwpg6",
+      "amount": "800",
+      "token": "USDT",
+      "tag": "drain",
+      "hash": "2b20ccfd31d8074918b4e7760efa8a0adaeaca71c7cd4a8a7d533a7619b86f3e",
+      "note": "Energy for this transfer was delegated by TUi5qPcj at 16:44:09."
     }
   ]
 }
