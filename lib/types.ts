@@ -127,3 +127,71 @@ export interface CheckStats {
   intervalMs: number;
   tookMs: number;
 }
+
+/** A payment FixedFloat made, or may have made, for an order. It is in another coin and often on another blockchain. */
+export interface Payout {
+  /** The coin paid out, such as BTC. */
+  coin: string;
+  /** The blockchain it was paid on, such as Bitcoin. Decides which block explorer the links go to. */
+  network: string;
+  /** Decimal string in whole coins. */
+  amount?: string;
+  address?: string;
+  /** The payout transaction. */
+  hash?: string;
+  /** ISO 8601, UTC. */
+  time?: string;
+}
+
+/** What became of an order, as FixedFloat reports it. */
+export type OrderStatus =
+  | 'paid' // FixedFloat paid out the other coin
+  | 'refunded' // the deposit was sent back
+  | 'expired' // the order ran out and FixedFloat still has the deposit
+  | 'held'; // FixedFloat is holding the funds, for example for a compliance check
+
+/** What FixedFloat itself says about one order. */
+export interface FixedFloatRecord {
+  /** Which order: its deposit transaction hash or its one-time deposit address. */
+  deposit: string;
+  /** FixedFloat's own order number. */
+  orderId?: string;
+  status: OrderStatus;
+  /** Where the funds went. Needed for `paid`, and for `refunded` when the refund address is known. */
+  payout?: Payout;
+  /** Where this came from, such as "FixedFloat reply of 12 Dec 2026". */
+  source: string;
+  note?: string;
+}
+
+/** A payout that may answer one or more orders. A lead to check, not a finding. */
+export interface FixedFloatCandidate {
+  /** The orders it may answer: deposit transaction hashes or deposit addresses. */
+  deposits: string[];
+  payout: Payout;
+  /** Why it is a candidate, in plain words. */
+  basis: string;
+}
+
+/** A place that was, or was not, searched for payouts. */
+export interface FixedFloatSearch {
+  network: string;
+  what: string;
+  result: 'none' | 'found' | 'not-searched' | 'not-applicable';
+  /** The day it was searched, YYYY-MM-DD. */
+  checked?: string;
+  detail: string;
+}
+
+/** data/fixedfloat.json: what is known about the FixedFloat orders beyond the deposits in trace.json. */
+export interface FixedFloatData {
+  note?: string;
+  hotWallet: string;
+  /** The transaction that moved each deposit from its one-time address to the hot wallet. */
+  forwards: { depositAddress: string; hash: string; time: string }[];
+  /** Other things seen on the public record, in plain words. */
+  observations: string[];
+  searches: FixedFloatSearch[];
+  candidates: FixedFloatCandidate[];
+  records: FixedFloatRecord[];
+}

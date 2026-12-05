@@ -1,6 +1,6 @@
 # walletracking
 
-Follows stolen USDT across TRON wallets and shows where it went: a flow graph, a plain-language explanation, a freeze list, two timelines and a raw data file to hand to others.
+Follows stolen USDT across TRON wallets and shows where it went: a flow graph, a graph of the FixedFloat orders, a plain-language explanation, a freeze list, two timelines and a raw data file to hand to others.
 
 The app is read-only. It asks a public API for balances and transfers. It never signs or sends a transaction and has no use for a seed phrase or private key. Never put one in this repo, in `.env.local` or in the data files.
 
@@ -20,11 +20,54 @@ Open http://localhost:3000. The page first shows the saved trace in `data/`. **C
 | View | What it shows |
 | --- | --- |
 | Flow graph | Wallets as nodes, transfers as lines, left to right. Filled blue nodes hold USDT now. Orange is the path of my own funds. Select a node for its transfers. |
+| FixedFloat graph | Every FixedFloat order as one row: the paying wallet, the one-time deposit address, FixedFloat's hot wallet, then what is known after FixedFloat. A payout is drawn as confirmed by FixedFloat, as a candidate, or as not known. Select an order for its transactions. Below the graph are a table of every order and a list of where payouts have been looked for. |
 | Explanation | What happened, in plain language, for someone who has not seen the trace before: a detective or a compliance analyst. It covers the theft, the path of the funds, what ties the wallets together, where the money went, who can act on it, and what the trace does not show. **Copy as text** gives it with every address and hash in full. **Print or save as PDF** prints just the explanation. |
 | Freeze list | Wallets tied to the group that hold USDT now, with a total and a **Copy as text** button. Wallets whose owner is uncertain are listed apart and left out of the total. |
 | Timeline | Every recorded movement with its transaction link. Filter by my funds, drains, pool sweeps, FixedFloat orders, USDD, or movements not yet in the saved trace. |
 | Timeline 2 | The same movements on a horizontal time axis, oldest on the left. One dot per movement, in rows by kind, sized by amount. Movements seconds apart fan out above and below their row. Zoom in up to 32×, highlight my funds, and select a dot for its details. |
 | Raw data | Everything on the trace in one file that explains itself, for an analyst at Tether, FixedFloat or an exchange to read or to load into their own tools or AI model. Markdown or JSON, with **Copy all** and **Download**. |
+
+### FixedFloat orders and what came after
+
+Up to FixedFloat's hot wallet everything is on the public TRON record: the deposit to a one-time address, and the transfer that forwards it to the hot wallet about a minute later. After that the link between a deposit and its payout exists only in FixedFloat's order records. FixedFloat pays out a different coin, often on a different blockchain, to an address the customer gave it.
+
+`data/fixedfloat.json` holds what is known beyond the deposits:
+
+| Part | What it holds |
+| --- | --- |
+| `forwards` | The transaction that moved each deposit from its one-time address to the hot wallet. |
+| `searches` | Where payouts have been looked for on the public record, where they have not, and what was found. |
+| `observations` | Other things seen on the public record, in plain words. |
+| `candidates` | Possible payouts, each with the reason it is listed. Leads to check, not findings. Drawn with a dashed line. |
+| `records` | What FixedFloat itself reports about an order. Drawn with a solid line to the payout address. |
+
+When FixedFloat answers, add one entry to `records` for each order it reports on:
+
+```json
+{
+  "deposit": "d87e7249c70d18bfa81679c2ef52912f4a16df59ef236422abbcbf4964248f5b",
+  "orderId": "FIXEDFLOAT_ORDER_ID",
+  "status": "paid",
+  "payout": {
+    "coin": "BTC",
+    "network": "Bitcoin",
+    "amount": "0.0621",
+    "address": "PAYOUT_ADDRESS_FROM_FIXEDFLOAT",
+    "hash": "PAYOUT_TRANSACTION_FROM_FIXEDFLOAT",
+    "time": "2026-11-28T18:31:02Z"
+  },
+  "source": "FixedFloat reply of 12 Dec 2026"
+}
+```
+
+- `deposit` says which order: its deposit transaction hash or its one-time deposit address. Both are in the table on the FixedFloat graph.
+- `status` is `paid`, `refunded`, `expired` or `held`. A `paid` order needs a `payout`. Everything in `payout` except `coin` and `network` can be left out if FixedFloat did not give it.
+- `network` decides which block explorer the links go to. Known: TRON, Bitcoin, Ethereum, BSC, Polygon, Arbitrum, Optimism, Base, Avalanche, Litecoin, Dogecoin, Bitcoin Cash, Dash, Zcash, Solana, TON, XRP. Monero has no public address pages, so a Monero payout is shown without a link.
+- A candidate has the same `payout`, a list of `deposits` it may answer, and a `basis` that says why it is listed.
+
+Orders paid to the same address meet at one point on the graph, which shows where the group gathered the funds again. The explanation and the raw data file pick the records up too.
+
+Run `npm run check-data` after editing the file. It checks that every entry names a real order and that addresses and amounts are well formed.
 
 ### The explanation and the raw data file
 
@@ -55,7 +98,7 @@ The check does not follow funds past the watched wallets on its own, and it read
 
 ## Data files
 
-`data/trace.json` is the curated record. `data/snapshot.json` is the latest saved check.
+`data/trace.json` is the curated record. `data/snapshot.json` is the latest saved check. `data/fixedfloat.json` holds what is known about the FixedFloat orders beyond the deposits (see above).
 
 A wallet:
 
@@ -130,7 +173,7 @@ The mock answers from the data files and adds three made-up movements, so you ca
 ## Checks
 
 ```bash
-npm test             # addresses, amounts, the TronGrid client, the refresh logic, both layouts, the explanation, the export, the saved data
+npm test             # addresses, amounts, the TronGrid client, the refresh logic, the layouts, the FixedFloat orders, the explanation, the export, the saved data
 npm run typecheck
 npm run lint
 npm run check-data
@@ -156,9 +199,9 @@ Fee-wallet top-ups and same-second sweeps show that wallets are run together. Th
 
 ```
 app/                page, styles, GET /api/refresh
-components/         TraceApp, FlowGraph, WalletDetails, Explanation, FreezeList, Timeline, HorizontalTimeline, RawData
-lib/                types, tron (TronGrid client), refresh, model, layout, timeline, facts, explain, export, labels, known, address, format, validate
-data/               trace.json, snapshot.json
+components/         TraceApp, FlowGraph, WalletDetails, FixedFloatGraph, Explanation, FreezeList, Timeline, HorizontalTimeline, RawData
+lib/                types, tron (TronGrid client), refresh, model, layout, timeline, facts, fixedfloat, explorers, explain, export, labels, known, address, format, validate
+data/               trace.json, snapshot.json, fixedfloat.json
 scripts/            update, check-data
 tests/              unit tests, recorded API responses, the offline mock
 ```

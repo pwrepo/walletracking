@@ -1,11 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { buildFacts } from '@/lib/facts';
+import { buildFixedFloat } from '@/lib/fixedfloat';
 import { addressUrl, formatAmount, formatDay, formatTime } from '@/lib/format';
 import { buildGraph, buildView } from '@/lib/model';
-import type { Snapshot, Trace } from '@/lib/types';
+import type { FixedFloatData, Snapshot, Trace } from '@/lib/types';
 import CheckProblems from './CheckProblems';
 import Explanation from './Explanation';
+import FixedFloatGraph from './FixedFloatGraph';
 import FlowGraph from './FlowGraph';
 import FreezeList from './FreezeList';
 import HorizontalTimeline from './HorizontalTimeline';
@@ -15,6 +18,7 @@ import styles from './trace.module.css';
 
 const TABS = [
   { id: 'graph', label: 'Flow graph' },
+  { id: 'fixedfloat', label: 'FixedFloat graph' },
   { id: 'explain', label: 'Explanation' },
   { id: 'freeze', label: 'Freeze list' },
   { id: 'timeline', label: 'Timeline' },
@@ -23,7 +27,7 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
-export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; snapshot: Snapshot }) {
+export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace: Trace; snapshot: Snapshot; fixedFloat: FixedFloatData }) {
   const [snapshot, setSnapshot] = useState(saved);
   const [status, setStatus] = useState<'saved' | 'checking' | 'live' | 'failed'>('saved');
   const [problem, setProblem] = useState('');
@@ -32,6 +36,8 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
 
   const view = useMemo(() => buildView(trace, snapshot), [trace, snapshot]);
   const graph = useMemo(() => buildGraph(view), [view]);
+  const facts = useMemo(() => buildFacts(trace, view), [trace, view]);
+  const orders = useMemo(() => buildFixedFloat(facts, fixedFloat), [facts, fixedFloat]);
 
   async function check() {
     setStatus('checking');
@@ -154,11 +160,12 @@ export default function TraceApp({ trace, snapshot: saved }: { trace: Trace; sna
 
         <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={styles.card}>
           {tab === 'graph' && <FlowGraph graph={graph} view={view} selected={selected} onSelect={setSelected} />}
-          {tab === 'explain' && <Explanation trace={trace} view={view} />}
+          {tab === 'fixedfloat' && <FixedFloatGraph view={orders} />}
+          {tab === 'explain' && <Explanation trace={trace} view={view} facts={facts} fixedFloat={orders} />}
           {tab === 'freeze' && <FreezeList view={view} />}
           {tab === 'timeline' && <Timeline view={view} />}
           {tab === 'timeline2' && <HorizontalTimeline view={view} />}
-          {tab === 'raw' && <RawData trace={trace} view={view} />}
+          {tab === 'raw' && <RawData trace={trace} view={view} facts={facts} fixedFloat={orders} />}
         </section>
       </div>
     </main>

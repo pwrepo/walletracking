@@ -6,6 +6,7 @@
  * data file all say exactly the same thing.
  */
 import type { Facts } from './facts';
+import type { FixedFloatView } from './fixedfloat';
 import { addressUrl, formatAmount, formatTime, fromRaw, shortAddress, shortHash, toRaw, txUrl } from './format';
 import { FIXEDFLOAT_TAG, USDD_CONTRACT, USDD_PSM_CONTRACT } from './known';
 import { TAG_TEXT, forOthers } from './labels';
@@ -98,6 +99,8 @@ export interface ExplainOptions {
   timeZone?: string;
   /** Write every address in full inside sentences. For a file that a program or a model will read. */
   fullAddresses?: boolean;
+  /** What is known about the FixedFloat orders beyond the deposits: forwarding, searches and FixedFloat's own reports. */
+  fixedFloat?: FixedFloatView;
 }
 
 export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>, options: ExplainOptions = {}): Section[] {
@@ -106,6 +109,8 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
   const checked = formatTime(facts.checkedAt, false);
   const local = theft ? localTime(theft.time, options.timeZone) : '';
   const short: Shorten = options.fullAddresses ? (value) => value : shortAddress;
+  const orders = options.fixedFloat;
+  const reportedOnPath = orders ? orders.orders.filter((order) => order.mine && order.outcome.kind === 'record').length : 0;
 
   // 1. In brief.
   const brief: string[] = [];
@@ -194,7 +199,9 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         },
         {
           kind: 'para',
-          text: 'FixedFloat takes in one coin and pays out another to an address the customer gives it. The payout is not linked to the deposit on the public record, so the trace of these funds cannot go further without FixedFloat.',
+          text:
+            'FixedFloat takes in one coin and pays out another to an address the customer gives it. The payout is not linked to the deposit on the public record, so the trace of these funds cannot go further without FixedFloat.' +
+            (reportedOnPath > 0 ? ` FixedFloat has reported on ${reportedOnPath} of these ${facts.pathOrders.length} orders so far. What it reported is on the FixedFloat graph and under Raw data.` : ''),
         },
       ],
     });
@@ -311,6 +318,18 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         `For each order FixedFloat's records should show the coin paid out, the address it was paid to, and the time and internet address the order came from.` +
         `${facts.pathOrders.length > 0 ? ` The ${facts.pathOrders.length} orders marked below carry the reporting victim's funds.` : ''} Every deposit transaction is listed under Raw data.`,
     });
+    if (orders) {
+      const searched = orders.searches.some((search) => search.network === 'TRON' && search.result === 'none');
+      actions.push({
+        kind: 'para',
+        text:
+          `${orders.forwardSeconds ? `Each deposit was forwarded from its one-time address to that wallet ${orders.forwardSeconds[0]} to ${orders.forwardSeconds[1]} seconds after it arrived. ` : ''}` +
+          `${searched ? 'The public TRON record was searched for payouts that match these orders and none was found. If the orders were paid out, it was in a coin on another blockchain. ' : ''}` +
+          (orders.confirmed > 0
+            ? `FixedFloat has reported on ${orders.confirmed} of the ${orders.orders.length} orders so far.`
+            : `Nothing from FixedFloat's own records has been added to this trace yet.`),
+      });
+    }
     actions.push({
       kind: 'table',
       head: ['Date', 'Orders', 'USDT', 'First and last (UTC)', 'Sent by', "Reporting victim's funds"],

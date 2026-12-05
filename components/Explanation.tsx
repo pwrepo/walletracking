@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { buildExplanation, explanationText, type Block, type Cell } from '@/lib/explain';
-import { buildFacts } from '@/lib/facts';
+import type { Facts } from '@/lib/facts';
+import type { FixedFloatView } from '@/lib/fixedfloat';
 import type { View } from '@/lib/model';
 import type { Trace } from '@/lib/types';
 import styles from './trace.module.css';
@@ -105,13 +106,13 @@ function BlockView({ block }: { block: Block }) {
 }
 
 /** A plain-language account of the trace for someone who has not seen it before. */
-export default function Explanation({ trace, view }: { trace: Trace; view: View }) {
+export default function Explanation({ trace, view, facts, fixedFloat }: { trace: Trace; view: View; facts: Facts; fixedFloat: FixedFloatView }) {
   const [copied, setCopied] = useState(false);
   const sections = useMemo(() => {
     // The reader's own time zone, so a police report can give the local date of the theft next to UTC.
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return buildExplanation(buildFacts(trace, view), view.wallets, { timeZone });
-  }, [trace, view]);
+    return buildExplanation(facts, view.wallets, { timeZone, fixedFloat });
+  }, [facts, view, fixedFloat]);
 
   async function copy() {
     try {

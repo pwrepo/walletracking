@@ -1,0 +1,177 @@
+{
+  "note": "What is known about the FixedFloat orders beyond the deposits in trace.json. 'forwards' and 'searches' come from the public TRON record. 'candidates' are possible payouts with the reason for each. 'records' is for what FixedFloat itself reports about an order. See the README.",
+  "hotWallet": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+  "forwards": [
+    {
+      "depositAddress": "TVwb1xszrNpCJamFEtF3BswdkoepYahuW1",
+      "hash": "ae774687ec933a802305753f8e94c5860ee9ffd5840d1582a6f9cc8cb5e85ed9",
+      "time": "2026-11-27T06:45:00Z"
+    },
+    {
+      "depositAddress": "TPoqgKDSvaou7zXm9SQt2fhHXZbFMWP15M",
+      "hash": "c91c000befa86f34afc1569b13f5377911b99af42410c1c14fee6174c339c9cd",
+      "time": "2026-11-27T06:50:57Z"
+    },
+    {
+      "depositAddress": "TGVAGEJi7SqLvnGcgvvoSRLqABgjviPJeZ",
+      "hash": "d5c30353ec2b645e86f9b1efbf1ce2c3d9aa0b0ecd744cf6d76f2518c16a1f68",
+      "time": "2026-11-27T06:52:03Z"
+    },
+    {
+      "depositAddress": "THmeX748gdA9too9H5GsUauhfPik4edG4B",
+      "hash": "bd728afab0ca33c6f7986fb70c2aab43208684285825799b160c0875c1fb34b9",
+      "time": "2026-11-27T06:53:21Z"
+    },
+    {
+      "depositAddress": "TZ7ruTM54nLhrgVjeEygZs8nAUVjGv9g1X",
+      "hash": "ee256a18a1cb7988c285c3128528d9130888ce6de854777d13178e6b6fd514fd",
+      "time": "2026-11-27T06:54:09Z"
+    },
+    {
+      "depositAddress": "TL639CRqLMzFn3LTmReJCCCHDAakp3rXCv",
+      "hash": "919595b6fe6adef4736784030d188bc96fb2977e988747135af923d3bc5b3e70",
+      "time": "2026-11-27T06:54:45Z"
+    },
+    {
+      "depositAddress": "TFRhF3bT3sfAsNgySmKbxRSx5oQdsMnKZr",
+      "hash": "0f255eb9cea0109b4d74ba4ccd29074ef628e04bc73ef59713010d7f5c69f36f",
+      "time": "2026-11-27T06:55:39Z"
+    },
+    {
+      "depositAddress": "TUQJvziUvULAWv6A71GdjnBmSnF3TLsgpW",
+      "hash": "e4c3da84393fa48bb418fe4576fea5e9ff989ddd801d22afb074cd39ee11dfae",
+      "time": "2026-11-27T06:56:48Z"
+    },
+    {
+      "depositAddress": "TRFPfvkQnmtnxUWxHQNNU5asXmuMMwGb8V",
+      "hash": "64f16baf77c77446a9139d7b09b16a181b8a45e991a003f4572553bc9db57909",
+      "time": "2026-11-27T06:57:39Z"
+    },
+    {
+      "depositAddress": "TUTgvrJiSJHxF1QRxqrrDoZ3h4CY8Ej9i9",
+      "hash": "7ff1394379e6bbfe4d68980d5f8f19c9bccd2cff98c9e373338c3085983cf877",
+      "time": "2026-11-27T06:58:42Z"
+    },
+    {
+      "depositAddress": "TTozfy7G4jRTk2BdZLwfxUEaCYSvHXUqta",
+      "hash": "413d78eeb4316ddbce7bb9734aa2941b22fa254b73940ad89daad0cff8d8a4e0",
+      "time": "2026-11-27T06:58:54Z"
+    },
+    {
+      "depositAddress": "TRT3wqCqwYeHkXDNJ49JVQ4erSbCipX9zy",
+      "hash": "c0ba0d92eef0854a9780c91257f6183c3537ae595801a0ad1fb86ff5b4a9b859",
+      "time": "2026-11-27T10:45:09Z"
+    },
+    {
+      "depositAddress": "TDvkEp4zTKKgEZ631LG2eRREhi5unbAzFi",
+      "hash": "43d58bf60bef7e1e70d820eb38580ef6bc603e3bad3c16e1ff51662c4c808a74",
+      "time": "2026-11-27T10:47:18Z"
+    },
+    {
+      "depositAddress": "TDhkcAAKKGN4V9qxsuM4eLE9nZPw2YMuPd",
+      "hash": "c1a96a68540b0a193440c23aee442c7b2b6ca739963b449dc8533a430b4a1ad6",
+      "time": "2026-11-27T10:50:57Z"
+    },
+    {
+      "depositAddress": "TTBAhK9NTEKxs7LAzUMqh7GQuqUtd98NMk",
+      "hash": "482fab8dd5582a5c4f23c1652777133d6bcc3c0c5bc5ae0408d29b4179edab0b",
+      "time": "2026-11-27T10:53:27Z"
+    },
+    {
+      "depositAddress": "TV93muuGFyqQLM3fgc82vivUDbjojDfCox",
+      "hash": "9b5b0751210120e20964c66435945294b62f17340cc0ae80a5ff9602398a01c8",
+      "time": "2026-11-28T18:26:39Z"
+    },
+    {
+      "depositAddress": "TT9ZAnE3yfQUJ6mLFtP8X41cmeNgyFUUwN",
+      "hash": "471d98612a44cabd5f41f6ee2ba816b8ef811acd3371971ef0c8467014e51714",
+      "time": "2026-11-28T18:28:03Z"
+    },
+    {
+      "depositAddress": "TLoGaaM9W29zWYtMCXQyn3mLiYXZvrzsFH",
+      "hash": "3f00a963c34d0997d280301f03cd3641341d08c7bac3c8b358369406438ba960",
+      "time": "2026-11-28T18:29:15Z"
+    },
+    {
+      "depositAddress": "TD7XYQEu9vostsRTPuFFFJvNeDdqUdLJ3K",
+      "hash": "7426d0aab876b9d58aa28a8956b392939acb0ff8e46633564052c9f79a084ef2",
+      "time": "2026-11-28T18:30:06Z"
+    },
+    {
+      "depositAddress": "TXhnoM6RXxcG2xACrUyrXnQt7NsCyZfgq3",
+      "hash": "838177a9c3342b5c28fea63ad51b1b917499cbfb11d90082c3d17dd61a106283",
+      "time": "2026-11-28T18:30:45Z"
+    },
+    {
+      "depositAddress": "TKtYBgrsYPLR1JXJoTsZUe5K7BTnBUqppc",
+      "hash": "35577e4945eabe0640812621fd1c6865ef6fb63b3381b9a74257165eb67e56a3",
+      "time": "2026-11-28T18:31:42Z"
+    },
+    {
+      "depositAddress": "TZ3W3h7mR7hzgfktfHDtEHk6ZwbvBeVwuF",
+      "hash": "60b3a14100e47e4c038ba5f95c3a7d7c4b3a9f6a57584005db7059de67f57528",
+      "time": "2026-11-28T18:33:06Z"
+    },
+    {
+      "depositAddress": "TSMnwqRhf6pL7jfP3MkD9Fkz6yeeRkSoLX",
+      "hash": "06cd225cac5893d44fab70ae23e7e5766d77ed852a4c30fd32f1b80f4bcba5de",
+      "time": "2026-11-28T18:34:15Z"
+    },
+    {
+      "depositAddress": "TUL3emd4D6biBoqZC6rYVsExXQPWtXuSYe",
+      "hash": "73266df6f20389fca791ba76634ba346d81a8570d18792524cfdcec0bc60b0b8",
+      "time": "2026-11-28T18:35:18Z"
+    },
+    {
+      "depositAddress": "TXPAgH8Ecqtfhst2ho3zs6AbABzsLrTXko",
+      "hash": "6e75bef3ec4d4a612298fce722c0871cbb050a226772a08d3b1e7da56063c8a5",
+      "time": "2026-11-28T18:36:30Z"
+    },
+    {
+      "depositAddress": "TEzYEbnPgeHkQMvV9H1kTR7pQwX7DVx3dM",
+      "hash": "918b513de857803fe1bac5ca92ab4e554abca05cbc8c3a4264f0587e17750f3c",
+      "time": "2026-11-28T18:37:15Z"
+    },
+    {
+      "depositAddress": "TSFT3F2R9a9Hqya5Z6j1kS35219JGV1NTv",
+      "hash": "bb5dd938e5cb6dd02d8dcf30459c1f9410e021396df33d8e28bde9b4c24ae60d",
+      "time": "2026-11-28T18:38:03Z"
+    },
+    {
+      "depositAddress": "TH3HSAv7HEYEfaMLEUdibgkpxjTP6sFUxm",
+      "hash": "f449aef32c5d4681a387be7fd2cd146ac4df34b6e553e950e99cacadc6687435",
+      "time": "2026-11-28T18:38:54Z"
+    },
+    {
+      "depositAddress": "TFvLsjm77ui2qn1Kjx1bZ43J5NhjkYb7Nb",
+      "hash": "44b76603a886d87937d254b933b052a3f34a538064e8e0dac533e463d95cf782",
+      "time": "2026-11-28T18:39:45Z"
+    }
+  ],
+  "observations": [
+    "FixedFloat's hot wallet sent 20 TRX to a deposit address seconds after the USDT arrived there, to pay for forwarding it. Seen on 4 Dec 2026 for 12 of the 14 deposit addresses used on 28 Nov. This is how FixedFloat's one-time deposit addresses work, and it ties these addresses to FixedFloat."
+  ],
+  "searches": [
+    {
+      "network": "TRON",
+      "what": "TRX paid out by the FixedFloat hot wallet while the orders were being placed",
+      "result": "none",
+      "checked": "2026-12-04",
+      "detail": "Read every TRX transfer out of the hot wallet for 27 Nov 06:44:30 to 07:14:36, 27 Nov 10:44:21 to 11:09:30 and 28 Nov 18:24:54 to 18:56:27 UTC. An order of 10,000 USDT paid out in TRX would be the same large amount each time, and no such run of payouts exists. The largest payouts were 709.108 TRX in the first window and 6,128.1 TRX in the second. In the third, three payouts of 65,943.084, 66,048.064 and 97,038.129 TRX went to one address. They are too few for 14 orders, and the first left before any 10,000 USDT deposit had arrived."
+    },
+    {
+      "network": "TRON",
+      "what": "USDT paid out by the FixedFloat hot wallet",
+      "result": "not-applicable",
+      "detail": "The orders paid in USDT on TRON, so the payout was a different coin."
+    },
+    {
+      "network": "Other blockchains",
+      "what": "Payouts in Bitcoin, Ether, Monero, Litecoin, USDT on another chain or any other coin FixedFloat offers",
+      "result": "not-searched",
+      "detail": "A payout on another blockchain is not linked to the deposit on any public record. Matching by time and amount alone would point at many unrelated payouts. FixedFloat's own order records are the reliable way to find them."
+    }
+  ],
+  "candidates": [],
+  "records": []
+}

@@ -285,8 +285,8 @@ export default function FlowGraph({
         <WalletDetails wallet={selectedWallet} view={view} onClose={() => onSelect(null)} />
       ) : (
         <p className={styles.hint}>
-          {nodes.length} wallets and {edges.length} flows shown. One-time FixedFloat deposit addresses are folded into the FixedFloat node; each order is in the
-          timeline.
+          {nodes.length} wallets and {edges.length} flows shown. One-time FixedFloat deposit addresses are folded into the FixedFloat node. Each order is on the
+          FixedFloat graph.
         </p>
       )}
     </div>

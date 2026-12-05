@@ -11,11 +11,12 @@
  */
 import { buildExplanation } from './explain';
 import type { Facts } from './facts';
+import { outcomeText, type FixedFloatView } from './fixedfloat';
 import { addressUrl, txUrl } from './format';
 import { ROLE_MEANING, ROLE_TEXT, TAG_MEANING, TAG_TEXT, forOthers } from './labels';
 import { FIXEDFLOAT_TAG, USDD_CONTRACT, USDD_PSM_CONTRACT } from './known';
 import type { View, WalletView } from './model';
-import type { Trace, Transfer } from './types';
+import type { FixedFloatSearch, Payout, Trace, Transfer } from './types';
 
 export interface ExportParty {
   /** Null for a row that sums up several wallets. The label then says which. */
@@ -98,7 +99,28 @@ export interface TraceExport {
     hotWallet: string | null;
     hotWalletTagOnTronscan: string;
     totalUsdt: string;
-    orders: { n: number; time: string; usdt: string; depositAddress: string | null; sentFrom: string | null; sentFromLabel: string; hash: string; reportingVictimFunds: boolean }[];
+    orders: {
+      n: number;
+      time: string;
+      usdt: string;
+      depositAddress: string | null;
+      sentFrom: string | null;
+      sentFromLabel: string;
+      hash: string;
+      /** The transfer from the one-time address to the hot wallet. */
+      forwardedHash: string | null;
+      forwardedTime: string | null;
+      reportingVictimFunds: boolean;
+      /** "Not known", a count of unconfirmed candidates, or what FixedFloat reported. */
+      afterFixedFloat: string;
+    }[];
+    /** What FixedFloat itself reported, one entry per order it has answered for. */
+    reportedByFixedFloat: { order: number; status: string; orderId?: string; payout?: Payout; source: string; note?: string }[];
+    /** Possible payouts that nobody has confirmed, each with the reason it is listed. */
+    candidatePayouts: { orders: number[]; payout: Payout; basis: string }[];
+    /** Where payouts were looked for on the public record, and where they were not. */
+    payoutSearches: FixedFloatSearch[];
+    observations: string[];
   };
   reportingVictimPath: { step: number; time: string; what: string; hash: string | null }[];
   pattern: {
@@ -153,14 +175,15 @@ const READ_MARKDOWN = [
   'An empty cell means the value is not recorded.',
 ];
 
-export function buildExport(trace: Trace, view: View, facts: Facts): TraceExport {
+export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?: FixedFloatView): TraceExport {
   const party = (id: string): ExportParty => {
     const wallet = view.wallets.get(id);
     return { address: wallet?.address ?? null, label: forOthers(wallet?.label ?? id) };
   };
   const note = (text?: string) => (text ? { note: forOthers(text) } : {});
   const byTime = (a: Transfer, b: Transfer) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id);
-  const sections = buildExplanation(facts, view.wallets, { fullAddresses: true });
+  const sections = buildExplanation(facts, view.wallets, { fullAddresses: true, fixedFloat });
+  const orderAt = (index: number) => fixedFloat?.orders[index];
   const text = (id: string) =>
     sections
       .filter((section) => section.id === id)
@@ -271,9 +294,30 @@ export function buildExport(trace: Trace, view: View, facts: Facts): TraceExport
           sentFrom: from.address,
           sentFromLabel: from.label,
           hash: order.hash ?? '',
+          forwardedHash: orderAt(index)?.forward?.hash ?? null,
+          forwardedTime: orderAt(index)?.forward?.time ?? null,
           reportingVictimFunds: order.path === 'mine',
+          afterFixedFloat: orderAt(index) ? outcomeText(orderAt(index)!) : 'Not known',
         };
       }),
+      reportedByFixedFloat: (fixedFloat?.orders ?? []).flatMap((order) => {
+        if (order.outcome.kind !== 'record') return [];
+        const { record } = order.outcome;
+        return [{ order: order.n, status: record.status, ...(record.orderId ? { orderId: record.orderId } : {}), ...(record.payout ? { payout: record.payout } : {}), source: record.source, ...(record.note ? { note: record.note } : {}) }];
+      }),
+      candidatePayouts: (fixedFloat?.targets ?? []).flatMap((target) =>
+        target.kind === 'candidate' && target.payout
+          ? [
+              {
+                orders: target.orders.map((order) => order.n),
+                payout: target.payout,
+                basis: [...new Set(target.orders.flatMap((order) => (order.outcome.kind === 'candidate' ? order.outcome.candidates.filter((candidate) => candidate.payout === target.payout).map((candidate) => candidate.basis) : [])))].join(' '),
+              },
+            ]
+          : [],
+      ),
+      payoutSearches: fixedFloat?.searches ?? [],
+      observations: fixedFloat?.observations ?? [],
     },
     reportingVictimPath: sections
       .filter((section) => section.id === 'path')
@@ -423,9 +467,48 @@ export function exportMarkdown(data: TraceExport): string {
     'FixedFloat orders',
     `For FixedFloat. ${data.fixedFloat.orders.length} orders, ${data.fixedFloat.totalUsdt} USDT in total. Each row is one USDT transfer to a one-time deposit address that forwarded to ${data.fixedFloat.hotWallet ?? 'the FixedFloat hot wallet'}, which Tronscan tags "${data.fixedFloat.hotWalletTagOnTronscan}". The payout coin and payout address of each order are known only to FixedFloat.`,
     table(
-      ['#', 'Time (UTC)', 'USDT', 'Deposit address', 'Sent from', 'Transaction hash', "Reporting victim's funds"],
-      data.fixedFloat.orders.map((order) => [order.n, order.time, order.usdt, order.depositAddress, who(order.sentFrom, order.sentFromLabel), order.hash, order.reportingVictimFunds]),
+      ['#', 'Time (UTC)', 'USDT', 'Deposit address', 'Sent from', 'Deposit transaction hash', 'Forwarded to the hot wallet (UTC)', 'Forwarding transaction hash', "Reporting victim's funds", 'After FixedFloat'],
+      data.fixedFloat.orders.map((order) => [
+        order.n,
+        order.time,
+        order.usdt,
+        order.depositAddress,
+        who(order.sentFrom, order.sentFromLabel),
+        order.hash,
+        order.forwardedTime,
+        order.forwardedHash,
+        order.reportingVictimFunds,
+        order.afterFixedFloat,
+      ]),
     ),
+    ...(data.fixedFloat.reportedByFixedFloat.length
+      ? [
+          'Reported by FixedFloat, by order number:',
+          table(
+            ['Order', 'Status', 'Coin', 'Network', 'Amount', 'Paid to', 'Payout transaction', 'Payout time (UTC)', 'FixedFloat order id', 'Source', 'Note'],
+            data.fixedFloat.reportedByFixedFloat.map((row) => [row.order, row.status, row.payout?.coin, row.payout?.network, row.payout?.amount, row.payout?.address, row.payout?.hash, row.payout?.time, row.orderId, row.source, row.note]),
+          ),
+        ]
+      : []),
+    ...(data.fixedFloat.candidatePayouts.length
+      ? [
+          'Candidate payouts. These are leads to check. Nobody has confirmed them:',
+          table(
+            ['Orders', 'Coin', 'Network', 'Amount', 'Paid to', 'Transaction', 'Time (UTC)', 'Why it is listed'],
+            data.fixedFloat.candidatePayouts.map((row) => [row.orders.join(', '), row.payout.coin, row.payout.network, row.payout.amount, row.payout.address, row.payout.hash, row.payout.time, row.basis]),
+          ),
+        ]
+      : []),
+    ...(data.fixedFloat.payoutSearches.length
+      ? [
+          'Where payouts were looked for on the public record:',
+          table(
+            ['Network', 'Looked for', 'Result', 'Checked', 'Detail'],
+            data.fixedFloat.payoutSearches.map((row) => [row.network, row.what, row.result.replace(/-/g, ' '), row.checked, row.detail]),
+          ),
+        ]
+      : []),
+    ...(data.fixedFloat.observations.length ? [bullets(data.fixedFloat.observations)] : []),
   );
 
   section("Path of the reporting victim's funds", table(['Step', 'Time (UTC)', 'What happened', 'Transaction hash'], data.reportingVictimPath.map((row) => [row.step, row.time, row.what, row.hash ?? 'several, see FixedFloat orders'])));
