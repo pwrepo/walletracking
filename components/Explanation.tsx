@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { BridgeView } from '@/lib/bridge';
 import { buildExplanation, explanationText, type Block, type Cell } from '@/lib/explain';
 import type { Facts } from '@/lib/facts';
 import type { FixedFloatView } from '@/lib/fixedfloat';
@@ -31,8 +32,8 @@ function Value({ cell }: { cell: Cell }) {
 
 function cellClass(cell: Cell | undefined): string | undefined {
   if (!cell || typeof cell === 'string') return undefined;
-  // An address stays on one line. A transaction hash is too long for that and may wrap.
-  return [cell.mono ? styles.mono : '', cell.mono && cell.text.length <= 34 ? styles.nowrap : '', cell.num ? styles.num : ''].filter(Boolean).join(' ') || undefined;
+  // An address stays on one line: 34 characters on TRON, 42 on Ethereum. A transaction hash is too long for that and may wrap.
+  return [cell.mono ? styles.mono : '', cell.mono && cell.text.length <= 42 ? styles.nowrap : '', cell.num ? styles.num : ''].filter(Boolean).join(' ') || undefined;
 }
 
 function BlockView({ block }: { block: Block }) {
@@ -106,13 +107,13 @@ function BlockView({ block }: { block: Block }) {
 }
 
 /** A plain-language account of the trace for someone who has not seen it before. */
-export default function Explanation({ trace, view, facts, fixedFloat }: { trace: Trace; view: View; facts: Facts; fixedFloat: FixedFloatView }) {
+export default function Explanation({ trace, view, facts, fixedFloat, bridge }: { trace: Trace; view: View; facts: Facts; fixedFloat: FixedFloatView; bridge?: BridgeView }) {
   const [copied, setCopied] = useState(false);
   const sections = useMemo(() => {
     // The reader's own time zone, so a police report can give the local date of the theft next to UTC.
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return buildExplanation(facts, view.wallets, { timeZone, fixedFloat });
-  }, [facts, view, fixedFloat]);
+    return buildExplanation(facts, view.wallets, { timeZone, fixedFloat, bridge });
+  }, [facts, view, fixedFloat, bridge]);
 
   async function copy() {
     try {

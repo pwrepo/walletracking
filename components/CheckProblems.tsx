@@ -1,13 +1,52 @@
 'use client';
 
+import type { BridgeView } from '@/lib/bridge';
 import { formatTime } from '@/lib/format';
 import type { View } from '@/lib/model';
 import styles from './trace.module.css';
 
+/** The same for the wallets on other blockchains. Their reads go to another service, so they fail or succeed apart from TronGrid. */
+function ElsewhereProblems({ bridge }: { bridge: BridgeView }) {
+  const byWallet = new Map<string, { label: string; balance: boolean; movements: boolean; asOf?: string; messages: string[] }>();
+  for (const problem of bridge.problems) {
+    const wallet = bridge.wallets.find((item) => item.network === problem.network && item.address === problem.address);
+    const key = `${problem.network}:${problem.address}`;
+    const entry = byWallet.get(key) ?? { label: `${wallet?.label ?? problem.address} (${problem.network})`, balance: false, movements: false, asOf: wallet?.balance?.asOf, messages: [] };
+    if (problem.what !== 'movements') entry.balance = true;
+    if (problem.what !== 'balance') entry.movements = true;
+    if (!entry.messages.includes(problem.message)) entry.messages.push(problem.message);
+    byWallet.set(key, entry);
+  }
+  const entries = [...byWallet.values()];
+  return (
+    <div className={styles.alert} role="alert">
+      <p>
+        <strong>
+          {entries.length} of {bridge.watched} watched {bridge.watched === 1 ? 'wallet' : 'wallets'} on {bridge.networks.join(' and ')} could not be read in full.
+        </strong>{' '}
+        Check again in a minute. A figure from an earlier check is marked in the freeze list.
+      </p>
+      <details>
+        <summary>What could not be read</summary>
+        <ul>
+          {entries.map((entry) => (
+            <li key={entry.label}>
+              <strong>{entry.label}:</strong>{' '}
+              {entry.balance ? (entry.asOf ? `balance not read, showing the figure from ${formatTime(entry.asOf, false)}` : 'balance not read') : 'balance read'}
+              {entry.movements ? ', new movements not checked' : ''}. {entry.messages.join(' ')}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
 /** Says plainly what the latest check could not read, why, and what to do about it. */
-export default function CheckProblems({ view }: { view: View }) {
+export default function CheckProblems({ view, bridge }: { view: View; bridge?: BridgeView }) {
   const { problems } = view;
-  if (problems.length === 0) return null;
+  const elsewhere = bridge && bridge.problems.length > 0 ? <ElsewhereProblems bridge={bridge} /> : null;
+  if (problems.length === 0) return elsewhere;
 
   const kinds = new Set(problems.flatMap((problem) => problem.kinds));
   const stale = problems.filter((problem) => problem.balance).length;
@@ -30,32 +69,35 @@ export default function CheckProblems({ view }: { view: View }) {
   }
 
   return (
-    <div className={styles.alert} role="alert">
-      <p>
-        <strong>
-          {problems.length} of {count(view.watched, 'watched wallet', 'watched wallets')} could not be read in full.
-        </strong>{' '}
-        {stale > 0
-          ? `${count(stale, 'balance is', 'balances are')} from an earlier check and ${stale === 1 ? 'is' : 'are'} marked in the freeze list.`
-          : 'Every balance was read. Only the search for new movements is incomplete.'}
-      </p>
-      <p>{advice}</p>
-      <details>
-        <summary>What could not be read</summary>
-        <ul>
-          {problems.map((problem) => (
-            <li key={problem.wallet.id}>
-              <strong>{problem.wallet.name}:</strong>{' '}
-              {problem.balance
-                ? problem.wallet.balance?.asOf
-                  ? `balance not read, showing the figure from ${formatTime(problem.wallet.balance.asOf, false)}`
-                  : 'balance not read'
-                : 'balance read'}
-              {problem.movements ? ', new movements not checked' : ''}. {problem.messages.join(' ')}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </div>
+    <>
+      <div className={styles.alert} role="alert">
+        <p>
+          <strong>
+            {problems.length} of {count(view.watched, 'watched wallet', 'watched wallets')} could not be read in full.
+          </strong>{' '}
+          {stale > 0
+            ? `${count(stale, 'balance is', 'balances are')} from an earlier check and ${stale === 1 ? 'is' : 'are'} marked in the freeze list.`
+            : 'Every balance was read. Only the search for new movements is incomplete.'}
+        </p>
+        <p>{advice}</p>
+        <details>
+          <summary>What could not be read</summary>
+          <ul>
+            {problems.map((problem) => (
+              <li key={problem.wallet.id}>
+                <strong>{problem.wallet.name}:</strong>{' '}
+                {problem.balance
+                  ? problem.wallet.balance?.asOf
+                    ? `balance not read, showing the figure from ${formatTime(problem.wallet.balance.asOf, false)}`
+                    : 'balance not read'
+                  : 'balance read'}
+                {problem.movements ? ', new movements not checked' : ''}. {problem.messages.join(' ')}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
+      {elsewhere}
+    </>
   );
 }

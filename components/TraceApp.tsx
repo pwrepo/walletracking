@@ -1,11 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { buildBridge, totalHeld } from '@/lib/bridge';
 import { buildFacts } from '@/lib/facts';
 import { buildFixedFloat } from '@/lib/fixedfloat';
 import { addressUrl, formatAmount, formatDay, formatTime } from '@/lib/format';
 import { buildGraph, buildView } from '@/lib/model';
-import type { FixedFloatData, Snapshot, Trace } from '@/lib/types';
+import type { BridgeData, FixedFloatData, Snapshot, Trace } from '@/lib/types';
 import CheckProblems from './CheckProblems';
 import Explanation from './Explanation';
 import FixedFloatGraph from './FixedFloatGraph';
@@ -27,7 +28,7 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
-export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace: Trace; snapshot: Snapshot; fixedFloat: FixedFloatData }) {
+export default function TraceApp({ trace, snapshot: saved, fixedFloat, bridge }: { trace: Trace; snapshot: Snapshot; fixedFloat: FixedFloatData; bridge: BridgeData }) {
   const [snapshot, setSnapshot] = useState(saved);
   const [status, setStatus] = useState<'saved' | 'checking' | 'live' | 'failed'>('saved');
   const [problem, setProblem] = useState('');
@@ -38,6 +39,7 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace
   const graph = useMemo(() => buildGraph(view), [view]);
   const facts = useMemo(() => buildFacts(trace, view), [trace, view]);
   const orders = useMemo(() => buildFixedFloat(facts, fixedFloat), [facts, fixedFloat]);
+  const bridged = useMemo(() => buildBridge(view, bridge, snapshot), [view, bridge, snapshot]);
 
   async function check() {
     setStatus('checking');
@@ -54,8 +56,10 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace
     }
   }
 
-  const holdersInTotal = view.holders.filter((wallet) => !wallet.uncertain).length;
-  const staleInTotal = view.staleHolders.filter((wallet) => !wallet.uncertain).length;
+  // The headline counts every wallet on the freeze lists: TRON, and the other blockchains funds were bridged to.
+  const holdersInTotal = view.holders.filter((wallet) => !wallet.uncertain).length + bridged.holders.length;
+  const staleInTotal = view.staleHolders.filter((wallet) => !wallet.uncertain).length + bridged.staleHolders.filter((wallet) => !wallet.uncertain).length;
+  const elsewhere = bridged.networks.join(' and ');
 
   return (
     <main className={styles.page}>
@@ -70,7 +74,7 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace
           </button>
           <p className={styles.checked} role="status">
             {status === 'checking'
-              ? `Reading ${view.watched} wallets at about one request a second. Usually under 20 seconds, longer if TronGrid asks the app to wait.`
+              ? `Reading ${view.watched + bridged.watched} wallets at about one request a second. Usually under 20 seconds, longer if TronGrid asks the app to wait.`
               : `${status === 'live' ? 'Live check' : 'Saved check'}: ${formatTime(view.checkedAt, false)}`}
           </p>
         </div>
@@ -81,15 +85,16 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace
           <strong>Check failed.</strong> {problem} The figures below are from the last good check.
         </p>
       )}
-      <CheckProblems view={view} />
+      <CheckProblems view={view} bridge={bridged} />
 
       <div className={status === 'checking' ? styles.stale : undefined}>
         <section className={`${styles.kpis} ${styles.noPrint}`} aria-label="Summary">
           <div className={`${styles.card} ${styles.hero}`}>
             <p className={styles.kpiLabel}>USDT in the group&apos;s wallets now</p>
-            <p className={styles.heroValue}>{formatAmount(view.groupTotal)}</p>
+            <p className={styles.heroValue}>{formatAmount(totalHeld(view, bridged))}</p>
             <p className={styles.kpiNote}>
-              In {holdersInTotal} {holdersInTotal === 1 ? 'wallet' : 'wallets'}.{' '}
+              In {holdersInTotal} {holdersInTotal === 1 ? 'wallet' : 'wallets'}
+              {bridged.holders.length > 0 ? `: ${formatAmount(view.groupTotal)} on TRON, ${formatAmount(bridged.heldTotal)} on ${elsewhere}` : ''}.{' '}
               {staleInTotal > 0
                 ? `${staleInTotal} of the figures ${staleInTotal === 1 ? 'is' : 'are'} from an earlier check.`
                 : 'Tether can freeze USDT on a law-enforcement request.'}
@@ -141,6 +146,20 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace
           </section>
         )}
 
+        {bridged.discovered.length > 0 && (
+          <section className={`${styles.notice} ${styles.noPrint}`} aria-label={`New movements on ${elsewhere}`}>
+            <p>
+              <strong>
+                {bridged.discovered.length} {bridged.discovered.length === 1 ? 'movement' : 'movements'} of USDT on {elsewhere} {bridged.discovered.length === 1 ? 'is' : 'are'} not in the saved trace.
+              </strong>{' '}
+              {bridged.discovered.length === 1 ? 'It is' : 'They are'} listed under the freeze list.
+            </p>
+            <button type="button" className={styles.link} onClick={() => setTab('freeze')}>
+              Open the freeze list
+            </button>
+          </section>
+        )}
+
         <div className={`${styles.tabs} ${styles.noPrint}`} role="tablist" aria-label="Views">
           {TABS.map((item) => (
             <button
@@ -161,11 +180,11 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat }: { trace
         <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={styles.card}>
           {tab === 'graph' && <FlowGraph graph={graph} view={view} selected={selected} onSelect={setSelected} />}
           {tab === 'fixedfloat' && <FixedFloatGraph view={orders} />}
-          {tab === 'explain' && <Explanation trace={trace} view={view} facts={facts} fixedFloat={orders} />}
-          {tab === 'freeze' && <FreezeList view={view} />}
+          {tab === 'explain' && <Explanation trace={trace} view={view} facts={facts} fixedFloat={orders} bridge={bridged} />}
+          {tab === 'freeze' && <FreezeList view={view} bridge={bridged} />}
           {tab === 'timeline' && <Timeline view={view} />}
           {tab === 'timeline2' && <HorizontalTimeline view={view} />}
-          {tab === 'raw' && <RawData trace={trace} view={view} facts={facts} fixedFloat={orders} />}
+          {tab === 'raw' && <RawData trace={trace} view={view} facts={facts} fixedFloat={orders} bridge={bridged} />}
         </section>
       </div>
     </main>

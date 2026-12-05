@@ -1,9 +1,11 @@
 import { connection } from 'next/server';
+import savedBridge from '@/data/bridge.json';
 import savedSnapshot from '@/data/snapshot.json';
 import savedTrace from '@/data/trace.json';
-import { refreshTrace } from '@/lib/refresh';
+import { EthereumApi } from '@/lib/ethereum';
+import { refreshBridge, refreshTrace } from '@/lib/refresh';
 import { TronGrid } from '@/lib/tron';
-import type { Snapshot, Trace } from '@/lib/types';
+import type { BridgeData, Snapshot, Trace } from '@/lib/types';
 
 // The host may end a request at this many seconds. A check stops itself well before that.
 // A normal check takes about 15 seconds. The rest is room to pause when TronGrid says to slow down.
@@ -27,7 +29,12 @@ function gapAfter(snapshot: Snapshot): number {
 async function check(): Promise<Snapshot> {
   const startedAt = Date.now();
   const reader = new TronGrid({ deadline: startedAt + TIME_BUDGET_MS });
-  const snapshot = await refreshTrace(savedTrace as unknown as Trace, last?.snapshot ?? (savedSnapshot as unknown as Snapshot), reader);
+  const previous = last?.snapshot ?? (savedSnapshot as unknown as Snapshot);
+  // Wallets on other blockchains are read from another service, so the two parts run side by side.
+  const [snapshot, elsewhere] = await Promise.all([
+    refreshTrace(savedTrace as unknown as Trace, previous, reader),
+    refreshBridge(savedBridge as unknown as BridgeData, previous, { ethereum: new EthereumApi({ deadline: startedAt + TIME_BUDGET_MS }) }),
+  ]);
   const { notes, ...stats } = reader.stats;
   const tookMs = Date.now() - startedAt;
 
@@ -40,11 +47,12 @@ async function check(): Promise<Snapshot> {
   );
   for (const note of notes) console.warn(`[refresh] ${note}`);
   for (const problem of snapshot.errors) console.warn(`[refresh] ${problem.address} ${problem.what ?? ''}: ${problem.message}`);
-  return { ...snapshot, usingApiKey: reader.usesKey, keyLooksRight: reader.keyLooksRight, stats: { ...stats, tookMs } };
+  for (const problem of elsewhere.errors) console.warn(`[refresh] ${problem.network} ${problem.address} ${problem.what ?? ''}: ${problem.message}`);
+  return { ...snapshot, elsewhere, usingApiKey: reader.usesKey, keyLooksRight: reader.keyLooksRight, stats: { ...stats, tookMs } };
 }
 
 /**
- * GET /api/refresh: read-only check of the watched wallets.
+ * GET /api/refresh: read-only check of the watched wallets, on TRON and on the blockchains funds were bridged to.
  * It takes no input, so a caller cannot point it at other addresses or hosts.
  */
 export async function GET() {

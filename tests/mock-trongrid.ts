@@ -6,8 +6,11 @@
  * movements (set MOCK_SCENARIO=quiet to leave them out). Nothing it returns is real
  * chain data beyond what is already in those two files.
  *
+ * Under /api it also stands in for the Ethereum explorer, answering from data/bridge.json
+ * and the saved check, with one made-up movement of its own.
+ *
  *   npm run mock
- *   TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
+ *   TRONGRID_BASE_URL=http://127.0.0.1:8787 ETHEREUM_API_URL=http://127.0.0.1:8787/api npm run dev
  *
  * MOCK_LIMIT_AFTER=5 makes it refuse everything after five requests, to see how the app copes.
  *
@@ -19,12 +22,16 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { addressFromBytes, addressToHex } from '../lib/address';
+import { otherKey } from '../lib/bridge';
+import { networkKey } from '../lib/explorers';
 import { toRaw } from '../lib/format';
-import type { Snapshot, Trace } from '../lib/types';
+import { ETHEREUM_USDT_CONTRACT } from '../lib/known';
+import type { BridgeData, Snapshot, Trace } from '../lib/types';
 
 const load = <T>(name: string) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8')) as T;
 const trace = load<Trace>('trace');
 const snapshot = load<Snapshot>('snapshot');
+const bridge = load<BridgeData>('bridge');
 const USDT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
 const made = (name: string) => addressFromBytes(createHash('sha256').update(`mock:${name}`).digest().subarray(0, 20));
 const fakeHash = (name: string) => createHash('sha256').update(`mock-tx:${name}`).digest('hex');
@@ -44,16 +51,46 @@ const rows: Row[] = trace.transfers
 const balances = new Map(Object.entries(snapshot.balances).map(([address, b]) => [address, { usdt: toRaw(b.usdt), trx: toRaw(b.trx) }]));
 const notActivated = new Set(Object.entries(snapshot.balances).filter(([, b]) => b.source === 'transfers').map(([address]) => address));
 
+/** The Ethereum side: what bridge.json records, as the explorer would list it. */
+interface EthRow {
+  hash: string;
+  at: number;
+  from: string;
+  to: string;
+  raw: bigint;
+}
+const onEthereum = (network: string) => networkKey(network) === 'ethereum';
+const bridgeOnEthereum = (bridge.known ?? []).find((item) => onEthereum(item.network))?.address ?? `0x${'b'.repeat(40)}`;
+const ethRows: EthRow[] = [
+  ...bridge.crossings.filter((c) => onEthereum(c.network) && c.hash && c.time).map((c) => ({ hash: c.hash!, at: Date.parse(c.time!), from: bridgeOnEthereum, to: c.to, raw: toRaw(c.amount) })),
+  ...bridge.moves.filter((m) => onEthereum(m.network)).map((m) => ({ hash: m.hash, at: Date.parse(m.time), from: m.from, to: m.to, raw: toRaw(m.amount) })),
+];
+const ethBalances = new Map(bridge.wallets.filter((w) => onEthereum(w.network)).map((w) => [w.address.toLowerCase(), toRaw(snapshot.elsewhere?.balances[otherKey(w.network, w.address)]?.usdt ?? '0')]));
+
 if (process.env.MOCK_SCENARIO !== 'quiet') {
   const fee = trace.wallets.find((w) => w.role === 'fee')!.address!;
-  const poolG = trace.wallets.find((w) => w.label === 'Pool G')!.address!;
-  const topUpAt = Date.parse('2026-12-05T02:10:00Z');
+  // A day after the saved trace ends, so the made-up movements are always newer than the real ones.
+  const later = Date.parse(trace.meta.tracedTo) + 6 * 3_600_000;
   rows.push(
-    { hash: fakeHash('topup'), at: topUpAt, from: fee, to: made('victim'), raw: 600_000n, token: 'TRX' },
-    { hash: fakeHash('drain'), at: topUpAt + 14_000, from: made('victim'), to: made('collector'), raw: 2_480_500_000n, token: 'USDT' },
-    { hash: fakeHash('pool-g-out'), at: Date.parse('2026-12-05T03:00:00Z'), from: poolG, to: made('next'), raw: balances.get(poolG)!.usdt, token: 'USDT' },
+    { hash: fakeHash('topup'), at: later, from: fee, to: made('victim'), raw: 600_000n, token: 'TRX' },
+    { hash: fakeHash('drain'), at: later + 14_000, from: made('victim'), to: made('collector'), raw: 2_480_500_000n, token: 'USDT' },
   );
-  balances.set(poolG, { usdt: 0n, trx: balances.get(poolG)!.trx });
+  // The watched wallet with the most USDT sends all of it on.
+  const holder = trace.wallets
+    .filter((w) => w.watch && w.address && w.role !== 'fee' && (balances.get(w.address)?.usdt ?? 0n) > 0n)
+    .sort((a, b) => (balances.get(b.address!)!.usdt > balances.get(a.address!)!.usdt ? 1 : -1))[0]?.address;
+  if (holder) {
+    rows.push({ hash: fakeHash('holder-out'), at: later + 3_600_000, from: holder, to: made('next'), raw: balances.get(holder)!.usdt, token: 'USDT' });
+    balances.set(holder, { usdt: 0n, trx: balances.get(holder)!.trx });
+  }
+  // The same on Ethereum: the watched wallet with the most USDT pays it into the bridge there.
+  const ethHolder = bridge.wallets
+    .filter((w) => w.watch && onEthereum(w.network) && (ethBalances.get(w.address.toLowerCase()) ?? 0n) > 0n)
+    .sort((a, b) => (ethBalances.get(b.address.toLowerCase())! > ethBalances.get(a.address.toLowerCase())! ? 1 : -1))[0]?.address;
+  if (ethHolder) {
+    ethRows.push({ hash: `0x${fakeHash('eth-out')}`, at: later + 2 * 3_600_000, from: ethHolder, to: bridgeOnEthereum, raw: ethBalances.get(ethHolder.toLowerCase())! });
+    ethBalances.set(ethHolder.toLowerCase(), 0n);
+  }
 }
 
 const PORT = Number(process.env.MOCK_PORT ?? 8787);
@@ -66,6 +103,26 @@ let lastRequestAt = 0;
 let blockedUntil = 0;
 createServer((request, response) => {
   const url = new URL(request.url ?? '/', `http://127.0.0.1:${PORT}`);
+
+  // The Ethereum explorer is another service, so it is not part of the TronGrid limits below.
+  if (url.pathname === '/api') {
+    const address = (url.searchParams.get('address') ?? '').toLowerCase();
+    const action = url.searchParams.get('action');
+    console.log(`  ${new Date().toISOString().slice(11, 23)} 200 /api ${action} ${address}`);
+    let body: unknown = { message: 'Unknown action', result: null, status: '0' };
+    if (request.method === 'GET' && action === 'tokenbalance') body = { message: 'OK', result: (ethBalances.get(address) ?? 0n).toString(), status: '1' };
+    if (request.method === 'GET' && action === 'tokentx') {
+      const result = ethRows
+        .filter((row) => row.from.toLowerCase() === address || row.to.toLowerCase() === address)
+        .sort((a, b) => b.at - a.at)
+        .map((row) => ({ hash: row.hash, from: row.from.toLowerCase(), to: row.to.toLowerCase(), value: row.raw.toString(), timeStamp: String(Math.floor(row.at / 1000)), contractAddress: ETHEREUM_USDT_CONTRACT.toLowerCase(), tokenDecimal: '6', tokenName: 'Tether', tokenSymbol: 'USDT' }));
+      body = result.length ? { message: 'OK', result, status: '1' } : { message: 'No token transfers found', result: [], status: '0' };
+    }
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(body));
+    return;
+  }
+
   answered += 1;
   const now = Date.now();
   const tooSoon = MIN_GAP_MS > 0 && now - lastRequestAt < MIN_GAP_MS;

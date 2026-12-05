@@ -9,14 +9,16 @@
  * The file is the same for the same data: it carries no "exported at" time, only the times the
  * data itself was read. It holds addresses and transaction hashes and nothing that names a person.
  */
+import type { BridgeView, BridgeWalletView } from './bridge';
 import { buildExplanation } from './explain';
+import { explorerName, payoutAddressUrl, payoutTxUrl } from './explorers';
 import type { Facts } from './facts';
 import { outcomeText, type FixedFloatView } from './fixedfloat';
 import { addressUrl, txUrl } from './format';
 import { ROLE_MEANING, ROLE_TEXT, TAG_MEANING, TAG_TEXT, forOthers } from './labels';
 import { FIXEDFLOAT_TAG, USDD_CONTRACT, USDD_PSM_CONTRACT } from './known';
 import type { View, WalletView } from './model';
-import type { FixedFloatSearch, Payout, Trace, Transfer } from './types';
+import type { BridgeMove, FixedFloatSearch, Payout, Trace, Transfer } from './types';
 
 export interface ExportParty {
   /** Null for a row that sums up several wallets. The label then says which. */
@@ -86,6 +88,60 @@ export interface ExportHolder {
   whyTiedToTheGroup: string;
 }
 
+/** A wallet on another blockchain that holds bridged USDT. */
+export interface ExportOtherHolder {
+  blockchain: string;
+  address: string;
+  label: string;
+  usdt: string;
+  balanceReadAt: string;
+  whyTiedToTheGroup: string;
+}
+
+/** A USDT transfer on another blockchain. */
+export interface ExportOtherTransfer {
+  time: string;
+  blockchain: string;
+  usdt: string;
+  from: string;
+  fromLabel: string;
+  to: string;
+  toLabel: string;
+  hash: string;
+  note?: string;
+}
+
+/** Funds that left TRON through a bridge, and where they are on the other blockchain. */
+export interface ExportBridge {
+  about: string;
+  contractOnTron: string | null;
+  contractLabel: string;
+  /** Where to look up an address or a transaction on each blockchain named below. */
+  explorers: { blockchain: string; name: string; addressPage: string; transactionPage: string }[];
+  usdtSentByGroupWallets: string;
+  usdtArrivedFromGroupWallets: string;
+  /** What reached the same addresses through the bridge from wallets the trace does not tie to the group. */
+  usdtArrivedFromOtherWallets: string;
+  crossings: {
+    n: number;
+    sentTime: string | null;
+    usdtSent: string | null;
+    sentFrom: string | null;
+    sentFromLabel: string;
+    senderTiedToGroup: boolean;
+    tronHash: string;
+    blockchain: string;
+    paidTo: string;
+    usdtArrived: string;
+    arrivedTime: string | null;
+    hashThere: string | null;
+  }[];
+  heldNow: { totalUsdt: string; wallets: ExportOtherHolder[]; ownerUncertain: ExportOtherHolder[] };
+  wallets: { blockchain: string; address: string; label: string; watched: boolean; ownerUncertain: boolean; usdtHeld?: string; balanceReadAt?: string; note?: string }[];
+  transfers: ExportOtherTransfer[];
+  notYetReviewed: ExportOtherTransfer[];
+}
+
 export interface TraceExport {
   file: { format: 'walletracking-trace-export'; version: 1; title: string; about: string; privacy: string };
   howToRead: string[];
@@ -95,6 +151,8 @@ export interface TraceExport {
   summary: { inBrief: string[]; figures: Record<string, string | number> };
   identifiers: { item: string; value: string }[];
   heldNow: { totalUsdt: string; wallets: ExportHolder[]; ownerUncertain: ExportHolder[] };
+  /** Only there when funds were bridged to another blockchain. */
+  bridge?: ExportBridge;
   fixedFloat: {
     hotWallet: string | null;
     hotWalletTagOnTronscan: string;
@@ -175,14 +233,83 @@ const READ_MARKDOWN = [
   'An empty cell means the value is not recorded.',
 ];
 
-export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?: FixedFloatView): TraceExport {
+const READ_BRIDGE_JSON = 'The part "bridge" is the exception to the rule on addresses: its addresses and hashes are on another blockchain. Each row names the blockchain, and "explorers" gives the pages to look them up on.';
+const READ_BRIDGE_MARKDOWN = 'The section "Funds bridged to another blockchain" is the exception to the rule on addresses: its addresses and hashes are on the blockchain named in each row.';
+
+function exportBridge(bridge: BridgeView, facts: Facts): ExportBridge {
+  const holder = (wallet: BridgeWalletView): ExportOtherHolder => ({
+    blockchain: wallet.network,
+    address: wallet.address,
+    label: forOthers(wallet.label),
+    usdt: wallet.balance!.usdt,
+    balanceReadAt: wallet.balance!.asOf ?? facts.checkedAt,
+    whyTiedToTheGroup: forOthers(wallet.note ?? ''),
+  });
+  const move = (item: BridgeMove): ExportOtherTransfer => ({
+    time: item.time,
+    blockchain: item.network,
+    usdt: item.amount,
+    from: item.from,
+    fromLabel: bridge.nameOf(item.network, item.from) ?? '',
+    to: item.to,
+    toLabel: bridge.nameOf(item.network, item.to) ?? '',
+    hash: item.hash,
+    ...(item.note ? { note: forOthers(item.note) } : {}),
+  });
+  // The page addresses are built with a stand-in, then given the same braces as the TRON ones.
+  const page = (url: string | undefined, part: string) => (url ?? '').replace('STANDIN', part);
+  return {
+    about:
+      'A bridge takes USDT in on TRON and pays USDT out on another blockchain. Both sides are public, so each payment into the bridge is listed here with what arrived, where, and where it went after that. Tether issues USDT on these blockchains as well and can freeze it there.',
+    contractOnTron: bridge.contract?.address ?? null,
+    contractLabel: forOthers(bridge.contract?.label ?? ''),
+    explorers: bridge.networks.map((network) => ({
+      blockchain: network,
+      name: explorerName(network) ?? '',
+      addressPage: page(payoutAddressUrl(network, 'STANDIN'), '{address}'),
+      transactionPage: page(payoutTxUrl(network, 'STANDIN'), '{hash}'),
+    })),
+    usdtSentByGroupWallets: bridge.sentByGroup,
+    usdtArrivedFromGroupWallets: bridge.arrivedFromGroup,
+    usdtArrivedFromOtherWallets: bridge.arrivedFromOthers,
+    crossings: bridge.crossings.map((item) => ({
+      n: item.n,
+      sentTime: item.deposit?.time ?? null,
+      usdtSent: item.deposit?.amount ?? null,
+      sentFrom: item.sender?.address ?? null,
+      sentFromLabel: forOthers(item.sender?.label ?? ''),
+      senderTiedToGroup: item.fromGroup,
+      tronHash: item.crossing.deposit,
+      blockchain: item.crossing.network,
+      paidTo: item.crossing.to,
+      usdtArrived: item.crossing.amount,
+      arrivedTime: item.crossing.time ?? null,
+      hashThere: item.crossing.hash ?? null,
+    })),
+    heldNow: { totalUsdt: bridge.heldTotal, wallets: bridge.holders.map(holder), ownerUncertain: bridge.uncertain.map(holder) },
+    wallets: bridge.wallets.map((wallet) => ({
+      blockchain: wallet.network,
+      address: wallet.address,
+      label: forOthers(wallet.label),
+      watched: Boolean(wallet.watch),
+      ownerUncertain: Boolean(wallet.uncertain),
+      ...(wallet.balance ? { usdtHeld: wallet.balance.usdt, ...(wallet.balance.asOf ? { balanceReadAt: wallet.balance.asOf } : {}) } : {}),
+      ...(wallet.note ? { note: forOthers(wallet.note) } : {}),
+    })),
+    transfers: bridge.moves.map(move),
+    notYetReviewed: bridge.discovered.map(move),
+  };
+}
+
+export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?: FixedFloatView, bridgeView?: BridgeView): TraceExport {
+  const bridge = bridgeView && bridgeView.crossings.length > 0 ? bridgeView : undefined;
   const party = (id: string): ExportParty => {
     const wallet = view.wallets.get(id);
     return { address: wallet?.address ?? null, label: forOthers(wallet?.label ?? id) };
   };
   const note = (text?: string) => (text ? { note: forOthers(text) } : {});
   const byTime = (a: Transfer, b: Transfer) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id);
-  const sections = buildExplanation(facts, view.wallets, { fullAddresses: true, fixedFloat });
+  const sections = buildExplanation(facts, view.wallets, { fullAddresses: true, fixedFloat, bridge });
   const orderAt = (index: number) => fixedFloat?.orders[index];
   const text = (id: string) =>
     sections
@@ -247,7 +374,7 @@ export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?:
         'Data from the public TRON blockchain about a theft of USDT and the wallets the funds moved through. Prepared by the victim for analysts at Tether, FixedFloat, exchanges and law enforcement, to read or to load into their own tools or AI model.',
       privacy: 'Holds wallet addresses and transaction hashes. Holds no names, contact details or case numbers.',
     },
-    howToRead: [...READ_COMMON, ...READ_JSON],
+    howToRead: [...READ_COMMON, ...READ_JSON, ...(bridge ? [READ_BRIDGE_JSON] : [])],
     times: { balancesReadAt: facts.checkedAt, tracedByHandTo: facts.tracedTo, firstMovement: facts.firstMovement, lastMovement: facts.lastMovement },
     chain: { name: 'TRON mainnet', addressPage: addressUrl('{address}'), transactionPage: txUrl('{hash}') },
     tokens: [
@@ -276,10 +403,18 @@ export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?:
         singleTransfersListed: saved.filter((transfer) => transfer.hash).length,
         summedRowsListed: saved.filter((transfer) => !transfer.hash).length,
         movementsNotYetReviewed: facts.discovered.length,
+        ...(bridge
+          ? {
+              usdtBridgedByGroupWallets: bridge.sentByGroup,
+              usdtHeldNowOnOtherBlockchains: bridge.heldTotal,
+              walletsHoldingUsdtOnOtherBlockchains: bridge.holders.length,
+            }
+          : {}),
       },
     },
     identifiers,
     heldNow: { totalUsdt: facts.holdersTotal, wallets: facts.holders.map(holder), ownerUncertain: facts.uncertain.map(holder) },
+    ...(bridge ? { bridge: exportBridge(bridge, facts) } : {}),
     fixedFloat: {
       hotWallet: facts.fixedFloat.wallet?.address ?? null,
       hotWalletTagOnTronscan: FIXEDFLOAT_TAG,
@@ -430,6 +565,8 @@ function words(key: string): string {
   return (spaced.charAt(0).toUpperCase() + spaced.slice(1)).replace(/\busdt\b/gi, 'USDT').replace(/\busdd\b/gi, 'USDD').replace(/\bfixed float\b/gi, 'FixedFloat').replace(/\btrx\b/gi, 'TRX').replace(/\btop ups\b/g, 'top-ups');
 }
 
+const walletCount = (n: number) => `${n} ${n === 1 ? 'wallet' : 'wallets'}`;
+
 export function exportMarkdown(data: TraceExport): string {
   const out: string[] = [];
   const section = (title: string, ...body: string[]) => out.push(`## ${title}`, '', ...body.flatMap((part) => [part, '']));
@@ -449,7 +586,7 @@ export function exportMarkdown(data: TraceExport): string {
     '',
   );
 
-  section('How to read this file', bullets([...READ_COMMON, ...READ_MARKDOWN]));
+  section('How to read this file', bullets([...READ_COMMON, ...READ_MARKDOWN, ...(data.bridge ? [READ_BRIDGE_MARKDOWN] : [])]));
 
   section('Summary', data.summary.inBrief.join('\n\n'), table(['Figure', 'Value'], Object.entries(data.summary.figures).map(([key, value]) => [words(key), value])));
   section('Key identifiers', table(['Item', 'Value'], data.identifiers.map((row) => [row.item, row.value])));
@@ -458,10 +595,41 @@ export function exportMarkdown(data: TraceExport): string {
   const holders = (rows: ExportHolder[]) => table(['#', 'Address', 'USDT', 'TRX', 'Label', 'Balance read', 'Why it is tied to the group'], rows.map((row, index) => [index + 1, row.address, row.usdt, row.trx, row.label, row.balanceReadAt, row.whyTiedToTheGroup]));
   section(
     'USDT held now by wallets tied to the group',
-    `For a freeze request to Tether. Total: ${data.heldNow.totalUsdt} USDT in ${data.heldNow.wallets.length} wallets. Balances change, so read them again before acting.`,
+    `For a freeze request to Tether. Total: ${data.heldNow.totalUsdt} USDT in ${walletCount(data.heldNow.wallets.length)}. Balances change, so read them again before acting.`,
     holders(data.heldNow.wallets),
     ...(data.heldNow.ownerUncertain.length ? ['Holding traced funds, but the owner is uncertain. Not in the total:', holders(data.heldNow.ownerUncertain)] : []),
   );
+
+  if (data.bridge) {
+    const { bridge } = data;
+    const named = (address: string, label: string) => (label ? `${address} (${label})` : address);
+    const otherHolders = (rows: ExportOtherHolder[]) =>
+      table(['#', 'Blockchain', 'Address', 'USDT', 'Label', 'Balance read', 'Why it is tied to the group'], rows.map((row, index) => [index + 1, row.blockchain, row.address, row.usdt, row.label, row.balanceReadAt, row.whyTiedToTheGroup]));
+    const otherTransfers = (rows: ExportOtherTransfer[]) =>
+      table(['#', 'Time (UTC)', 'Blockchain', 'USDT', 'From', 'To', 'Transaction hash', 'Note'], rows.map((row, index) => [index + 1, row.time, row.blockchain, row.usdt, named(row.from, row.fromLabel), named(row.to, row.toLabel), row.hash, row.note]));
+    section(
+      'Funds bridged to another blockchain',
+      bridge.about,
+      `Bridge contract on TRON: ${bridge.contractOnTron ?? 'not recorded'}${bridge.contractLabel ? ` (${bridge.contractLabel})` : ''}. Wallets tied to the group paid ${bridge.usdtSentByGroupWallets} USDT into it, and ${bridge.usdtArrivedFromGroupWallets} USDT arrived on the other side after the bridge's fee.`,
+      table(['Blockchain', 'Explorer', 'Address page', 'Transaction page'], bridge.explorers.map((row) => [row.blockchain, row.name, row.addressPage, row.transactionPage])),
+      `USDT held now on other blockchains, for a freeze request to Tether. Total: ${bridge.heldNow.totalUsdt} USDT in ${walletCount(bridge.heldNow.wallets.length)}. Balances change, so read them again before acting.`,
+      otherHolders(bridge.heldNow.wallets),
+      ...(bridge.heldNow.ownerUncertain.length ? ['Holding bridged funds, but the owner is uncertain. Not in the total:', otherHolders(bridge.heldNow.ownerUncertain)] : []),
+      'Crossings, one row per payment into the bridge on TRON:',
+      table(
+        ['#', 'Sent on TRON (UTC)', 'USDT sent', 'Sent from', 'Sender tied to the group', 'TRON transaction hash', 'Blockchain', 'Paid to', 'USDT arrived', 'Arrived (UTC)', 'Transaction hash there'],
+        bridge.crossings.map((row) => [row.n, row.sentTime, row.usdtSent, who(row.sentFrom, row.sentFromLabel), row.senderTiedToGroup, row.tronHash, row.blockchain, row.paidTo, row.usdtArrived, row.arrivedTime, row.hashThere]),
+      ),
+      'Wallets on other blockchains:',
+      table(
+        ['#', 'Blockchain', 'Address', 'Label', 'Watched', 'Owner uncertain', 'USDT held', 'Note'],
+        bridge.wallets.map((row, index) => [index + 1, row.blockchain, row.address, row.label, row.watched, row.ownerUncertain, row.usdtHeld === undefined ? '' : `${row.usdtHeld}${row.balanceReadAt ? ` (read ${row.balanceReadAt})` : ''}`, row.note]),
+      ),
+      'USDT transfers out of those wallets:',
+      otherTransfers(bridge.transfers),
+      ...(bridge.notYetReviewed.length ? ['Found by the latest check and not yet reviewed:', otherTransfers(bridge.notYetReviewed)] : []),
+    );
+  }
 
   section(
     'FixedFloat orders',

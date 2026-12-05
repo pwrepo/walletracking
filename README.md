@@ -1,8 +1,8 @@
 # walletracking
 
-Follows stolen USDT across TRON wallets and shows where it went: a flow graph, a graph of the FixedFloat orders, a plain-language explanation, a freeze list, two timelines and a raw data file to hand to others.
+Follows stolen USDT across TRON wallets and shows where it went: a flow graph, a graph of the FixedFloat orders, a plain-language explanation, a freeze list, two timelines and a raw data file to hand to others. Where funds left TRON through a bridge, it follows them on Ethereum too.
 
-The app is read-only. It asks a public API for balances and transfers. It never signs or sends a transaction and has no use for a seed phrase or private key. Never put one in this repo, in `.env.local` or in the data files.
+The app is read-only. It asks public APIs for balances and transfers. It never signs or sends a transaction and has no use for a seed phrase or private key. Never put one in this repo, in `.env.local` or in the data files.
 
 ## Run it
 
@@ -22,7 +22,7 @@ Open http://localhost:3000. The page first shows the saved trace in `data/`. **C
 | Flow graph | Wallets as nodes, transfers as lines, left to right. Filled blue nodes hold USDT now. Orange is the path of my own funds. Select a node for its transfers. |
 | FixedFloat graph | Every FixedFloat order as one row: the paying wallet, the one-time deposit address, FixedFloat's hot wallet, then what is known after FixedFloat. A payout is drawn as confirmed by FixedFloat, as a candidate, or as not known. Select an order for its transactions. Below the graph are a table of every order and a list of where payouts have been looked for. |
 | Explanation | What happened, in plain language, for someone who has not seen the trace before: a detective or a compliance analyst. It covers the theft, the path of the funds, what ties the wallets together, where the money went, who can act on it, and what the trace does not show. **Copy as text** gives it with every address and hash in full. **Print or save as PDF** prints just the explanation. |
-| Freeze list | Wallets tied to the group that hold USDT now, with a total and a **Copy as text** button. Wallets whose owner is uncertain are listed apart and left out of the total. |
+| Freeze list | Wallets tied to the group that hold USDT now, with a total and a **Copy as text** button. Wallets whose owner is uncertain are listed apart and left out of the total. USDT that crossed a bridge is listed under the blockchain it is on now, with its own total and one for everything together. |
 | Timeline | Every recorded movement with its transaction link. Filter by my funds, drains, pool sweeps, FixedFloat orders, USDD, or movements not yet in the saved trace. |
 | Timeline 2 | The same movements on a horizontal time axis, oldest on the left. One dot per movement, in rows by kind, sized by amount. Movements seconds apart fan out above and below their row. Zoom in up to 32×, highlight my funds, and select a dot for its details. |
 | Raw data | Everything on the trace in one file that explains itself, for an analyst at Tether, FixedFloat or an exchange to read or to load into their own tools or AI model. Markdown or JSON, with **Copy all** and **Download**. |
@@ -69,6 +69,41 @@ Orders paid to the same address meet at one point on the graph, which shows wher
 
 Run `npm run check-data` after editing the file. It checks that every entry names a real order and that addresses and amounts are well formed.
 
+### Funds that left TRON through a bridge
+
+A bridge is a smart contract that takes USDT in on TRON and pays USDT out on another blockchain. Unlike FixedFloat, both sides are public: the payment into the bridge names the blockchain and the address it is sent on to. So the trace goes on there, and Tether can freeze USDT there as it can on TRON.
+
+`data/bridge.json` holds that part:
+
+| Part | What it holds |
+| --- | --- |
+| `contract` | The bridge's contract on TRON. It is also a wallet in `trace.json`, so the payments into it are ordinary transfers there. |
+| `crossings` | One entry for each of those payments: the TRON transaction (`deposit`), the blockchain it went to, the address paid there, the amount that arrived, and the transaction there. |
+| `wallets` | Addresses on the other blockchain that hold the funds or passed them on. `"watch": true` has every check read the wallet's USDT balance and the USDT it has sent. `"uncertain": true` keeps it out of the totals. |
+| `moves` | USDT transfers out of those wallets. |
+| `known` | Names for other addresses where they appear, such as the bridge's contract on the other blockchain. |
+
+To add a crossing, first add the payment into the bridge to `trace.json` as a transfer. Then find where it went. For the USDT0 bridge the transaction's events say so: open `https://api.trongrid.io/v1/transactions/<hash>/events`. `OFTSent` gives the destination as a LayerZero endpoint number (30101 is Ethereum) and the amount after the fee. `PacketSent` carries the receiving address near its end. Confirm on the other blockchain's explorer that this amount arrived at that address, and copy the address from there with its capitals:
+
+```json
+{
+  "deposit": "7ec685e9f839ad101d2dc06162938ae806b6d810c0a063f1f594523554c3ecc3",
+  "network": "Ethereum",
+  "to": "0xc8f78e421CC58423045F3339dD58D3484c08D451",
+  "amount": "9761.0708",
+  "hash": "0x6bcf96be7702c4fadb3b9a6756a1c3363886e42b6b332c1f47c0846bffbec232",
+  "time": "2026-12-05T09:45:11Z"
+}
+```
+
+- `to` must be listed under `wallets`. An Ethereum address has to be written with its checksum capitals, as the explorer shows it. All lower case is refused, because then a mistyped character would go unnoticed.
+- `amount` is what arrived. The check refuses a crossing where more arrived than was sent.
+- A crossing counts as the group's when the wallet that paid into the bridge has a role other than `service` or `source`. Payments by other wallets to the same address are listed too, and kept out of the group's figures.
+- `network` can be any blockchain the app has an explorer for (see the FixedFloat part above). The check can read balances only on Ethereum, so `watch` is refused elsewhere.
+- Less than 1 USDT does not count as holding. Scammers send tiny amounts from look-alike addresses to plant themselves in a wallet's history.
+
+Run `npm run check-data` after editing the file.
+
 ### The explanation and the raw data file
 
 Both are worked out from `data/trace.json` and the latest check each time they are shown. No figure in them is typed in by hand, so check the wallets first and they are current.
@@ -92,13 +127,15 @@ A check reads every wallet marked `"watch": true` in `data/trace.json`:
 2. Its outgoing USDT transfers since the last one in the trace.
 3. For the fee wallet: new 0.6 TRX top-ups, and any USDT the topped-up wallet moved in the next two minutes. That is how the group's drains show up.
 
+It also reads every wallet marked `"watch": true` in `data/bridge.json`, on Ethereum: its USDT balance, and the USDT it has sent since the last transfer the file has for it. What it finds there is kept in `snapshot.json` under `elsewhere` until you add it to `bridge.json` under `moves`.
+
 Movements it finds are kept in `snapshot.json` under `discovered` until you add them to `trace.json`. To keep one: add the new wallet to `wallets` with a label and role, add the transfer to `transfers`, set `"watch": true` on any wallet you want followed from now on, and move `meta.tracedTo` forward. Then run `npm run check-data`, which checks every address checksum and every link between rows.
 
-The check does not follow funds past the watched wallets on its own, and it reads USDT only. USDD balances are not read.
+The check does not follow funds past the watched wallets on its own, and it reads USDT only. USDD balances are not read. A watched wallet that pays into the bridge shows up as a new movement on TRON. Where the bridge sent it has to be looked up and added by hand (see above).
 
 ## Data files
 
-`data/trace.json` is the curated record. `data/snapshot.json` is the latest saved check. `data/fixedfloat.json` holds what is known about the FixedFloat orders beyond the deposits (see above).
+`data/trace.json` is the curated record. `data/snapshot.json` is the latest saved check. `data/fixedfloat.json` holds what is known about the FixedFloat orders beyond the deposits, and `data/bridge.json` the funds that left TRON through a bridge (both described above).
 
 A wallet:
 
@@ -138,6 +175,8 @@ Copy `.env.example` to `.env.local`. All settings are optional.
 | `TRONGRID_API_KEY` | A free TronGrid key. Without one TronGrid limits requests strictly by IP address, and on a shared host such as Vercel most of a check is refused (HTTP 429). The key only reads public data and cannot move funds. |
 | `TRONGRID_BASE_URL` | Another TronGrid-compatible endpoint. Use only a public, rate-limited, read-only one. Never a node with admin or wallet access. |
 | `TRONGRID_MIN_INTERVAL_MS` | The pause between requests, 100 to 10000. Default 1100, about one request a second. Lower it only if the server log shows checks completing with nothing limited. |
+| `ETHEREUM_API_URL` | Where the wallets on Ethereum are read from. Default: Blockscout's public endpoint, `https://eth.blockscout.com/api`, which needs no key. Any explorer that speaks the Etherscan-style API works. Use only a public, read-only one. |
+| `ETHEREUM_API_KEY` | A key for that explorer, if it asks for one. Sent as `apikey`. It only reads public data and cannot move funds. |
 
 `.env.local` is git-ignored. Do not commit keys, and do not paste a key into chat tools or issue trackers.
 
@@ -149,7 +188,9 @@ Copy `.env.example` to `.env.local`. All settings are optional.
 
 ### How a check paces itself
 
-A check of seven wallets is about 15 requests. It sends one at a time, about one a second, so it normally takes 15 to 20 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
+A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. With the four wallets watched now that is about 10 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
+
+The wallets on Ethereum are read from the block explorer while that runs: two requests for each watched wallet, with one more try if the explorer is busy. A failure there does not hold up the TRON part, and the page says which wallet could not be read.
 
 If TronGrid answers "slow down" (HTTP 429, or 403 with a limit message), the whole check pauses for 5 seconds and asks again at half the pace. If that is refused too, it pauses for 31 seconds, which outlasts the 30-second block TronGrid has documented. If it is refused a third time, the check stops sending anything and leaves the rest for the next check. After a limited check the server also hands back the same result for 45 seconds instead of asking again.
 
@@ -164,16 +205,16 @@ If checks are limited with a key set, look at that summary first. "key set, but 
 ## Working offline
 
 ```bash
-npm run mock        # a stand-in for TronGrid on http://127.0.0.1:8787
-TRONGRID_BASE_URL=http://127.0.0.1:8787 npm run dev
+npm run mock        # a stand-in for TronGrid and for the Ethereum explorer on http://127.0.0.1:8787
+TRONGRID_BASE_URL=http://127.0.0.1:8787 ETHEREUM_API_URL=http://127.0.0.1:8787/api npm run dev
 ```
 
-The mock answers from the data files and adds three made-up movements, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. `MOCK_MIN_GAP_MS=400 npm run mock` refuses a request that comes less than 400 ms after the one before and then blocks for 30 seconds, restarting the block each time it is asked again. Do not save a snapshot from the mock.
+The mock answers from the data files and adds made-up movements on TRON and one on Ethereum, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. `MOCK_MIN_GAP_MS=400 npm run mock` refuses a request that comes less than 400 ms after the one before and then blocks for 30 seconds, restarting the block each time it is asked again. Do not save a snapshot from the mock.
 
 ## Checks
 
 ```bash
-npm test             # addresses, amounts, the TronGrid client, the refresh logic, the layouts, the FixedFloat orders, the explanation, the export, the saved data
+npm test             # addresses, amounts, the TronGrid and Ethereum clients, the refresh logic, the layouts, the FixedFloat orders, the bridge, the explanation, the export, the saved data
 npm run typecheck
 npm run lint
 npm run check-data
@@ -182,7 +223,7 @@ npm run build
 
 ## Deploying to Vercel
 
-Import the GitHub repo in Vercel. Then add `TRONGRID_API_KEY` as an environment variable and redeploy (steps above). Without the key the page still shows the saved trace, but **Check wallets now** will mostly be refused by TronGrid.
+Import the GitHub repo in Vercel. Then add `TRONGRID_API_KEY` as an environment variable and redeploy (steps above). Without the key the page still shows the saved trace, but **Check wallets now** will mostly be refused by TronGrid. The Ethereum part needs no setting.
 
 Two things to know before the site is public:
 
@@ -193,15 +234,17 @@ On Vercel the page shows whatever `snapshot.json` was committed. The button stil
 
 ## Limits
 
+Funds are followed across a bridge only where `data/bridge.json` records the crossing, and the check reads no blockchain other than TRON and Ethereum.
+
 Fee-wallet top-ups and same-second sweeps show that wallets are run together. They do not show who runs them. Wallets labeled "Drained wallet" match the drain pattern, but their owners are not known. Labels on services are descriptions of behaviour, not confirmed identities, unless a block explorer tags them.
 
 ## Layout
 
 ```
 app/                page, styles, GET /api/refresh
-components/         TraceApp, FlowGraph, WalletDetails, FixedFloatGraph, Explanation, FreezeList, Timeline, HorizontalTimeline, RawData
-lib/                types, tron (TronGrid client), refresh, model, layout, timeline, facts, fixedfloat, explorers, explain, export, labels, known, address, format, validate
-data/               trace.json, snapshot.json, fixedfloat.json
+components/         TraceApp, FlowGraph, WalletDetails, FixedFloatGraph, Explanation, FreezeList, Timeline, HorizontalTimeline, RawData, CheckProblems
+lib/                types, tron (TronGrid client), ethereum (explorer client), refresh, model, layout, timeline, facts, fixedfloat, bridge, explorers, explain, export, labels, known, address, evm, format, validate
+data/               trace.json, snapshot.json, fixedfloat.json, bridge.json
 scripts/            update, check-data
 tests/              unit tests, recorded API responses, the offline mock
 ```

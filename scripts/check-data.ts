@@ -1,8 +1,8 @@
-/** npm run check-data: validates data/trace.json and data/fixedfloat.json (address checksums, links between rows, amounts). */
+/** npm run check-data: validates data/trace.json, data/fixedfloat.json and data/bridge.json (address checksums, links between rows, amounts). */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { FixedFloatData, Trace } from '../lib/types';
-import { validateFixedFloat, validateTrace } from '../lib/validate';
+import type { BridgeData, FixedFloatData, Trace } from '../lib/types';
+import { validateBridge, validateFixedFloat, validateTrace } from '../lib/validate';
 
 const trace = JSON.parse(readFileSync(resolve('data/trace.json'), 'utf8')) as Trace;
 const problems = validateTrace(trace);
@@ -21,3 +21,11 @@ if (fixedFloatProblems.length) {
 console.log(
   `data/fixedfloat.json is consistent: ${fixedFloat.forwards.length} forwards, ${fixedFloat.records.length} records from FixedFloat, ${fixedFloat.candidates.length} candidates.`,
 );
+
+const bridge = JSON.parse(readFileSync(resolve('data/bridge.json'), 'utf8')) as BridgeData;
+const bridgeProblems = validateBridge(bridge, trace);
+if (bridgeProblems.length) {
+  console.error(`${bridgeProblems.length} problem(s) in data/bridge.json:\n- ${bridgeProblems.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`data/bridge.json is consistent: ${bridge.crossings.length} crossings, ${bridge.wallets.length} wallets on other blockchains, ${bridge.moves.length} moves.`);

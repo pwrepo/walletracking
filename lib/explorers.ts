@@ -81,6 +81,20 @@ function explorer(network: string): Explorer | undefined {
   return EXPLORERS[ALIASES[key] ?? key];
 }
 
+/** One name for a blockchain however it was written: "ETH", "erc20" and "Ethereum" all give "ethereum". Undefined for a chain this file does not know. */
+export function networkKey(network: string): string | undefined {
+  const key = network.trim().toLowerCase();
+  const known = ALIASES[key] ?? key;
+  return EXPLORERS[known] ? known : undefined;
+}
+
+const EVM = new Set(['ethereum', 'bsc', 'polygon', 'arbitrum', 'optimism', 'base', 'avalanche']);
+
+/** Blockchains whose addresses have the Ethereum form: "0x" and 40 hex characters, with a checksum in the capitals. */
+export function isEvmNetwork(network: string): boolean {
+  return EVM.has(networkKey(network) ?? '');
+}
+
 export function explorerName(network: string): string | undefined {
   return explorer(network)?.name;
 }

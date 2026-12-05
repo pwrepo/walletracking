@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { BridgeView } from '@/lib/bridge';
 import { buildExport, exportJson, exportMarkdown } from '@/lib/export';
 import type { Facts } from '@/lib/facts';
 import type { FixedFloatView } from '@/lib/fixedfloat';
@@ -16,11 +17,11 @@ const FORMATS = [
 type FormatId = (typeof FORMATS)[number]['id'];
 
 /** The whole trace as one file, for another organization's analyst, tools or AI model. */
-export default function RawData({ trace, view, facts, fixedFloat }: { trace: Trace; view: View; facts: Facts; fixedFloat: FixedFloatView }) {
+export default function RawData({ trace, view, facts, fixedFloat, bridge }: { trace: Trace; view: View; facts: Facts; fixedFloat: FixedFloatView; bridge?: BridgeView }) {
   const [format, setFormat] = useState<FormatId>('markdown');
   const [copied, setCopied] = useState(false);
 
-  const data = useMemo(() => buildExport(trace, view, facts, fixedFloat), [trace, view, facts, fixedFloat]);
+  const data = useMemo(() => buildExport(trace, view, facts, fixedFloat, bridge), [trace, view, facts, fixedFloat, bridge]);
   const text = useMemo(() => (format === 'markdown' ? exportMarkdown(data) : exportJson(data)), [data, format]);
   const chosen = FORMATS.find((item) => item.id === format)!;
   const kilobytes = Math.round(new TextEncoder().encode(text).length / 1024);

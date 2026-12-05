@@ -1,0 +1,64 @@
+{
+  "note": "Funds that left TRON through a bridge, and where they are on the other blockchain. 'crossings' ties each TRON payment into the bridge to what arrived on the other side. 'wallets' are the addresses there that hold the funds or passed them on. 'moves' are USDT transfers out of those wallets. 'known' names other addresses where they appear. See the README.",
+  "contract": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+  "crossings": [
+    {
+      "deposit": "44311f0f46cd49bc4fd76830edf9d4121bb9adaa04768806d40b864ef9fb040e",
+      "network": "Ethereum",
+      "to": "0xc8f78e421CC58423045F3339dD58D3484c08D451",
+      "amount": "99970",
+      "hash": "0x1d325c79a0b7b3df4e03864148e81b23a34cf69cea43fc07d3ea085bb1f2fd02",
+      "time": "2026-12-02T00:41:35Z"
+    },
+    {
+      "deposit": "7ec685e9f839ad101d2dc06162938ae806b6d810c0a063f1f594523554c3ecc3",
+      "network": "Ethereum",
+      "to": "0xc8f78e421CC58423045F3339dD58D3484c08D451",
+      "amount": "9761.0708",
+      "hash": "0x6bcf96be7702c4fadb3b9a6756a1c3363886e42b6b332c1f47c0846bffbec232",
+      "time": "2026-12-05T09:45:11Z"
+    },
+    {
+      "deposit": "811a966068ba163ac91acc560a869c232ca982d1574ec22a0750617d6dfe6311",
+      "network": "Ethereum",
+      "to": "0xc8f78e421CC58423045F3339dD58D3484c08D451",
+      "amount": "19994.472859",
+      "hash": "0x06305f432d9edc3f974a44a2d27edb3409dbd17806a8cc2f96d7ce2c8d001ae5",
+      "time": "2026-12-05T09:48:35Z"
+    }
+  ],
+  "wallets": [
+    {
+      "network": "Ethereum",
+      "address": "0xc8f78e421CC58423045F3339dD58D3484c08D451",
+      "label": "Bridge recipient on Ethereum",
+      "watch": true,
+      "note": "The address the Pool C bridge sender had the bridge pay on 5 Dec. It had also received 99,970 USDT through the same bridge on 2 Dec, from a wallet this trace does not tie to the drains. It got ETH for fees on 5 Dec at 10:19:47 from 0xCc96eF4Cc5602cDDB6Cf4cDC635C270160827A45 and sent everything on at 13:05:59."
+    },
+    {
+      "network": "Ethereum",
+      "address": "0x4FF06c814ee493C083Ca280aca491149176A3225",
+      "label": "Holding wallet on Ethereum",
+      "watch": true,
+      "note": "Received everything the bridge recipient held, 129,725.543659 USDT, on 5 Dec at 13:05:59, and its leftover ETH 24 seconds later. Of that USDT, 29,755.543659 came from Pool C. At 13:09:35 it approved the bridge contract on Ethereum to take its USDT, the step taken on TRON before each crossing."
+    }
+  ],
+  "moves": [
+    {
+      "network": "Ethereum",
+      "hash": "0xf25573fc50477f4fdee6ea635f274255d1138be2b51182e7e7f901f0f1ea5a1b",
+      "time": "2026-12-05T13:05:59Z",
+      "from": "0xc8f78e421CC58423045F3339dD58D3484c08D451",
+      "to": "0x4FF06c814ee493C083Ca280aca491149176A3225",
+      "amount": "129725.543659",
+      "note": "Everything the wallet held."
+    }
+  ],
+  "known": [
+    {
+      "network": "Ethereum",
+      "address": "0x1F748c76dE468e9D11bd340fA9D5CBADf315dFB0",
+      "label": "USDT0 bridge on Ethereum"
+    }
+  ]
+}

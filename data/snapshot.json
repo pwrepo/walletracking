@@ -23,5 +23,17 @@
     }
   },
   "discovered": [],
-  "errors": []
+  "errors": [],
+  "elsewhere": {
+    "balances": {
+      "ethereum:0x4ff06c814ee493c083ca280aca491149176a3225": {
+        "usdt": "129725.543659"
+      },
+      "ethereum:0xc8f78e421cc58423045f3339dd58d3484c08d451": {
+        "usdt": "0.0001"
+      }
+    },
+    "discovered": [],
+    "errors": []
+  }
 }

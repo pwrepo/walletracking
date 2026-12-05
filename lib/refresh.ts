@@ -6,9 +6,12 @@
  * source starts refusing requests part-way through, the figures that matter
  * most are already in.
  */
+import { canRead, otherKey } from './bridge';
+import type { EthereumReader } from './ethereum';
+import { networkKey } from './explorers';
 import { fromRaw } from './format';
 import type { TronReader } from './tron';
-import type { Balance, CheckProblem, ProblemKind, Snapshot, Trace, Transfer, Wallet } from './types';
+import type { Balance, BridgeData, BridgeMove, CheckProblem, Elsewhere, OtherProblem, ProblemKind, Snapshot, Trace, Transfer, Wallet } from './types';
 
 /** How long after a fee-wallet top-up a drain is expected. */
 const DRAIN_WINDOW_MS = 120_000;
@@ -153,4 +156,63 @@ export async function refreshTrace(
     discovered: [...discovered.values()].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id)),
     errors,
   };
+}
+
+/** The readers for other blockchains. One per blockchain the check can read. */
+export interface OtherReaders {
+  ethereum?: EthereumReader;
+}
+
+/**
+ * The same check for the wallets on other blockchains that bridge.json marks `"watch": true`:
+ * the USDT each holds, and USDT it has sent that the file does not list yet. Read-only.
+ */
+export async function refreshBridge(bridge: BridgeData, previous: Snapshot | null, readers: OtherReaders): Promise<Elsewhere> {
+  const known = new Set(bridge.moves.map((move) => move.hash.toLowerCase()));
+  const discovered = new Map<string, BridgeMove>();
+  for (const move of previous?.elsewhere?.discovered ?? []) {
+    if (!known.has(move.hash.toLowerCase())) discovered.set(move.hash.toLowerCase(), move);
+  }
+  const balances: Elsewhere['balances'] = {};
+  const errors: OtherProblem[] = [];
+  const watched = bridge.wallets.filter((wallet) => wallet.watch);
+  const readerFor = (network: string) => (networkKey(network) === 'ethereum' ? readers.ethereum : undefined);
+  const failed = (network: string, address: string, what: OtherProblem['what'], error: unknown): OtherProblem => {
+    const kind = (error as { kind?: ProblemKind } | null)?.kind;
+    return { network, address, what, message: error instanceof Error ? error.message : String(error), ...(kind && KINDS.includes(kind) ? { kind } : {}) };
+  };
+
+  // 1. Balances first, as on TRON: they are the figures that matter most.
+  for (const wallet of watched) {
+    const key = otherKey(wallet.network, wallet.address);
+    try {
+      const reader = readerFor(wallet.network);
+      if (!reader) throw new Error(canRead(wallet.network) ? `No reader is set up for ${wallet.network}.` : `The check cannot read ${wallet.network}.`);
+      balances[key] = { usdt: fromRaw(await reader.getUsdtBalance(wallet.address)) };
+    } catch (error) {
+      errors.push(failed(wallet.network, wallet.address, 'balance', error));
+      // Keep the last good figure, marked with when it was read.
+      const last = previous?.elsewhere?.balances[key];
+      if (last && previous) balances[key] = { ...last, asOf: last.asOf ?? previous.checkedAt };
+    }
+  }
+
+  // 2. USDT each watched wallet has sent since the latest transfer the file has for it.
+  for (const wallet of watched) {
+    const reader = readerFor(wallet.network);
+    if (!reader) continue;
+    const key = otherKey(wallet.network, wallet.address);
+    const sentBefore = [...bridge.moves, ...discovered.values()].filter((move) => otherKey(move.network, move.from) === key).map((move) => Date.parse(move.time));
+    const since = sentBefore.length ? Math.max(...sentBefore) : 0;
+    try {
+      for (const sent of await reader.getUsdtSent(wallet.address, { since, max: 50 })) {
+        if (known.has(sent.hash.toLowerCase()) || discovered.has(sent.hash.toLowerCase())) continue;
+        discovered.set(sent.hash.toLowerCase(), { network: wallet.network, hash: sent.hash, time: iso(sent.timestamp), from: sent.from, to: sent.to, amount: fromRaw(sent.raw), discovered: true });
+      }
+    } catch (error) {
+      errors.push(failed(wallet.network, wallet.address, 'movements', error));
+    }
+  }
+
+  return { balances, discovered: [...discovered.values()].sort((a, b) => a.time.localeCompare(b.time) || a.hash.localeCompare(b.hash)), errors };
 }

@@ -111,6 +111,34 @@ export interface Snapshot {
   keyLooksRight?: boolean;
   /** What the live check did. Only on a live check, for working out why one was limited. */
   stats?: CheckStats;
+  /** What the check read on other blockchains, for the wallets listed in bridge.json. */
+  elsewhere?: Elsewhere;
+}
+
+/** A balance on another blockchain. */
+export interface OtherBalance {
+  /** Decimal string in whole USDT. */
+  usdt: string;
+  /** When this figure was read, if that was before `checkedAt` (the wallet could not be read in the latest check). */
+  asOf?: string;
+}
+
+/** A read on another blockchain that failed. */
+export interface OtherProblem {
+  network: string;
+  address: string;
+  message: string;
+  what?: 'balance' | 'movements';
+  kind?: ProblemKind;
+}
+
+/** The part of a check that covers other blockchains. */
+export interface Elsewhere {
+  /** Keyed by network and address in lower case, joined by a colon: "ethereum:0x…". */
+  balances: Record<string, OtherBalance>;
+  /** Outgoing USDT seen on another blockchain that is not in bridge.json. */
+  discovered: BridgeMove[];
+  errors: OtherProblem[];
 }
 
 export interface CheckStats {
@@ -194,4 +222,59 @@ export interface FixedFloatData {
   searches: FixedFloatSearch[];
   candidates: FixedFloatCandidate[];
   records: FixedFloatRecord[];
+}
+
+/** A payment into the bridge on TRON and what arrived on the other blockchain. */
+export interface BridgeCrossing {
+  /** The TRON transaction that paid into the bridge. It must be a transfer to the bridge in trace.json. */
+  deposit: string;
+  /** The blockchain the funds went to, such as Ethereum. */
+  network: string;
+  /** The address there that the bridge paid. */
+  to: string;
+  /** What arrived, in whole USDT, after the bridge's fee. */
+  amount: string;
+  /** The transaction on the other blockchain that paid it out. */
+  hash?: string;
+  /** ISO 8601, UTC. */
+  time?: string;
+}
+
+/** An address on another blockchain that received bridged funds, or that they were passed on to. */
+export interface BridgeWallet {
+  network: string;
+  address: string;
+  label: string;
+  /** Read on every check: its USDT balance and its new outgoing USDT. Only for blockchains the check can read. */
+  watch?: boolean;
+  /** Holds traced funds but may not belong to the group. Left out of the totals. */
+  uncertain?: boolean;
+  note?: string;
+}
+
+/** A USDT transfer on another blockchain, out of a listed wallet. */
+export interface BridgeMove {
+  network: string;
+  hash: string;
+  /** ISO 8601, UTC. */
+  time: string;
+  from: string;
+  to: string;
+  /** Decimal string in whole USDT. */
+  amount: string;
+  note?: string;
+  /** Found by a check and not yet in bridge.json. */
+  discovered?: boolean;
+}
+
+/** data/bridge.json: funds that left TRON through a bridge, and where they are on the other blockchain. */
+export interface BridgeData {
+  note?: string;
+  /** The bridge's contract on TRON. It must be a wallet in trace.json. Empty when nothing has been bridged. */
+  contract: string;
+  crossings: BridgeCrossing[];
+  wallets: BridgeWallet[];
+  moves: BridgeMove[];
+  /** Other addresses worth naming where they appear, such as the bridge's contract on the other blockchain. */
+  known?: { network: string; address: string; label: string }[];
 }

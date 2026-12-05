@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { addressUrl, formatAmount, formatTime } from '@/lib/format';
+import { totalHeld, type BridgeView, type BridgeWalletView } from '@/lib/bridge';
+import { payoutAddressUrl, payoutTxUrl } from '@/lib/explorers';
+import { addressUrl, formatAmount, formatTime, shortHash } from '@/lib/format';
 import type { View, WalletView } from '@/lib/model';
 import styles from './trace.module.css';
 
@@ -28,18 +30,101 @@ function Rows({ wallets }: { wallets: WalletView[] }) {
   );
 }
 
-export default function FreezeList({ view }: { view: View }) {
+/** An address or a transaction on another blockchain, linked to that blockchain's explorer where it has one. */
+function Elsewhere({ href, children }: { href?: string; children: string }) {
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  ) : (
+    <>{children}</>
+  );
+}
+
+function OtherRows({ wallets }: { wallets: BridgeWalletView[] }) {
+  return (
+    <>
+      {wallets.map((wallet) => (
+        <tr key={wallet.key}>
+          <td>{wallet.label}</td>
+          <td>{wallet.network}</td>
+          <td className={styles.mono}>
+            <Elsewhere href={wallet.url}>{wallet.address}</Elsewhere>
+          </td>
+          <td className={styles.num}>{formatAmount(wallet.balance!.usdt, 'full')}</td>
+          <td className={styles.noteCell}>
+            {wallet.balance!.asOf && <strong className={styles.staleNote}>Not read in the latest check. Figure from {formatTime(wallet.balance!.asOf, false)}.</strong>}
+            {wallet.note}
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+function OtherTable({ wallets, why, total }: { wallets: BridgeWalletView[]; why: string; total?: { label: string; usdt: string } }) {
+  return (
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">Wallet</th>
+            <th scope="col">Blockchain</th>
+            <th scope="col">Address</th>
+            <th scope="col" className={styles.num}>
+              USDT
+            </th>
+            <th scope="col">{why}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <OtherRows wallets={wallets} />
+        </tbody>
+        {total && (
+          <tfoot>
+            <tr>
+              <th scope="row" colSpan={3}>
+                {total.label}
+              </th>
+              <td className={styles.num}>
+                <strong>{formatAmount(total.usdt, 'full')}</strong>
+              </td>
+              <td />
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+  );
+}
+
+const wallets = (n: number) => `${n} ${n === 1 ? 'wallet' : 'wallets'}`;
+
+export default function FreezeList({ view, bridge }: { view: View; bridge?: BridgeView }) {
   const [copied, setCopied] = useState(false);
   const group = view.holders.filter((wallet) => !wallet.uncertain);
   const uncertain = view.holders.filter((wallet) => wallet.uncertain);
+  const checked = formatTime(view.checkedAt, false);
+  // The other blockchains only get a part of their own once something has been bridged.
+  const bridged = bridge && bridge.crossings.length > 0 ? bridge : undefined;
+  const elsewhere = bridged?.networks.join(' and ') ?? '';
+  const stale = view.staleHolders.length + (bridged?.staleHolders.length ?? 0);
+  const stalePart = (asOf?: string) => (asOf ? `; figure from ${formatTime(asOf, false)}, not re-read` : '');
 
   const text = [
-    `USDT (TRC-20) in wallets run by the group. Checked ${formatTime(view.checkedAt, false)}.`,
-    ...group.map(
-      (wallet) =>
-        `${wallet.address} - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label}${wallet.balance!.asOf ? `; figure from ${formatTime(wallet.balance!.asOf, false)}, not re-read` : ''})`,
-    ),
-    `Total: ${formatAmount(view.groupTotal, 'full')} USDT in ${group.length} wallets.`,
+    `USDT (TRC-20) in wallets run by the group. Checked ${checked}.`,
+    ...group.map((wallet) => `${wallet.address} - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label}${stalePart(wallet.balance!.asOf)})`),
+    `Total: ${formatAmount(view.groupTotal, 'full')} USDT in ${wallets(group.length)}.`,
+    ...(bridged && bridged.holders.length > 0
+      ? [
+          '',
+          `USDT on ${elsewhere} in wallets that hold funds bridged from those wallets. Checked ${checked}.`,
+          ...bridged.holders.map((wallet) => `${wallet.address} (${wallet.network}) - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label}${stalePart(wallet.balance!.asOf)})`),
+          `Total on ${elsewhere}: ${formatAmount(bridged.heldTotal, 'full')} USDT in ${wallets(bridged.holders.length)}.`,
+          '',
+          `All together: ${formatAmount(totalHeld(view, bridged), 'full')} USDT in ${wallets(group.length + bridged.holders.length)}.`,
+        ]
+      : []),
   ].join('\n');
 
   async function copy() {
@@ -52,54 +137,58 @@ export default function FreezeList({ view }: { view: View }) {
     }
   }
 
-  if (view.holders.length === 0) {
-    return <p>None of the watched wallets held USDT at the last check ({formatTime(view.checkedAt, false)}).</p>;
+  if (view.holders.length === 0 && !bridged) {
+    return <p>None of the watched wallets held USDT at the last check ({checked}).</p>;
   }
 
   return (
     <div>
       <div className={styles.toolbar}>
         <p className={styles.hint}>
-          Wallets the trace ties to the group that held USDT at {formatTime(view.checkedAt, false)}.{' '}
-          {view.staleHolders.length > 0
-            ? `${view.staleHolders.length} of the figures could not be re-read and ${view.staleHolders.length === 1 ? 'is' : 'are'} marked below. Check again before you send this list.`
-            : 'Check again right before you send this list.'}
+          Wallets the trace ties to the group that held USDT at {checked}.{' '}
+          {stale > 0 ? `${stale} of the figures could not be re-read and ${stale === 1 ? 'is' : 'are'} marked below. Check again before you send this list.` : 'Check again right before you send this list.'}
         </p>
         <button type="button" className={styles.secondary} onClick={copy}>
           {copied ? 'Copied' : 'Copy as text'}
         </button>
       </div>
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">Wallet</th>
-              <th scope="col">Address</th>
-              <th scope="col" className={styles.num}>
-                USDT
-              </th>
-              <th scope="col" className={styles.num}>
-                TRX
-              </th>
-              <th scope="col">Why it is on the list</th>
-            </tr>
-          </thead>
-          <tbody>
-            <Rows wallets={group} />
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row" colSpan={2}>
-                Total in {group.length} wallets
-              </th>
-              <td className={styles.num}>
-                <strong>{formatAmount(view.groupTotal, 'full')}</strong>
-              </td>
-              <td colSpan={2} />
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+
+      {bridged && <h2 className={styles.h2}>On TRON</h2>}
+      {group.length > 0 ? (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Wallet</th>
+                <th scope="col">Address</th>
+                <th scope="col" className={styles.num}>
+                  USDT
+                </th>
+                <th scope="col" className={styles.num}>
+                  TRX
+                </th>
+                <th scope="col">Why it is on the list</th>
+              </tr>
+            </thead>
+            <tbody>
+              <Rows wallets={group} />
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colSpan={2}>
+                  Total in {wallets(group.length)}
+                </th>
+                <td className={styles.num}>
+                  <strong>{formatAmount(view.groupTotal, 'full')}</strong>
+                </td>
+                <td colSpan={2} />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      ) : (
+        <p className={styles.hint}>None of the watched wallets on TRON that the trace ties to the group held USDT.</p>
+      )}
 
       {uncertain.length > 0 && (
         <>
@@ -125,6 +214,84 @@ export default function FreezeList({ view }: { view: View }) {
               </tbody>
             </table>
           </div>
+        </>
+      )}
+
+      {bridged && (
+        <>
+          <h2 className={styles.h2}>On {elsewhere}</h2>
+          <p className={styles.hint}>
+            Wallets that hold USDT bridged from this trace. Tether issues USDT on {elsewhere} too and can freeze it there in the same way. The crossings are listed in the Explanation and in Raw data.
+          </p>
+          {bridged.holders.length > 0 ? (
+            <OtherTable wallets={bridged.holders} why="Why it is on the list" total={{ label: `Total in ${wallets(bridged.holders.length)} on ${elsewhere}`, usdt: bridged.heldTotal }} />
+          ) : (
+            <p className={styles.hint}>
+              None of the {wallets(bridged.watched)} watched on {elsewhere} held USDT.
+            </p>
+          )}
+          {bridged.holders.length > 0 && (
+            <p>
+              <strong>
+                All together: {formatAmount(totalHeld(view, bridged), 'full')} USDT in {wallets(group.length + bridged.holders.length)}.
+              </strong>
+            </p>
+          )}
+
+          {bridged.uncertain.length > 0 && (
+            <>
+              <h2 className={styles.h2}>Holding bridged funds, owner uncertain</h2>
+              <p className={styles.hint}>Left out of the totals. {formatAmount(bridged.uncertainTotal, 'full')} USDT.</p>
+              <OtherTable wallets={bridged.uncertain} why="Why it is uncertain" />
+            </>
+          )}
+
+          {bridged.discovered.length > 0 && (
+            <>
+              <h2 className={styles.h2}>New movements on {elsewhere}</h2>
+              <p className={styles.hint}>USDT sent by a watched wallet that is not in the saved trace yet. To keep one, add it under &quot;moves&quot; in data/bridge.json.</p>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Time (UTC)</th>
+                      <th scope="col">Blockchain</th>
+                      <th scope="col" className={styles.num}>
+                        USDT
+                      </th>
+                      <th scope="col">From</th>
+                      <th scope="col">To</th>
+                      <th scope="col">Transaction</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bridged.discovered.map((move) => (
+                      <tr key={move.hash}>
+                        <td>{formatTime(move.time).replace(' UTC', '')}</td>
+                        <td>{move.network}</td>
+                        <td className={styles.num}>{formatAmount(move.amount, 'full')}</td>
+                        <td>
+                          <span className={styles.mono}>
+                            <Elsewhere href={payoutAddressUrl(move.network, move.from)}>{move.from}</Elsewhere>
+                          </span>
+                          {bridged.nameOf(move.network, move.from) ? ` ${bridged.nameOf(move.network, move.from)}` : ''}
+                        </td>
+                        <td>
+                          <span className={styles.mono}>
+                            <Elsewhere href={payoutAddressUrl(move.network, move.to)}>{move.to}</Elsewhere>
+                          </span>
+                          {bridged.nameOf(move.network, move.to) ? ` ${bridged.nameOf(move.network, move.to)}` : ''}
+                        </td>
+                        <td className={styles.mono} title={move.hash}>
+                          <Elsewhere href={payoutTxUrl(move.network, move.hash)}>{shortHash(move.hash)}</Elsewhere>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

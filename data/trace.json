@@ -707,7 +707,7 @@
       "address": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
       "label": "USDT0 bridge",
       "role": "service",
-      "note": "Smart contract named UsdtOFT on chain: the TRON side of the USDT0 Legacy Mesh, a bridge that runs on LayerZero. USDT paid in is paid out as USDT on another blockchain, less 0.03%. The destination is public in each transaction. Pool C's funds went to Ethereum address 0xc8f78e421CC58423045F3339dD58D3484c08D451. On 5 Dec at 13:05:59 that address sent all 129,725.543659 USDT it held to 0x4FF06c814ee493C083Ca280aca491149176A3225 (Ethereum transaction 0xf25573fc50477f4fdee6ea635f274255d1138be2b51182e7e7f901f0f1ea5a1b), which still held it when last traced and has approved the Ethereum side of this bridge. The check does not read Ethereum, so that balance is not in the freeze total. Tether can freeze USDT on Ethereum too."
+      "note": "Smart contract named UsdtOFT on chain: the TRON side of the USDT0 Legacy Mesh, a bridge that runs on LayerZero. USDT paid in is paid out as USDT on another blockchain, less 0.03%. The destination is public in each transaction. What arrived on the other side, and where it is now, is listed with the freeze list."
     },
     {
       "id": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",

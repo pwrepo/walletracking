@@ -5,6 +5,8 @@
  * The account is built as sections of simple blocks, so the page, the copied text and the raw
  * data file all say exactly the same thing.
  */
+import type { BridgeView } from './bridge';
+import { explorerName, payoutAddressUrl, payoutTxUrl } from './explorers';
 import type { Facts } from './facts';
 import type { FixedFloatView } from './fixedfloat';
 import { addressUrl, formatAmount, formatTime, fromRaw, shortAddress, shortHash, toRaw, txUrl } from './format';
@@ -43,6 +45,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const address = (value: string): RichCell => ({ text: value, href: addressUrl(value), mono: true });
 const hash = (value: string): RichCell => ({ text: value, display: shortHash(value), href: txUrl(value), mono: true });
 const num = (text: string, strong = false): RichCell => ({ text, num: true, strong });
+/** An address or a transaction on another blockchain, linked to that blockchain's explorer. */
+const addressOn = (network: string, value: string): RichCell => ({ text: value, href: payoutAddressUrl(network, value), mono: true });
+const hashOn = (network: string, value: string): RichCell => ({ text: value, display: shortHash(value), href: payoutTxUrl(network, value), mono: true });
+/** "Ethereum", "Ethereum and Arbitrum", "Ethereum, Arbitrum and TON". */
+const listed = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 type Shorten = (address: string) => string;
 
@@ -101,6 +108,8 @@ export interface ExplainOptions {
   fullAddresses?: boolean;
   /** What is known about the FixedFloat orders beyond the deposits: forwarding, searches and FixedFloat's own reports. */
   fixedFloat?: FixedFloatView;
+  /** Funds that left TRON through a bridge, and where they are on the other blockchain. */
+  bridge?: BridgeView;
 }
 
 export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>, options: ExplainOptions = {}): Section[] {
@@ -111,6 +120,11 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
   const short: Shorten = options.fullAddresses ? (value) => value : shortAddress;
   const orders = options.fixedFloat;
   const reportedOnPath = orders ? orders.orders.filter((order) => order.mine && order.outcome.kind === 'record').length : 0;
+  const bridge = options.bridge && options.bridge.crossings.length > 0 ? options.bridge : undefined;
+  const elsewhere = bridge ? listed(bridge.networks) : '';
+  const bridgedByGroup = bridge?.groupCrossings.filter((item) => item.deposit) ?? [];
+  const bridgedFrom = bridgedByGroup[0]?.deposit?.time;
+  const bridgedTo = bridgedByGroup[bridgedByGroup.length - 1]?.deposit?.time;
 
   // 1. In brief.
   const brief: string[] = [];
@@ -147,6 +161,15 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
           `${facts.staleHolders > 0 ? ` ${plural(facts.staleHolders, 'of those figures is', 'of those figures are')} from an earlier check.` : ''}`
       : `At the last check, ${checked}, none of the watched wallets held USDT.`,
   );
+  if (bridge && bridgedFrom && bridgedTo) {
+    brief.push(
+      `${day(bridgedFrom) === day(bridgedTo) ? `On ${day(bridgedFrom)}` : `Between ${day(bridgedFrom)} and ${day(bridgedTo)}`}, ${usdt(bridge.sentByGroup)} USDT from the group's wallets left TRON through a bridge to ${elsewhere}. ` +
+        (bridge.holders.length > 0
+          ? `At the last check, ${plural(bridge.holders.length, 'wallet', 'wallets')} there held ${usdt(bridge.heldTotal)} USDT. Tether issues USDT on ${elsewhere} too and can freeze it there in the same way.` +
+            `${bridge.staleHolders.length > 0 ? ` ${plural(bridge.staleHolders.length, 'of those figures is', 'of those figures are')} from an earlier check.` : ''}`
+          : `At the last check, none of the wallets watched there held USDT.`),
+    );
+  }
   if (facts.discovered.length > 0) {
     brief.push(`The latest check also found ${plural(facts.discovered.length, 'movement that is', 'movements that are')} not in the saved trace yet. ${facts.discovered.length === 1 ? 'It is' : 'They are'} listed in the timeline and left out of the figures here until reviewed.`);
   }
@@ -172,12 +195,15 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
     identifiers.push(['USDD token contract', address(USDD_CONTRACT)]);
     identifiers.push(['USDD swap contract (PSM)', address(USDD_PSM_CONTRACT)]);
   }
+  if (bridge?.contract?.address) identifiers.push(['Bridge contract on TRON', address(bridge.contract.address)]);
+  for (const holder of bridge?.holders ?? []) identifiers.push([`${holder.network} address holding bridged USDT`, addressOn(holder.network, holder.address)]);
+  const explorers = bridge ? bridge.networks.flatMap((network) => (explorerName(network) ? [`${network} addresses and transactions can be looked up on ${explorerName(network)}.`] : [])) : [];
   sections.push({
     id: 'identifiers',
     title: 'Key identifiers',
     blocks: [
       { kind: 'table', head: ['Item', 'Value'], rows: identifiers },
-      { kind: 'para', text: 'Each address and transaction can be looked up on tronscan.org. Every other address and transaction on the trace is under Raw data.' },
+      { kind: 'para', text: `Each TRON address and transaction can be looked up on tronscan.org.${explorers.length ? ` ${explorers.join(' ')}` : ''} Every other address and transaction on the trace is under Raw data.` },
     ],
   });
 
@@ -265,8 +291,25 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
       `${plural(usdd.conversions.length, 'swap', 'swaps')} through a smart contract. The figure includes USDT that reached the converting wallets from other busy wallets, which the trace does not tie to the drains. USDD has no issuer that can freeze it.`,
     ]);
   }
+  if (bridge && bridgedFrom && bridgedTo) {
+    destinations.push([
+      `Sent through a bridge to ${elsewhere}`,
+      num(usdt(bridge.sentByGroup)),
+      day(bridgedFrom) === day(bridgedTo) ? day(bridgedFrom) : `${day(bridgedFrom)} to ${day(bridgedTo)}`,
+      `${plural(bridgedByGroup.length, 'payment', 'payments')} into a smart contract that pays USDT out on another blockchain. ${usdt(bridge.arrivedFromGroup)} USDT arrived after the bridge's fee. Each crossing is on the public record of both blockchains, so the funds can be followed.`,
+    ]);
+  }
   if (facts.holders.length > 0) {
-    destinations.push(['Still held as USDT by the group', num(usdt(facts.holdersTotal)), `At ${checked}`, `${plural(facts.holders.length, 'wallet', 'wallets')}. Tether can freeze these.`]);
+    destinations.push(['Still held as USDT by the group', num(usdt(facts.holdersTotal)), `At ${checked}`, `${plural(facts.holders.length, 'wallet', 'wallets')}${bridge ? ' on TRON' : ''}. Tether can freeze these.`]);
+  }
+  if (bridge && bridge.holders.length > 0) {
+    destinations.push([
+      `Held as USDT on ${elsewhere}`,
+      num(usdt(bridge.heldTotal)),
+      `At ${checked}`,
+      `${plural(bridge.holders.length, 'wallet', 'wallets')}. This is where the bridged USDT is now. Tether can freeze it there too.` +
+        `${toRaw(bridge.arrivedFromOthers) > 0n ? ' The figure includes USDT that reached the same address through the bridge from a wallet this trace does not tie to the drains.' : ''}`,
+    ]);
   }
   if (facts.uncertain.length > 0) {
     destinations.push(['Held by a wallet whose owner is uncertain', num(usdt(facts.uncertainTotal)), `At ${checked}`, facts.uncertain.map((wallet) => forOthers(wallet.note ?? wallet.label)).join(' ')]);
@@ -305,6 +348,79 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
       actions.push({
         kind: 'para',
         text: `Left out of that total: ${facts.uncertain.map((wallet) => `${wallet.address} holds ${formatAmount(wallet.balance!.usdt, 'full')} USDT. ${forOthers(wallet.note ?? '')}`).join(' ')}`,
+      });
+    }
+  }
+  if (bridge && (bridge.holders.length > 0 || bridge.uncertain.length > 0)) {
+    actions.push({
+      kind: 'para',
+      lead: `Tether, on ${elsewhere}`,
+      text: `Tether issues USDT on ${elsewhere} as well and can freeze it at an address there. These are the wallets on ${elsewhere} that held USDT bridged from this trace at ${checked}. Balances change, so check again right before sending the list.`,
+    });
+    actions.push({
+      kind: 'table',
+      head: ['Wallet', 'Blockchain', 'Address', 'USDT', 'Why it is tied to the group'],
+      rows: bridge.holders.map((wallet) => [
+        wallet.label,
+        wallet.network,
+        addressOn(wallet.network, wallet.address),
+        num(formatAmount(wallet.balance!.usdt, 'full')),
+        `${wallet.balance!.asOf ? `Not read in the latest check. Figure from ${formatTime(wallet.balance!.asOf, false)}. ` : ''}${forOthers(wallet.note ?? '')}`,
+      ]),
+      foot: [`Total in ${plural(bridge.holders.length, 'wallet', 'wallets')}`, '', '', num(formatAmount(bridge.heldTotal, 'full'), true), ''],
+    });
+    if (bridge.uncertain.length > 0) {
+      actions.push({
+        kind: 'para',
+        text: `Left out of that total: ${bridge.uncertain.map((wallet) => `${wallet.address} on ${wallet.network} holds ${formatAmount(wallet.balance!.usdt, 'full')} USDT. ${forOthers(wallet.note ?? '')}`).join(' ')}`,
+      });
+    }
+  }
+  if (bridge) {
+    const outsiders = bridge.crossings.filter((item) => !item.fromGroup).length;
+    actions.push({
+      kind: 'para',
+      lead: 'The bridge',
+      text:
+        `The funds crossed through a smart contract${bridge.contract?.address ? ` (${bridge.contract.address} on TRON)` : ''}, not a company, so there are no customer records to ask for at that step. ` +
+        `What the contract records, in public, is the blockchain and the address each payment was sent on to.` +
+        `${outsiders > 0 ? ` The table also lists ${plural(outsiders, 'payment', 'payments')} from a wallet this trace does not tie to the group, because ${outsiders === 1 ? 'it' : 'they'} went to the same address.` : ''}`,
+    });
+    actions.push({
+      kind: 'table',
+      head: ['#', 'Sent on TRON (UTC)', 'USDT sent', 'Sent by', 'TRON transaction', 'Arrived on', 'Paid to', 'USDT arrived', 'Transaction there'],
+      rows: bridge.crossings.map((item) => [
+        String(item.n),
+        item.deposit ? formatTime(item.deposit.time).replace(' UTC', '') : 'Not recorded',
+        num(item.deposit ? formatAmount(item.deposit.amount, 'full') : ''),
+        `${named(item.sender, item.deposit?.from ?? 'Not recorded', short)}${item.fromGroup ? '' : ', not tied to the group'}`,
+        hash(item.crossing.deposit),
+        item.crossing.network,
+        addressOn(item.crossing.network, item.crossing.to),
+        num(formatAmount(item.crossing.amount, 'full')),
+        item.crossing.hash ? hashOn(item.crossing.network, item.crossing.hash) : 'Not recorded',
+      ]),
+    });
+    if (bridge.moves.length > 0) {
+      actions.push({ kind: 'para', text: `After the bridge, on ${elsewhere}:` });
+      actions.push({
+        kind: 'table',
+        head: ['Time (UTC)', 'Blockchain', 'USDT', 'From', 'To', 'Transaction', 'Note'],
+        rows: bridge.moves.map((move) => [
+          formatTime(move.time).replace(' UTC', ''),
+          move.network,
+          num(formatAmount(move.amount, 'full')),
+          addressOn(move.network, move.from),
+          addressOn(move.network, move.to),
+          hashOn(move.network, move.hash),
+          [bridge.nameOf(move.network, move.to) ? `To ${bridge.nameOf(move.network, move.to)}.` : '', forOthers(move.note ?? '')].filter(Boolean).join(' '),
+        ]),
+      });
+    }
+    if (bridge.discovered.length > 0) {
+      actions.push({
+        kind: 'para',
+        text: `The latest check also found ${plural(bridge.discovered.length, 'movement', 'movements')} of USDT out of these wallets that ${bridge.discovered.length === 1 ? 'is' : 'are'} not in the saved trace yet. ${bridge.discovered.length === 1 ? 'It is' : 'They are'} listed with the freeze list and left out of the figures here until reviewed.`,
       });
     }
   }
@@ -364,7 +480,7 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
       {
         kind: 'list',
         items: [
-          'It shows movements recorded on the public TRON blockchain. Anyone can check each one by its transaction hash.',
+          `It shows movements recorded on the public TRON blockchain${bridge ? ` and, for funds that crossed the bridge, on ${elsewhere}` : ''}. Anyone can check each one by its transaction hash.`,
           'It shows that the wallets act together: one wallet pays the fees before the drains, and collector wallets are emptied into pools within seconds of each other.',
           'It does not show who controls the wallets.',
           "It does not show how the reporting victim's wallet was accessed.",

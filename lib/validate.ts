@@ -1,7 +1,10 @@
 /** Checks data/trace.json and data/fixedfloat.json before they are trusted. Server-side only. */
 import { isTronAddress } from './address';
+import { canRead, otherKey } from './bridge';
+import { isChecksumAddress } from './evm';
+import { isEvmNetwork, isPublicChain } from './explorers';
 import { toRaw } from './format';
-import type { FixedFloatData, Payout, Trace } from './types';
+import type { BridgeData, FixedFloatData, Payout, Trace } from './types';
 
 export function validateTrace(trace: Trace): string[] {
   const problems: string[] = [];
@@ -113,6 +116,114 @@ export function validateFixedFloat(data: FixedFloatData, trace: Trace): string[]
     if (!candidate.basis?.trim()) problems.push(`${where}: say why it is a candidate in "basis"`);
     if (!candidate.payout) problems.push(`${where}: a candidate needs a payout`);
     else problems.push(...payoutProblems(candidate.payout, where));
+  });
+
+  return problems;
+}
+
+const EVM_HASH = /^0x[0-9a-f]{64}$/;
+
+/** What is wrong with an address on another blockchain, if anything. */
+function otherAddressProblem(network: string, address: string): string | undefined {
+  if (isEvmNetwork(network)) {
+    if (isChecksumAddress(address)) return undefined;
+    return /^0x[0-9a-fA-F]{40}$/.test(address)
+      ? `${address} does not match its checksum. Copy it from the block explorer, capitals included, so that a mistyped character is caught`
+      : `${address} is not a ${network} address`;
+  }
+  return PLAIN.test(address) ? undefined : `${address} has characters an address cannot have`;
+}
+
+function otherHashProblem(network: string, hash: string): string | undefined {
+  if (isEvmNetwork(network)) return EVM_HASH.test(hash) ? undefined : `${hash} is not a ${network} transaction hash (0x and 64 hex characters, lower case)`;
+  return PLAIN.test(hash) ? undefined : `${hash} has characters a transaction hash cannot have`;
+}
+
+/** Checks the bridge file against the trace. */
+export function validateBridge(data: BridgeData, trace: Trace): string[] {
+  const problems: string[] = [];
+  const empty = data.crossings.length === 0 && data.wallets.length === 0 && data.moves.length === 0;
+  if (!data.contract) return empty ? [] : ['Name the bridge contract on TRON in "contract"'];
+  if (!isTronAddress(data.contract)) problems.push(`Bad bridge contract address: ${data.contract}`);
+  else if (!trace.wallets.some((wallet) => wallet.address === data.contract)) problems.push(`The bridge contract is not a wallet in trace.json: ${data.contract}`);
+
+  const network = (name: string, where: string): boolean => {
+    if (name?.trim() && isPublicChain(name)) return true;
+    problems.push(`${where}: "${name ?? ''}" is not a blockchain this app knows. Write it as in the README, such as Ethereum`);
+    return false;
+  };
+  const amount = (value: string, where: string): bigint | undefined => {
+    try {
+      const raw = toRaw(value);
+      if (raw > 0n) return raw;
+      problems.push(`${where}: the amount must be above zero`);
+    } catch {
+      problems.push(`${where}: bad amount ${value}. Write it as a plain decimal with at most 6 places, such as 9761.0708`);
+    }
+    return undefined;
+  };
+
+  const listed = new Set<string>();
+  data.wallets.forEach((wallet, index) => {
+    const where = `Wallet ${index + 1}`;
+    if (!network(wallet.network, where)) return;
+    const wrong = otherAddressProblem(wallet.network, wallet.address);
+    if (wrong) problems.push(`${where}: ${wrong}`);
+    const key = otherKey(wallet.network, wallet.address);
+    if (listed.has(key)) problems.push(`${where}: ${wallet.address} is listed twice`);
+    listed.add(key);
+    if (!wallet.label?.trim()) problems.push(`${where}: give ${wallet.address} a label`);
+    if (wallet.watch && !canRead(wallet.network)) problems.push(`${where}: the check cannot read ${wallet.network}, so "watch" has no effect there. Remove it`);
+  });
+  (data.known ?? []).forEach((item, index) => {
+    const where = `Known address ${index + 1}`;
+    if (!network(item.network, where)) return;
+    const wrong = otherAddressProblem(item.network, item.address);
+    if (wrong) problems.push(`${where}: ${wrong}`);
+    if (!item.label?.trim()) problems.push(`${where}: give ${item.address} a label`);
+  });
+
+  const deposits = new Map(trace.transfers.flatMap((transfer) => (transfer.hash ? [[transfer.hash, transfer] as const] : [])));
+  const hashes = new Set<string>();
+  const seen = new Set<string>();
+  data.crossings.forEach((crossing, index) => {
+    const where = `Crossing ${index + 1}`;
+    const deposit = deposits.get(crossing.deposit);
+    if (!deposit) problems.push(`${where}: "${crossing.deposit}" is not a transaction in trace.json`);
+    else if (deposit.to !== data.contract) problems.push(`${where}: transaction ${crossing.deposit} does not pay into the bridge contract`);
+    if (seen.has(crossing.deposit)) problems.push(`${where}: a second crossing for transaction ${crossing.deposit}`);
+    seen.add(crossing.deposit);
+    if (!network(crossing.network, where)) return;
+    const wrong = otherAddressProblem(crossing.network, crossing.to);
+    if (wrong) problems.push(`${where}: ${wrong}`);
+    else if (!listed.has(otherKey(crossing.network, crossing.to))) problems.push(`${where}: ${crossing.to} received bridged funds but is not listed under "wallets"`);
+    const arrived = amount(crossing.amount, where);
+    // A bridge pays out what it took in, less a fee. More coming out than went in means two figures were swapped.
+    if (arrived !== undefined && deposit?.token === 'USDT' && arrived > toRaw(deposit.amount)) problems.push(`${where}: ${crossing.amount} USDT arrived but only ${deposit.amount} was sent`);
+    if (crossing.hash !== undefined) {
+      const bad = otherHashProblem(crossing.network, crossing.hash);
+      if (bad) problems.push(`${where}: ${bad}`);
+      else if (hashes.has(crossing.hash)) problems.push(`${where}: transaction ${crossing.hash} is listed twice`);
+      hashes.add(crossing.hash);
+    }
+    if (crossing.time !== undefined && Number.isNaN(Date.parse(crossing.time))) problems.push(`${where}: bad time ${crossing.time}`);
+    else if (crossing.time !== undefined && deposit && Date.parse(crossing.time) < Date.parse(deposit.time)) problems.push(`${where}: the funds are dated as arriving before they were sent`);
+  });
+
+  data.moves.forEach((move, index) => {
+    const where = `Move ${index + 1}`;
+    if (!network(move.network, where)) return;
+    for (const address of [move.from, move.to]) {
+      const wrong = otherAddressProblem(move.network, address);
+      if (wrong) problems.push(`${where}: ${wrong}`);
+    }
+    if (!listed.has(otherKey(move.network, move.from))) problems.push(`${where}: the sender ${move.from} is not listed under "wallets"`);
+    const bad = otherHashProblem(move.network, move.hash);
+    if (bad) problems.push(`${where}: ${bad}`);
+    else if (hashes.has(move.hash)) problems.push(`${where}: transaction ${move.hash} is listed twice`);
+    hashes.add(move.hash);
+    amount(move.amount, where);
+    if (Number.isNaN(Date.parse(move.time))) problems.push(`${where}: bad time ${move.time}`);
   });
 
   return problems;
