@@ -33,6 +33,7 @@ export default function TraceApp({ trace, snapshot: saved, fixedFloat, bridge }:
   const [status, setStatus] = useState<'saved' | 'checking' | 'live' | 'failed'>('saved');
   const [problem, setProblem] = useState('');
   const [tab, setTab] = useState<TabId>('graph');
+  // What is selected in the flow graph: a wallet or a line.
   const [selected, setSelected] = useState<string | null>(null);
 
   const view = useMemo(() => buildView(trace, snapshot), [trace, snapshot]);

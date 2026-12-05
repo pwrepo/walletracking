@@ -19,7 +19,7 @@ Open http://localhost:3000. The page first shows the saved trace in `data/`. **C
 
 | View | What it shows |
 | --- | --- |
-| Flow graph | Wallets as nodes, transfers as lines, left to right. Filled blue nodes hold USDT now. Orange is the path of my own funds. Select a node for its transfers. |
+| Flow graph | Wallets as nodes, transfers as lines, left to right. Filled blue nodes hold USDT now. Orange is the path of my own funds. Point at a node or a line for the exact amounts in and out. Select one to keep those amounts on the graph and list its transfers below. |
 | FixedFloat graph | Every FixedFloat order as one row: the paying wallet, the one-time deposit address, FixedFloat's hot wallet, then what is known after FixedFloat. A payout is drawn as confirmed by FixedFloat, as a candidate, or as not known. Select an order for its transactions. Below the graph are a table of every order and a list of where payouts have been looked for. |
 | Explanation | What happened, in plain language, for someone who has not seen the trace before: a detective or a compliance analyst. It covers the theft, the path of the funds, what ties the wallets together, where the money went, who can act on it, and what the trace does not show. **Copy as text** gives it with every address and hash in full. **Print or save as PDF** prints just the explanation. |
 | Freeze list | Wallets tied to the group that hold USDT now, with a total and a **Copy as text** button. Wallets whose owner is uncertain are listed apart and left out of the total. USDT that crossed a bridge is listed under the blockchain it is on now, with its own total and one for everything together. |
@@ -242,8 +242,8 @@ Fee-wallet top-ups and same-second sweeps show that wallets are run together. Th
 
 ```
 app/                page, styles, GET /api/refresh
-components/         TraceApp, FlowGraph, WalletDetails, FixedFloatGraph, Explanation, FreezeList, Timeline, HorizontalTimeline, RawData, CheckProblems
-lib/                types, tron (TronGrid client), ethereum (explorer client), refresh, model, layout, timeline, facts, fixedfloat, bridge, explorers, explain, export, labels, known, address, evm, format, validate
+components/         TraceApp, FlowGraph, WalletDetails, LineDetails, FixedFloatGraph, Explanation, FreezeList, Timeline, HorizontalTimeline, RawData, CheckProblems
+lib/                types, tron (TronGrid client), ethereum (explorer client), refresh, model, layout, flows, timeline, facts, fixedfloat, bridge, explorers, explain, export, labels, known, address, evm, format, validate
 data/               trace.json, snapshot.json, fixedfloat.json, bridge.json
 scripts/            update, check-data
 tests/              unit tests, recorded API responses, the offline mock

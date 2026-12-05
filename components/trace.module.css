@@ -335,11 +335,18 @@
   opacity: 0.95;
 }
 
+/* The line under the pointer, and the selected one, stand out from the rest. */
+.edgeSelected path:first-child,
+g:has(> .edgeHit:hover) > path:first-child {
+  opacity: 1;
+}
+
 /* A wide invisible stroke so thin lines are easy to point at. */
 .edgeHit {
   stroke: transparent;
   stroke-width: 14;
   pointer-events: stroke;
+  cursor: pointer;
 }
 
 .node {
@@ -394,6 +401,7 @@
 .label,
 .labelStrong,
 .labelValue,
+.labelMoved,
 .newTag {
   font-size: 12px;
   paint-order: stroke;
@@ -414,6 +422,14 @@
 .labelValue {
   fill: var(--ink-2);
   font-variant-numeric: tabular-nums;
+}
+
+/* A wider halo than the names have, because a lit line often runs right behind this text. */
+.labelMoved {
+  fill: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  stroke-width: 6px;
 }
 
 .newTag {
@@ -462,6 +478,88 @@
   font-size: 11px;
   overflow-wrap: anywhere;
   color: var(--ink-2);
+}
+
+/* The lines in and out of a wallet: who on the left, the exact amount on the right. */
+.tipFlows {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+}
+
+.tipRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 14px;
+  align-items: baseline;
+  padding: 1px 0;
+}
+
+.tipHead {
+  font-weight: 600;
+}
+
+.tipHead:not(:first-child) {
+  margin-top: 6px;
+}
+
+/* Room on the left for the colour key, so a name that wraps stays lined up. */
+.tipName {
+  position: relative;
+  padding-left: 16px;
+  overflow-wrap: break-word;
+}
+
+.tipName span:not(.swatch) {
+  display: block;
+  color: var(--ink-2);
+}
+
+.tipTime {
+  font-variant-numeric: tabular-nums;
+}
+
+.tipAmount {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tipAmount span {
+  display: block;
+}
+
+.tipExtra {
+  padding: 1px 0;
+  color: var(--ink-2);
+}
+
+.swatch {
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.swatchMine {
+  background: var(--mine);
+}
+
+.swatchFlow {
+  background: var(--flow);
+}
+
+.swatchUsdd {
+  background: var(--usdd);
+}
+
+.swatchTrx {
+  top: 0.7em;
+  height: 2px;
+  background: var(--axis);
 }
 
 /* Horizontal timeline */
