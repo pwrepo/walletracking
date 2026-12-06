@@ -162,6 +162,8 @@ export default function FixedFloatGraph({ view }: { view: FixedFloatView }) {
   const hoverOrder = hover?.order !== undefined ? view.orders.find((order) => order.n === hover.order) : undefined;
   const chosen = selected !== null ? view.orders.find((order) => order.n === selected) : undefined;
   const mineOrders = view.orders.filter((order) => order.mine);
+  // The first wallet on the way to the orders that carry my funds: my own, where the trace has the whole path.
+  const origin = view.batches.find((batch) => batch.lead.length > 0)?.lead[0].wallet;
 
   if (view.orders.length === 0) return <p>The trace has no FixedFloat orders.</p>;
 
@@ -207,7 +209,8 @@ export default function FixedFloatGraph({ view }: { view: FixedFloatView }) {
         </button>
       </div>
       <p className={styles.hint}>
-        {view.orders.length} orders, {formatAmount(view.total)} USDT. {mineOrders.length} carry my funds. Up to the hot wallet every step is on the public record. What FixedFloat paid out after that is in its order
+        {view.orders.length} orders, {formatAmount(view.total)} USDT. {mineOrders.length} carry my funds
+        {origin ? `, traced in orange from ${origin.mine && origin.role === 'victim' ? 'my wallet' : origin.name}` : ''}. Up to the hot wallet every step is on the public record. What FixedFloat paid out after that is in its order
         records: confirmed for {view.confirmed} of {view.orders.length} orders, {view.withCandidates} with a candidate, {view.unknown} not known. Select an order for its transactions.
       </p>
 
@@ -258,6 +261,68 @@ export default function FixedFloatGraph({ view }: { view: FixedFloatView }) {
                 );
               })}
             </g>
+
+            {/* Where my funds came from: each wallet on the way, stacked above the wallet that paid them in. */}
+            {layout.payers.map(({ batch, y, lead }) => {
+              if (lead.length === 0) return null;
+              const rows = [...lead, y];
+              return (
+                <g
+                  key={batch.index}
+                  fill="none"
+                  className={batch.orders.some(lit) ? undefined : styles.ffDim}
+                  role="img"
+                  aria-label={`Path of my funds to ${batch.payer.label}: ${batch.lead.map((stage) => stage.wallet.name).join(', then ')}.`}
+                >
+                  {lead.map((from, index) => {
+                    const half = (from + rows[index + 1]) / 2;
+                    return (
+                      <g key={batch.lead[index].wallet.id}>
+                        <path d={`M${x.payer},${from} L${x.payer},${rows[index + 1]}`} className={`${styles.edgeMine} ${styles.ffLead}`} />
+                        <path d={`M${x.payer - 4},${half - 3} L${x.payer},${half + 2} L${x.payer + 4},${half - 3}`} className={styles.ffLeadArrow} />
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+
+            {layout.payers.flatMap(({ batch, lead }) =>
+              lead.map((y, index) => {
+                const stage = batch.lead[index];
+                const [first] = stage.out;
+                const name = (
+                  <text x={-12} y={-2} textAnchor="end" className={styles.labelStrong}>
+                    {stage.wallet.name}
+                  </text>
+                );
+                const amount = `${stage.out.length > 1 ? `${stage.out.length} transfers, ` : ''}${formatAmount(stage.amount, 'full')} ${first.token}`;
+                return (
+                  <g key={`${batch.index} ${stage.wallet.id}`} transform={`translate(${x.payer},${y})`}>
+                    <circle r={5} className={`${styles.mark} ${styles.markMine}`} />
+                    {stage.wallet.address ? (
+                      <a href={addressUrl(stage.wallet.address)} target="_blank" rel="noreferrer">
+                        {name}
+                      </a>
+                    ) : (
+                      name
+                    )}
+                    <text x={-12} y={12} textAnchor="end" className={styles.labelValue}>
+                      {stage.out.length === 1 && first.hash ? (
+                        <a href={txUrl(first.hash)} target="_blank" rel="noreferrer" className={styles.ffQuiet}>
+                          {amount}
+                        </a>
+                      ) : (
+                        amount
+                      )}
+                    </text>
+                    <text x={-12} y={26} textAnchor="end" className={styles.labelValue}>
+                      {formatTime(first.time, false).replace(' UTC', '')}
+                    </text>
+                  </g>
+                );
+              }),
+            )}
 
             {layout.payers.map(({ batch, y }) => (
               <g key={batch.index} transform={`translate(${x.payer},${y})`}>

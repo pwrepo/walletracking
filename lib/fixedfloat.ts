@@ -6,7 +6,7 @@
  * deposit and its payout exists only in FixedFloat's order records. So each order ends in one of
  * three ways here: confirmed by FixedFloat, a candidate with a stated reason, or not known.
  */
-import type { Facts } from './facts';
+import type { Facts, PathStage } from './facts';
 import { formatAmount, shortAddress, sumAmounts } from './format';
 import type { WalletView } from './model';
 import type { FixedFloatCandidate, FixedFloatData, FixedFloatRecord, FixedFloatSearch, Payout, Transfer } from './types';
@@ -36,6 +36,8 @@ export interface FfBatch {
   orders: FfOrder[];
   total: string;
   mine: boolean;
+  /** Where my funds came from before this wallet paid them in: each wallet on the way, my own first. Empty for other batches. */
+  lead: PathStage[];
 }
 
 export type TargetKind = 'unknown' | 'candidate' | 'paid' | 'refunded' | 'expired' | 'held';
@@ -130,7 +132,7 @@ export function buildFixedFloat(facts: Facts, data: FixedFloatData = EMPTY_FIXED
 
   const batches: FfBatch[] = facts.fixedFloat.groups.map((group, index) => {
     const own = orders.filter((order) => order.batch === index);
-    return { index, day: group.day, payer: group.payer, orders: own, total: group.total, mine: group.mine };
+    return { index, day: group.day, payer: group.payer, orders: own, total: group.total, mine: group.mine, lead: group.lead };
   });
 
   const targets = new Map<string, FfTarget>();
@@ -215,7 +217,8 @@ export interface FfLayout {
   x: { payer: number; deposit: number; bandLeft: number; bandRight: number; target: number };
   /** Order number to its row. Each order runs along one row from its deposit address to the hot wallet. */
   lanes: Map<number, number>;
-  payers: { batch: FfBatch; y: number }[];
+  /** Each paying wallet, with the rows of the wallets my funds came through stacked above it, my own at the top. */
+  payers: { batch: FfBatch; y: number; lead: number[] }[];
   targets: Map<string, number>;
   band: { top: number; bottom: number };
 }
@@ -223,6 +226,8 @@ export interface FfLayout {
 const TOP = 44;
 const LANE = 24;
 const BATCH_GAP = 30;
+/** Between two wallets on the way to a paying wallet: room for a name, an amount and a time. */
+const LEAD_STEP = 52;
 const TARGET_GAP = 48;
 const X = { payer: 236, deposit: 400, bandLeft: 690, bandRight: 776, target: 990 };
 const LABEL_ROOM = 300;
@@ -232,15 +237,21 @@ export function layoutFixedFloat(view: FixedFloatView): FfLayout {
   const payers: FfLayout['payers'] = [];
   let y = TOP;
   for (const batch of view.batches) {
+    // The wallets my funds came through sit above the paying wallet, which is level with the middle
+    // of its orders. A batch with too few orders to make that room gets the rest above its first row.
+    const above = ((batch.orders.length - 1) * LANE) / 2;
+    y += Math.max(0, batch.lead.length * LEAD_STEP - above);
     const first = y;
     for (const order of batch.orders) {
       lanes.set(order.n, y);
       y += LANE;
     }
-    payers.push({ batch, y: (first + y - LANE) / 2 });
+    const middle = (first + y - LANE) / 2;
+    payers.push({ batch, y: middle, lead: batch.lead.map((_, index) => middle - (batch.lead.length - index) * LEAD_STEP) });
     y += BATCH_GAP;
   }
   const lastLane = Math.max(TOP, y - BATCH_GAP - LANE);
+  const firstLane = Math.min(lastLane, ...lanes.values());
 
   // A target sits level with the middle of its orders, pushed down only as far as the one above needs.
   const wanted = view.targets
@@ -260,6 +271,6 @@ export function layoutFixedFloat(view: FixedFloatView): FfLayout {
     lanes,
     payers,
     targets,
-    band: { top: TOP - 16, bottom: lastLane + 16 },
+    band: { top: firstLane - 16, bottom: lastLane + 16 },
   };
 }

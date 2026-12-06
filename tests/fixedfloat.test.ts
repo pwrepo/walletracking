@@ -218,6 +218,53 @@ test('the layout gives every order its own row and keeps end points apart', () =
   }
 });
 
+test('the orders that carry my funds are traced back to my own wallet', () => {
+  const orders = build();
+  const [poolA, poolA2, poolB] = orders.batches;
+  assert.deepEqual([poolA.lead, poolA2.lead], [[], []]);
+  assert.deepEqual(
+    poolB.lead.map((stage) => [stage.wallet.label, stage.amount, stage.out.length, stage.out[0].time]),
+    [
+      ['My wallet', '11764.45', 1, '2026-11-28T00:01:03Z'],
+      ['Collector (my funds)', '11965.595915', 1, '2026-11-28T16:19:33Z'],
+      ['Pool B', '129638.59', 1, '2026-11-28T18:21:57Z'],
+    ],
+  );
+  // Each wallet pays the next one, and the last pays the wallet that placed the orders. Every step has its transaction.
+  const next = [...poolB.lead.slice(1).map((stage) => stage.wallet.id), poolB.payer.id];
+  poolB.lead.forEach((stage, index) => {
+    for (const transfer of stage.out) assert.deepEqual([transfer.from, transfer.to, Boolean(transfer.hash), transfer.path], [stage.wallet.id, next[index], true, 'mine']);
+  });
+  assert.equal(poolB.lead[0].wallet.id, facts.victim?.id);
+
+  // On the graph they are stacked above the paying wallet, my wallet at the top, beside the rows of its own orders.
+  const layout = layoutFixedFloat(orders);
+  const [first, second, payer] = layout.payers;
+  assert.deepEqual([first.lead, second.lead], [[], []]);
+  assert.deepEqual(
+    payer.lead.map((y) => payer.y - y),
+    [156, 104, 52],
+  );
+  assert.ok(payer.lead[0] >= layout.lanes.get(poolB.orders[0].n)!);
+});
+
+test('a batch with few orders still has room for the path above it', () => {
+  // Two of the fourteen orders that carry my funds, so their paying wallet has almost no rows beside it.
+  const kept = new Set(facts.pathOrders.slice(0, 2).map((row) => row.id));
+  const few: Trace = { ...trace, transfers: trace.transfers.filter((row) => !(row.tag === 'deposit' && row.path === 'mine' && row.show === 'timeline') || kept.has(row.id)) };
+  const orders = buildFixedFloat(buildFacts(few, buildView(few, snapshot)), saved);
+  const layout = layoutFixedFloat(orders);
+  const [, above, payer] = layout.payers;
+  assert.equal(payer.batch.orders.length, 2);
+  assert.deepEqual(
+    payer.lead.map((y) => payer.y - y),
+    [156, 104, 52],
+  );
+  const rowsAbove = above.batch.orders.map((item) => layout.lanes.get(item.n)!);
+  assert.ok(payer.lead[0] > rowsAbove[rowsAbove.length - 1] + 24, 'my wallet sits clear of the batch above');
+  assert.ok(layout.band.bottom > payer.y && layout.height > payer.y);
+});
+
 test('the raw data file and the explanation carry what is known about the orders', () => {
   const plain = buildExport(trace, view, facts, build());
   assert.ok(plain.fixedFloat.orders.every((item) => /^[0-9a-f]{64}$/.test(item.forwardedHash ?? '') && item.afterFixedFloat === 'Not known'));

@@ -36,6 +36,15 @@ export interface PoolFact {
   lastSweep: string;
 }
 
+/** A wallet the reporting victim's funds passed through, with what moved them on to the next one. */
+export interface PathStage {
+  wallet: WalletView;
+  /** The reviewed transfers from this wallet to the next one on the path, oldest first. */
+  out: Transfer[];
+  /** What those transfers add up to. */
+  amount: string;
+}
+
 /** FixedFloat orders sent by one wallet on one day. */
 export interface OrderGroup {
   day: string;
@@ -46,6 +55,8 @@ export interface OrderGroup {
   last: string;
   /** These orders carry the reporting victim's funds. */
   mine: boolean;
+  /** For those orders: the wallets the funds came through before the paying wallet, the victim's own wallet first. */
+  lead: PathStage[];
 }
 
 export interface Facts {
@@ -157,13 +168,32 @@ export function buildFacts(trace: Trace, view: View): Facts {
     if (!payer) continue;
     const day = order.time.slice(0, 10);
     const key = `${day} ${payer.id}`;
-    const group = groups.get(key) ?? { day, payer, orders: [], total: '0', first: order.time, last: order.time, mine: false };
+    const group = groups.get(key) ?? { day, payer, orders: [], total: '0', first: order.time, last: order.time, mine: false, lead: [] };
     group.orders.push(order);
     group.total = total(group.orders);
     group.last = order.time;
     group.mine ||= order.path === 'mine';
     groups.set(key, group);
   }
+
+  // How the victim's funds reached a paying wallet: walk back from it along the reviewed rows of their path.
+  const movedOn = mine.filter((transfer) => transfer.show !== 'timeline' && transfer.token !== 'TRX' && transfer.from !== transfer.to);
+  const leadTo = (payerId: string): PathStage[] => {
+    const stages: PathStage[] = [];
+    const seen = new Set([payerId]);
+    let at = payerId;
+    for (;;) {
+      const into = movedOn.filter((transfer) => transfer.to === at && !seen.has(transfer.from));
+      const from = into.length ? wallet(into[into.length - 1].from) : undefined;
+      if (!from) break;
+      const out = into.filter((transfer) => transfer.from === from.id);
+      stages.unshift({ wallet: from, out, amount: total(out) });
+      seen.add(from.id);
+      at = from.id;
+    }
+    return stages;
+  };
+  for (const group of groups.values()) if (group.mine) group.lead = leadTo(group.payer.id);
 
   // USDD.
   const conversions = rows.filter((row) => row.tag === 'convert');

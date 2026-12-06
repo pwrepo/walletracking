@@ -807,6 +807,28 @@ a:focus-visible .ffBand {
   font-variant-numeric: tabular-nums;
 }
 
+/* The way my funds came to a paying wallet: a plain track, top to bottom, with a mark on each wallet. */
+.ffLead {
+  stroke-width: 3;
+}
+
+.ffLeadArrow {
+  stroke: var(--mine);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The link from an amount to its transaction is underlined only when pointed at, so the track stays plain. */
+.ffQuiet {
+  text-decoration: none;
+}
+
+.ffQuiet:hover,
+.ffQuiet:focus-visible {
+  text-decoration: underline;
+}
+
 .ffDashed {
   stroke-dasharray: 5 5;
 }
