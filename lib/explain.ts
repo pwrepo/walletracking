@@ -9,7 +9,7 @@ import type { BridgeView } from './bridge';
 import { explorerName, payoutAddressUrl, payoutTxUrl } from './explorers';
 import type { Facts } from './facts';
 import type { FixedFloatView } from './fixedfloat';
-import { addressUrl, formatAmount, formatTime, fromRaw, shortAddress, shortHash, toRaw, txUrl } from './format';
+import { addressUrl, formatAmount, formatTime, fromRaw, shortAddress, shortHash, sumAmounts, toRaw, txUrl } from './format';
 import { FIXEDFLOAT_TAG, USDD_CONTRACT, USDD_PSM_CONTRACT } from './known';
 import { TAG_TEXT, forOthers } from './labels';
 import type { WalletView } from './model';
@@ -125,6 +125,15 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
   const bridgedByGroup = bridge?.groupCrossings.filter((item) => item.deposit) ?? [];
   const bridgedFrom = bridgedByGroup[0]?.deposit?.time;
   const bridgedTo = bridgedByGroup[bridgedByGroup.length - 1]?.deposit?.time;
+  // Busy third-party wallets the group's funds were paid into. The bridge contract has its own part.
+  const services = facts.services.filter((item) => item.wallet.id !== bridge?.contract?.id);
+  const servicesTotal = sumAmounts(services.map((item) => item.total));
+  const servicePayments = services.reduce((sum, item) => sum + item.payments, 0);
+  const serviceWallets = services.reduce((sum, item) => sum + (item.wallet.members?.length || 1), 0);
+  const span = (first: string, last: string) => (day(first) === day(last) ? day(first) : `${day(first)} to ${day(last)}`);
+  // What the bridge paid back out on TRON: funds that crossed and returned.
+  const returned = bridge?.returned ?? [];
+  const returnedTotal = bridge?.returnedTotal ?? '0';
 
   // 1. In brief.
   const brief: string[] = [];
@@ -167,7 +176,19 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         (bridge.holders.length > 0
           ? `At the last check, ${plural(bridge.holders.length, 'wallet', 'wallets')} there held ${usdt(bridge.heldTotal)} USDT. Tether issues USDT on ${elsewhere} too and can freeze it there in the same way.` +
             `${bridge.staleHolders.length > 0 ? ` ${plural(bridge.staleHolders.length, 'of those figures is', 'of those figures are')} from an earlier check.` : ''}`
-          : `At the last check, none of the wallets watched there held USDT.`),
+          : `At the last check, none of the wallets watched there held USDT.`) +
+        (returned.length > 0
+          ? ` ${usdt(returnedTotal)} USDT came back to TRON through the same bridge, ${day(returned[0].time) === day(returned[returned.length - 1].time) ? `on ${day(returned[0].time)}` : `between ${day(returned[0].time)} and ${day(returned[returned.length - 1].time)}`}, to wallets on this trace.` +
+            `${toRaw(returnedTotal) > toRaw(bridge.sentByGroup) ? " That is more than the group's wallets sent across, because the payments back also carried USDT from senders this trace does not tie to the drains." : ''}`
+          : ''),
+    );
+  }
+  if (services.length > 0) {
+    const largest = services[0];
+    brief.push(
+      `${usdt(servicesTotal)} USDT from the group's wallets was paid into ${plural(serviceWallets, 'busy wallet that also handles', 'busy wallets that also handle')} funds from many other senders` +
+        `${services.length > 1 && largest.wallet.address ? `, ${usdt(largest.total)} USDT of it into one wallet (${largest.wallet.address})` : ''}. ` +
+        `Who runs ${serviceWallets === 1 ? 'it' : 'them'} is not known. If ${serviceWallets === 1 ? 'it' : 'one'} belongs to an exchange or a payment service, its records would show whose account the payments were credited to.`,
     );
   }
   if (facts.discovered.length > 0) {
@@ -296,7 +317,17 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
       `Sent through a bridge to ${elsewhere}`,
       num(usdt(bridge.sentByGroup)),
       day(bridgedFrom) === day(bridgedTo) ? day(bridgedFrom) : `${day(bridgedFrom)} to ${day(bridgedTo)}`,
-      `${plural(bridgedByGroup.length, 'payment', 'payments')} into a smart contract that pays USDT out on another blockchain. ${usdt(bridge.arrivedFromGroup)} USDT arrived after the bridge's fee. Each crossing is on the public record of both blockchains, so the funds can be followed.`,
+      `${plural(bridgedByGroup.length, 'payment', 'payments')} into a smart contract that pays USDT out on another blockchain. ${usdt(bridge.arrivedFromGroup)} USDT arrived after the bridge's fee. Each crossing is on the public record of both blockchains, so the funds can be followed.` +
+        `${returned.length > 0 ? ` ${usdt(returnedTotal)} USDT later came back to TRON through the same bridge.` : ''}`,
+    ]);
+  }
+  if (services.length > 0) {
+    destinations.push([
+      'Paid into other busy wallets',
+      num(usdt(servicesTotal)),
+      span(services.map((item) => item.first).sort()[0], services.map((item) => item.last).sort().reverse()[0]),
+      `${plural(servicePayments, 'payment', 'payments')} into ${plural(serviceWallets, 'wallet that also handles', 'wallets that also handle')} funds from many other senders. ` +
+        `Who runs ${serviceWallets === 1 ? 'it' : 'them'} is not known. The trace of these funds stops there.`,
     ]);
   }
   if (facts.holders.length > 0) {
@@ -308,7 +339,7 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
       num(usdt(bridge.heldTotal)),
       `At ${checked}`,
       `${plural(bridge.holders.length, 'wallet', 'wallets')}. This is where the bridged USDT is now. Tether can freeze it there too.` +
-        `${toRaw(bridge.arrivedFromOthers) > 0n ? ' The figure includes USDT that reached the same address through the bridge from a wallet this trace does not tie to the drains.' : ''}`,
+        `${toRaw(bridge.arrivedFromOthers) > 0n ? ` ${usdt(bridge.arrivedFromOthers)} USDT that reached wallets there through the bridge was not sent by wallets this trace ties to the drains, so the figure can include some of that.` : ''}`,
     ]);
   }
   if (facts.uncertain.length > 0) {
@@ -320,7 +351,12 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
       title: "Where the group's funds went",
       blocks: [
         { kind: 'table', head: ['Where', 'USDT', 'When', 'What that means'], rows: destinations },
-        { kind: 'para', text: 'These rows are the main exits, not a full set of accounts. They do not add up to the amount swept into the pools, because some wallets also handled funds from elsewhere.' },
+        {
+          kind: 'para',
+          text:
+            'These rows are the main exits, not a full set of accounts. They do not add up to the amount swept into the pools, because some wallets also handled funds from elsewhere.' +
+            `${returned.length > 0 ? ' Funds that came back through the bridge are counted in the bridge row and again in any row for where they went next.' : ''}`,
+        },
       ],
     });
   }
@@ -416,6 +452,38 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
           [bridge.nameOf(move.network, move.to) ? `To ${bridge.nameOf(move.network, move.to)}.` : '', forOthers(move.note ?? '')].filter(Boolean).join(' '),
         ]),
       });
+      if (bridge.paidOn.length > 0) {
+        actions.push({
+          kind: 'para',
+          text:
+            `${plural(bridge.paidOn.length, 'transfer', 'transfers')} in that table, ${usdt(bridge.paidOnTotal)} USDT in all, went to ${bridge.paidOn.length === 1 ? 'an address that is not a wallet' : 'addresses that are not wallets'} on this trace.` +
+            `${bridge.paidOn.every((move) => move.note) ? ` The note on each says where it went from there.` : ''}`,
+        });
+      }
+    }
+    if (returned.length > 0) {
+      actions.push({
+        kind: 'para',
+        text:
+          `The bridge was also used in the other direction: USDT paid into it on ${elsewhere} was paid out by its contract on TRON. ` +
+          `${returned.length === 1 ? 'This is the payment' : `These are the ${returned.length} payments`} it made to wallets on this trace, ${usdt(returnedTotal)} USDT in all:`,
+      });
+      actions.push({
+        kind: 'table',
+        head: ['Time (UTC)', 'USDT', 'Paid to', 'Address', 'TRON transaction', 'Note'],
+        rows: returned.map((transfer) => {
+          const to = wallets.get(transfer.to);
+          return [
+            formatTime(transfer.time).replace(' UTC', ''),
+            num(formatAmount(transfer.amount, 'full')),
+            forOthers(to?.label ?? transfer.to),
+            to?.address ? address(to.address) : '',
+            transfer.hash ? hash(transfer.hash) : 'Not recorded',
+            forOthers(transfer.note ?? ''),
+          ];
+        }),
+        foot: ['Total', num(formatAmount(returnedTotal, 'full'), true), '', '', '', ''],
+      });
     }
     if (bridge.discovered.length > 0) {
       actions.push({
@@ -423,6 +491,29 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         text: `The latest check also found ${plural(bridge.discovered.length, 'movement', 'movements')} of USDT out of these wallets that ${bridge.discovered.length === 1 ? 'is' : 'are'} not in the saved trace yet. ${bridge.discovered.length === 1 ? 'It is' : 'They are'} listed with the freeze list and left out of the figures here until reviewed.`,
       });
     }
+  }
+  if (services.length > 0) {
+    actions.push({
+      kind: 'para',
+      lead: 'Other busy wallets',
+      text:
+        `${usdt(servicesTotal)} USDT from the group's wallets was paid into ${plural(serviceWallets, 'busy wallet that also handles', 'busy wallets that also handle')} funds from many other senders. ` +
+        `${serviceWallets === 1 ? 'It is' : 'They are'} named for how ${serviceWallets === 1 ? 'it behaves' : 'they behave'}, and who runs ${serviceWallets === 1 ? 'it' : 'them'} is not known. ` +
+        `A wallet that collects from many one-time addresses is how an exchange or a payment service takes deposits. If one of these belongs to such a service, its records would show whose account each payment was credited to.`,
+    });
+    actions.push({
+      kind: 'table',
+      head: ['Wallet', 'Address', 'USDT paid in', 'Payments', 'When', 'What is known'],
+      rows: services.map((item) => [
+        item.wallet.label,
+        item.wallet.address ? address(item.wallet.address) : (item.wallet.members ?? []).join(', '),
+        num(formatAmount(item.total, 'full')),
+        num(String(item.payments)),
+        span(item.first, item.last),
+        forOthers(item.wallet.note ?? ''),
+      ]),
+      foot: ['Total', '', num(formatAmount(servicesTotal, 'full'), true), num(String(servicePayments), true), '', ''],
+    });
   }
   if (fixedFloat.orders.length > 0) {
     actions.push({

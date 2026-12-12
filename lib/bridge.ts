@@ -71,6 +71,15 @@ export interface BridgeView {
   staleHolders: BridgeWalletView[];
   /** Transfers on other blockchains, oldest first. */
   moves: BridgeMove[];
+  /** Those of them that went to an address the file has no name for: where funds left the listed wallets. */
+  paidOn: BridgeMove[];
+  paidOnTotal: string;
+  /**
+   * USDT the bridge's contract paid out on TRON to wallets on the trace, oldest first. A bridge runs
+   * both ways, so this is what came back from another blockchain.
+   */
+  returned: Transfer[];
+  returnedTotal: string;
   /** Found by the latest check and not yet in bridge.json. */
   discovered: BridgeMove[];
   problems: OtherProblem[];
@@ -114,6 +123,13 @@ export function buildBridge(view: View, data: BridgeData = EMPTY_BRIDGE, snapsho
   const holders = holding.filter((wallet) => !wallet.uncertain);
   const uncertain = holding.filter((wallet) => wallet.uncertain);
   const saved = new Set(data.moves.map((move) => move.hash.toLowerCase()));
+  const moves = [...data.moves].sort(byTime);
+  const paidOn = moves.filter((move) => !names.has(otherKey(move.network, move.to)));
+  // Reviewed rows only, as for every other figure. A row shown on the graph alone repeats rows listed singly.
+  const contractId = contract?.id;
+  const returned = contractId
+    ? view.transfers.filter((transfer) => transfer.from === contractId && transfer.to !== contractId && transfer.token === 'USDT' && transfer.show !== 'graph' && !transfer.discovered)
+    : [];
 
   return {
     contract,
@@ -129,7 +145,11 @@ export function buildBridge(view: View, data: BridgeData = EMPTY_BRIDGE, snapsho
     uncertain,
     uncertainTotal: sumAmounts(uncertain.map((wallet) => wallet.balance!.usdt)),
     staleHolders: holding.filter((wallet) => wallet.balance?.asOf && wallet.balance.asOf !== snapshot?.checkedAt),
-    moves: [...data.moves].sort(byTime),
+    moves,
+    paidOn,
+    paidOnTotal: sumAmounts(paidOn.map((move) => move.amount)),
+    returned,
+    returnedTotal: sumAmounts(returned.map((transfer) => transfer.amount)),
     discovered: (elsewhere?.discovered ?? []).filter((move) => !saved.has(move.hash.toLowerCase())).sort(byTime),
     problems: elsewhere?.errors ?? [],
     watched: data.wallets.filter((wallet) => wallet.watch).length,
