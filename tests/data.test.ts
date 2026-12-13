@@ -100,7 +100,7 @@ test('problems from a check are grouped by wallet and stale figures are flagged'
     ],
   };
   const view = buildView(trace, live);
-  assert.equal(view.watched, 6);
+  assert.equal(view.watched, 7);
   assert.equal(view.usingApiKey, false);
   assert.deepEqual(
     view.problems.map((problem) => [problem.wallet.label, problem.balance, problem.movements, problem.messages.length, problem.kinds]),
@@ -116,4 +116,30 @@ test('problems from a check are grouped by wallet and stale figures are flagged'
   const old = buildView(trace, { ...snapshot, errors: [{ address: poolO, message: 'TronGrid did not answer' }] });
   assert.deepEqual([old.problems[0].balance, old.problems[0].movements], [true, true]);
   assert.deepEqual(buildView(trace, snapshot).problems, []);
+});
+
+test('the saved trace marks the energy wallet for the check, and the validator catches a mark that does nothing', () => {
+  const lenders = trace.wallets.filter((wallet) => wallet.lendsEnergy);
+  assert.deepEqual(lenders.map((wallet) => [wallet.label, wallet.watch]), [['Energy wallet', true]]);
+
+  const unwatched: Trace = { ...trace, wallets: trace.wallets.map((wallet) => (wallet.lendsEnergy ? { ...wallet, watch: undefined } : wallet)) };
+  assert.deepEqual(validateTrace(unwatched), [
+    'TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg is marked "lendsEnergy" but not "watch", so no check reads the energy it delegates. Add "watch": true or remove "lendsEnergy"',
+  ]);
+  const group: Trace = { ...trace, wallets: [...trace.wallets, { id: 'group:lenders', label: 'Lenders', role: 'relay', watch: true, lendsEnergy: true }] };
+  assert.deepEqual(validateTrace(group), ['Only a wallet with an address can be marked "lendsEnergy": group:lenders']);
+});
+
+test('delegations a check left unread are shown as a limit of the check, not as a wallet it failed to read', () => {
+  const energy = 'TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg';
+  const left = 'One check looks into at most 10 wallets, the ones lent energy most recently. 58 earlier delegations were left unread, made between 13 Dec 2026, 04:14:54 UTC and 13 Dec 2026, 04:41:03 UTC.';
+  const capped = buildView(trace, { ...snapshot, errors: [{ address: energy, what: 'movements', kind: 'cap', message: left }] });
+  assert.deepEqual(
+    capped.problems.map((problem) => [problem.wallet.label, problem.balance, problem.movements, problem.messages, problem.kinds]),
+    [['Energy wallet', false, false, [left], ['cap']]],
+  );
+
+  // A read that failed in the same check still counts as movements not checked.
+  const failed = buildView(trace, { ...snapshot, errors: [{ address: energy, what: 'movements', kind: 'rate-limit', message: 'TronGrid is limiting requests (HTTP 429).' }, { address: energy, what: 'movements', kind: 'cap', message: left }] });
+  assert.deepEqual([failed.problems[0].balance, failed.problems[0].movements, failed.problems[0].kinds], [false, true, ['rate-limit', 'cap']]);
 });

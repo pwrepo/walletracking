@@ -64,6 +64,10 @@ export default function CheckProblems({ view, bridge }: { view: View; bridge?: B
       'TronGrid kept limiting requests for this API key after the check slowed down and paused, so the check stopped asking to let the limit clear. Wait a minute, then check again.';
   } else if (kinds.has('out-of-time')) {
     advice = 'The check ran out of time. Check again to pick up the rest.';
+  } else if (problems.every((problem) => !problem.balance && !problem.movements)) {
+    // No read failed. The check left something out on purpose and says what (kind `cap`).
+    advice =
+      'Nothing failed. To keep the number of requests to TronGrid small, a check looks only into the wallets that were lent energy most recently. Follow what it left unread by hand.';
   } else {
     advice = 'TronGrid could not be reached or returned an error. Check again in a minute.';
   }

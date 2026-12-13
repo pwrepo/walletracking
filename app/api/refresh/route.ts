@@ -8,7 +8,7 @@ import { TronGrid } from '@/lib/tron';
 import type { BridgeData, Snapshot, Trace } from '@/lib/types';
 
 // The host may end a request at this many seconds. A check stops itself well before that.
-// A normal check takes about 15 seconds. The rest is room to pause when TronGrid says to slow down.
+// A normal check takes 20 to 30 seconds. The rest is room to pause when TronGrid says to slow down.
 export const maxDuration = 100;
 const TIME_BUDGET_MS = 75_000;
 
@@ -23,7 +23,8 @@ let running: Promise<Snapshot> | null = null;
 
 function gapAfter(snapshot: Snapshot): number {
   if (snapshot.errors.some((problem) => problem.kind === 'rate-limit')) return MIN_GAP_AFTER_LIMIT_MS;
-  return snapshot.errors.length ? MIN_GAP_AFTER_PROBLEMS_MS : MIN_GAP_MS;
+  // A cap is the check keeping itself small, not a read that failed: trying again at once would change nothing.
+  return snapshot.errors.some((problem) => problem.kind !== 'cap') ? MIN_GAP_AFTER_PROBLEMS_MS : MIN_GAP_MS;
 }
 
 async function check(): Promise<Snapshot> {
@@ -41,7 +42,7 @@ async function check(): Promise<Snapshot> {
   // These lines show up in the host's function logs. Addresses are public. The key is never logged, only whether one is set.
   const key = reader.usesKey ? (reader.keyLooksRight ? 'set' : 'set, but not shaped like a TronGrid key') : 'not set';
   console.log(
-    `[refresh] ${snapshot.errors.length ? 'incomplete' : 'complete'} in ${(tookMs / 1000).toFixed(1)} s: ` +
+    `[refresh] ${snapshot.errors.some((problem) => problem.kind !== 'cap') ? 'incomplete' : 'complete'} in ${(tookMs / 1000).toFixed(1)} s: ` +
       `${stats.requests} requests sent, ${stats.answered} answered, ${stats.limited} limited, ${stats.notSent} not sent, ` +
       `paused ${(stats.waitedMs / 1000).toFixed(0)} s, pace ${stats.intervalMs} ms, key ${key}`,
   );

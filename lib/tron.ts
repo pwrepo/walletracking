@@ -1,7 +1,7 @@
 /**
  * Read-only TronGrid client. Server-side only.
  *
- * It makes GET requests for public account and transfer data. It never signs,
+ * It makes GET requests for public account, transfer and energy-delegation data. It never signs,
  * never sends a transaction and never needs a private key.
  */
 import { hexToAddress, isTronAddress } from './address';
@@ -49,11 +49,48 @@ export interface TransferQuery {
   max?: number;
 }
 
+/** One wallet lending another its energy, the TRON resource that pays for token transfers. Nothing is paid by it. */
+export interface EnergyDelegation {
+  hash: string;
+  /** Milliseconds since the epoch. */
+  timestamp: number;
+  /** The wallet that lent the energy. */
+  from: string;
+  /** The wallet it was lent to. */
+  to: string;
+  /** The staked TRX whose energy was lent, in sun. */
+  raw: bigint;
+}
+
+export interface DelegationQuery {
+  /** Inclusive, milliseconds. */
+  since?: number;
+  /** Inclusive, milliseconds. */
+  until?: number;
+  /**
+   * How many of the address's transactions to read at most, newest first. Pages are followed until this is reached.
+   * It counts transactions of every kind, because the list cannot be asked for delegations alone.
+   */
+  max?: number;
+}
+
+export interface DelegationList {
+  /** Newest first. */
+  delegations: EnergyDelegation[];
+  /**
+   * Set when the address sent more transactions in that time than were read.
+   * Energy it delegated at or before this time (milliseconds) was not read.
+   */
+  unreadUpTo?: number;
+}
+
 /** What the refresh logic needs. Tests swap in a fake. */
 export interface TronReader {
   getAccount(address: string): Promise<AccountInfo | null>;
   getUsdtTransfers(address: string, query?: TransferQuery): Promise<TokenTransfer[]>;
   getTrxTransfers(address: string, query?: TransferQuery): Promise<TrxTransfer[]>;
+  /** The energy this address delegated to other wallets. */
+  getEnergyDelegations(address: string, query?: DelegationQuery): Promise<DelegationList>;
 }
 
 export interface TronGridOptions {
@@ -112,7 +149,8 @@ const PAGE_SIZE = 200;
 const REQUEST_TIMEOUT_MS = 8_000;
 /**
  * About one request a second. TronGrid does not publish fixed limits and says not to hard-code any,
- * so this stays under every figure it has documented. A check of seven wallets is about 14 requests.
+ * so this stays under every figure it has documented. A check of seven wallets is about 14 requests,
+ * and up to 11 more where one of them lends energy (see refresh.ts).
  */
 const DEFAULT_INTERVAL_MS = 1_100;
 const SLOWEST_INTERVAL_MS = 5_000;
@@ -227,7 +265,7 @@ export class TronGrid implements TronReader {
   }
 
   async getUsdtTransfers(address: string, query: TransferQuery = {}): Promise<TokenTransfer[]> {
-    const rows = await this.paged<{
+    const page = await this.paged<{
       transaction_id: string;
       block_timestamp: number;
       from: string;
@@ -236,7 +274,7 @@ export class TronGrid implements TronReader {
       value: string;
       token_info?: { symbol?: string; decimals?: number; address?: string };
     }>(`/v1/accounts/${this.checked(address)}/transactions/trc20`, { ...this.window(query), contract_address: USDT_CONTRACT }, query.max);
-    return rows
+    return page.rows
       .filter((row) => row.type === 'Transfer')
       .map((row) => ({
         hash: row.transaction_id,
@@ -251,7 +289,7 @@ export class TronGrid implements TronReader {
   }
 
   async getTrxTransfers(address: string, query: TransferQuery = {}): Promise<TrxTransfer[]> {
-    const rows = await this.paged<{
+    const page = await this.paged<{
       txID: string;
       block_timestamp: number;
       ret?: { contractRet?: string }[];
@@ -260,7 +298,7 @@ export class TronGrid implements TronReader {
       };
     }>(`/v1/accounts/${this.checked(address)}/transactions`, this.window(query), query.max);
     const transfers: TrxTransfer[] = [];
-    for (const row of rows) {
+    for (const row of page.rows) {
       const contract = row.raw_data?.contract?.[0];
       const value = contract?.parameter?.value;
       if (contract?.type !== 'TransferContract' || row.ret?.[0]?.contractRet !== 'SUCCESS') continue;
@@ -274,6 +312,34 @@ export class TronGrid implements TronReader {
       });
     }
     return transfers;
+  }
+
+  /**
+   * Read from the transactions the address sent. They come newest first and of every kind, so `max` also
+   * bounds how far back this reaches: a busy lender sends hundreds in an hour.
+   */
+  async getEnergyDelegations(address: string, query: DelegationQuery = {}): Promise<DelegationList> {
+    const page = await this.paged<{
+      txID: string;
+      block_timestamp: number;
+      ret?: { contractRet?: string }[];
+      raw_data?: {
+        contract?: { type?: string; parameter?: { value?: { balance?: number; resource?: string; owner_address?: string; receiver_address?: string } } }[];
+      };
+    }>(`/v1/accounts/${this.checked(address)}/transactions`, this.window({ ...query, direction: 'out' }), query.max);
+    const delegations: EnergyDelegation[] = [];
+    for (const row of page.rows) {
+      const contract = row.raw_data?.contract?.[0];
+      const value = contract?.parameter?.value;
+      if (contract?.type !== 'DelegateResourceContract' || row.ret?.[0]?.contractRet !== 'SUCCESS') continue;
+      // A delegation of bandwidth, the other resource, carries no `resource` at all.
+      if (value?.resource !== 'ENERGY' || !value.owner_address || !value.receiver_address) continue;
+      const from = hexToAddress(value.owner_address);
+      if (from !== address) continue;
+      delegations.push({ hash: row.txID, timestamp: row.block_timestamp, from, to: hexToAddress(value.receiver_address), raw: BigInt(value.balance ?? 0) });
+    }
+    delegations.sort((a, b) => b.timestamp - a.timestamp);
+    return page.more && page.rows.length > 0 ? { delegations, unreadUpTo: Math.min(...page.rows.map((row) => row.block_timestamp)) } : { delegations };
   }
 
   private checked(address: string): string {
@@ -291,7 +357,8 @@ export class TronGrid implements TronReader {
     return params;
   }
 
-  private async paged<T>(path: string, params: Record<string, string>, max = PAGE_SIZE): Promise<T[]> {
+  /** `more` says the server has rows beyond the ones read: it gives a fingerprint only when there is a next page. */
+  private async paged<T>(path: string, params: Record<string, string>, max = PAGE_SIZE): Promise<{ rows: T[]; more: boolean }> {
     const rows: T[] = [];
     let fingerprint: string | undefined;
     do {
@@ -300,7 +367,7 @@ export class TronGrid implements TronReader {
       rows.push(...(page.data ?? []));
       fingerprint = page.meta?.fingerprint;
     } while (fingerprint && rows.length < max);
-    return rows;
+    return { rows, more: Boolean(fingerprint) };
   }
 
   /** The key must never reach a log or a page, even if a server were to echo it back. */

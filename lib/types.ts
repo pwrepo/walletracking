@@ -33,6 +33,11 @@ export interface Wallet {
   mine?: boolean;
   /** Checked on every refresh: balance, new outgoing transfers. */
   watch?: boolean;
+  /**
+   * Lends energy, the TRON resource that pays for token transfers, to other wallets.
+   * With `watch`, every refresh reads its new energy delegations and looks for USDT the receiving wallets moved right after.
+   */
+  lendsEnergy?: boolean;
   /** Holds traced funds but may not belong to the group. Left out of freeze totals. */
   uncertain?: boolean;
   /** Kept out of the graph (one-time addresses that only add clutter). */
@@ -88,8 +93,11 @@ export interface Balance {
   asOf?: string;
 }
 
-/** Why a read failed. `rate-limit` is the one a TronGrid API key fixes. */
-export type ProblemKind = 'rate-limit' | 'out-of-time' | 'http' | 'network';
+/**
+ * Why a read failed. `rate-limit` is the one a TronGrid API key fixes.
+ * `cap` is not a failure: the check left something unread on purpose, to keep its number of requests small.
+ */
+export type ProblemKind = 'rate-limit' | 'out-of-time' | 'http' | 'network' | 'cap';
 
 export interface CheckProblem {
   address: string;
@@ -113,6 +121,19 @@ export interface Snapshot {
   stats?: CheckStats;
   /** What the check read on other blockchains, for the wallets listed in bridge.json. */
   elsewhere?: Elsewhere;
+  /** For each watched wallet marked `lendsEnergy`, by address: how far the checks have read the energy it delegated. */
+  energy?: Record<string, EnergyRead>;
+}
+
+/** How far the checks have read the energy one wallet delegated. The next check carries on from here. */
+export interface EnergyRead {
+  /** Delegations made up to this time have been dealt with. The next check reads the ones after it. ISO 8601, UTC. */
+  readTo: string;
+  /**
+   * Checks left delegations unread, the latest of them made at this time. ISO 8601, UTC.
+   * Kept until the trace has been followed by hand past it, which is when `meta.tracedTo` in trace.json reaches it.
+   */
+  unreadTo?: string;
 }
 
 /** A balance on another blockchain. */

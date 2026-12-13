@@ -52,7 +52,7 @@ export interface WalletProblem {
   wallet: WalletView;
   /** The balance was not read, so the figure shown is from an earlier check. */
   balance: boolean;
-  /** New movements were not looked for. */
+  /** New movements were not looked for. False where the search ran and only left some of them out (kind `cap`). */
   movements: boolean;
   messages: string[];
   kinds: ProblemKind[];
@@ -125,7 +125,8 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
     problems.set(error.address, entry);
     // Results saved by an earlier version carry no `what`: treat those as "nothing was read".
     if (error.what !== 'movements') entry.balance = true;
-    if (error.what !== 'balance') entry.movements = true;
+    // A cap is not a failed read. The search ran, and the message says what it left out.
+    if (error.what !== 'balance' && error.kind !== 'cap') entry.movements = true;
     if (!entry.messages.includes(error.message)) entry.messages.push(error.message);
     if (error.kind && !entry.kinds.includes(error.kind)) entry.kinds.push(error.kind);
   }

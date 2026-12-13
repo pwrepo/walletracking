@@ -1043,6 +1043,8 @@
       "address": "TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg",
       "label": "Energy wallet",
       "role": "relay",
+      "watch": true,
+      "lendsEnergy": true,
       "note": "Lends energy, the TRON resource that pays for token transfers. It delegated energy to my wallet six seconds before the theft, to the two wallets drained on 5 Dec seconds before each drain, and to every wallet in the 5 Dec consolidation seconds before it moved. Received 67,500 TRX from the consolidation wallet and staked 75,000 TRX 39 seconds later. Created 30 Mar 2024. Between 5 Dec at 20:00 and 12 Dec at 16:23 it delegated energy 579 times, to 522 wallets. Within three minutes of a delegation those wallets made 513 USDT transfers, 2,110,625.92 USDT in all with funds counted once for each hop. They include every drain, collector, pool and pass-through added to this trace for that week, and batches that are not on it: 26 wallets paid 270,178.588381 USDT into TUqqYv9zqGGsDg6rtsZuo5D1PXnkzjytuw on 7 Dec, which paid it into the USDT0 bridge; 116 wallets paid 189,280.307848 USDT into TK7RH5vfj5GGmkHXHii2W9DqTtP7KaFWf1 on 10 and 11 Dec; and 28 wallets paid 160,634.008726 USDT into TArjXWPneGcq2LBrCoyjENJhKc9azv3W7V on 11 Dec, which went into the bridge through TF2Rns7fv4qxqTHKAxtapcdWGjQRGa8ysE. In the same week the fee wallet made 15 top-ups."
     },
     {
