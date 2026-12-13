@@ -12,8 +12,8 @@ const make = (id: string, time: string, extra: Partial<Transfer> = {}): Transfer
 test('time runs left to right on one linear scale', () => {
   const layout = layoutTimeline(shown, { pxPerDay: 140 });
   assert.equal(new Date(layout.start).toISOString(), '2026-11-26T00:00:00.000Z');
-  assert.equal(new Date(layout.end).toISOString(), '2026-12-13T00:00:00.000Z');
-  assert.equal(layout.width, 17 * 140);
+  assert.equal(new Date(layout.end).toISOString(), '2026-12-14T00:00:00.000Z');
+  assert.equal(layout.width, 18 * 140);
   for (const mark of layout.marks) {
     const expected = ((Date.parse(mark.transfer.time) - layout.start) / DAY) * 140;
     assert.ok(Math.abs(mark.x - expected) < 1e-9, mark.transfer.id);
@@ -30,7 +30,7 @@ test('zooming stretches positions in proportion and adds hour ticks', () => {
   assert.deepEqual(overview.ticks.filter((tick) => !tick.day), []);
   assert.deepEqual(
     overview.ticks.map((tick) => tick.label),
-    ['26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov', '1 Dec', '2 Dec', '3 Dec', '4 Dec', '5 Dec', '6 Dec', '7 Dec', '8 Dec', '9 Dec', '10 Dec', '11 Dec', '12 Dec', '13 Dec'],
+    ['26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov', '1 Dec', '2 Dec', '3 Dec', '4 Dec', '5 Dec', '6 Dec', '7 Dec', '8 Dec', '9 Dec', '10 Dec', '11 Dec', '12 Dec', '13 Dec', '14 Dec'],
   );
   assert.deepEqual(layoutTimeline(shown, { pxPerDay: 560 }).ticks.slice(0, 5).map((tick) => tick.label), ['26 Nov', '06:00', '12:00', '18:00', '27 Nov']);
   // Zoomed far in, a day is wider than the screen, so every hour label says which day it is.
@@ -66,10 +66,10 @@ test('every dot sits inside its own row, and rows stack without gaps', () => {
   assert.deepEqual(
     layout.rows.map((row) => [row.id, row.count]),
     [
-      ['topups', 34],
-      ['drains', 24],
-      ['sweeps', 42],
-      ['moves', 103],
+      ['topups', 39],
+      ['drains', 27],
+      ['sweeps', 45],
+      ['moves', 122],
       ['fixedfloat', 29],
       ['usdd', 10],
     ],
@@ -118,13 +118,13 @@ test('bursts are grouped for labelling', () => {
   const orders = clusterMarks(layout.marks.filter((mark) => mark.row === 'fixedfloat'));
   assert.deepEqual(orders.map((cluster) => cluster.length), [11, 4, 14]);
   const sweeps = clusterMarks(layout.marks.filter((mark) => mark.row === 'sweeps'));
-  assert.equal(sweeps.length, 16, 'one burst for each time a pool was filled');
+  assert.equal(sweeps.length, 17, 'one burst for each time a pool was filled');
 });
 
 test('the whole trace fits the width it is given', () => {
-  const scale = fitScale(shown, 1264, '2026-12-12T18:04:00Z');
-  assert.equal(layoutTimeline(shown, { pxPerDay: scale, until: '2026-12-12T18:04:00Z' }).width, 1264);
-  assert.deepEqual(timeDomain(shown, '2026-12-12T18:04:00Z'), { start: Date.parse('2026-11-26T00:00:00Z'), end: Date.parse('2026-12-13T00:00:00Z') });
+  const scale = fitScale(shown, 1264, '2026-12-13T19:04:00Z');
+  assert.equal(layoutTimeline(shown, { pxPerDay: scale, until: '2026-12-13T19:04:00Z' }).width, 1264);
+  assert.deepEqual(timeDomain(shown, '2026-12-13T19:04:00Z'), { start: Date.parse('2026-11-26T00:00:00Z'), end: Date.parse('2026-12-14T00:00:00Z') });
   // A long trace on a narrow screen scrolls instead of squeezing days to nothing.
   assert.equal(fitScale(shown, 300), 64);
   assert.equal(fitScale([], 1000), 64);

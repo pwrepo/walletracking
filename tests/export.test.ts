@@ -36,9 +36,9 @@ test('the export holds every wallet and every transfer once', () => {
   const data = make();
   assert.equal(data.wallets.length, trace.wallets.length);
   assert.equal(data.transfers.length + data.summedRows.length, trace.transfers.length);
-  assert.equal(data.transfers.length, 209);
-  assert.equal(data.summedRows.length, 39);
-  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 209, 'no hash twice');
+  assert.equal(data.transfers.length, 231);
+  assert.equal(data.summedRows.length, 47);
+  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 231, 'no hash twice');
   for (const row of data.transfers) {
     assert.match(row.hash, /^[0-9a-f]{64}$/);
     assert.ok(row.from && isTronAddress(row.from), `from of ${row.hash}`);
@@ -68,11 +68,11 @@ test('summed rows say whether their transfers are also listed one by one', () =>
 
 test('the parts written for Tether and for FixedFloat are complete', () => {
   const data = make();
-  assert.equal(data.heldNow.totalUsdt, '32257.478314');
+  assert.equal(data.heldNow.totalUsdt, '43674.578129');
   assert.equal(sumAmounts(data.heldNow.wallets.map((wallet) => wallet.usdt)), data.heldNow.totalUsdt);
   assert.deepEqual(
     data.heldNow.wallets.map((wallet) => wallet.label),
-    ['Pool N', 'Pool O'],
+    ['Consolidation wallet 3'],
   );
   assert.deepEqual(
     data.heldNow.ownerUncertain.map((wallet) => wallet.address),
@@ -94,10 +94,10 @@ test('the parts written for Tether and for FixedFloat are complete', () => {
 test('the pattern tables match the facts', () => {
   const data = make();
   assert.equal(data.pattern.feeWallet, 'TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK');
-  assert.equal(data.pattern.drains.length, 24);
+  assert.equal(data.pattern.drains.length, 27);
   assert.equal(data.pattern.drains.filter((row) => row.reportingVictim).length, 1);
   assert.equal(data.pattern.drains.filter((row) => row.secondsAfterTopUp === null).length, 2);
-  assert.equal(data.pattern.collectorsEmptiedAfterTopUp.length, 11);
+  assert.equal(data.pattern.collectorsEmptiedAfterTopUp.length, 12);
   assert.equal(data.reportingVictimPath.length, 5);
   assert.ok(data.reportingVictimPath[1].what.includes('TJLuq35BM5JQnfnYazRFoPnc6LptYrPzyz'), 'sentences in the file give addresses in full');
   assert.equal(data.summary.figures.usdtTakenFromReportingVictim, '11764.45');
@@ -158,7 +158,7 @@ test('movements nobody has reviewed get their own section', () => {
   };
   const data = make(trace, found);
   assert.equal(data.notYetReviewed.length, 1);
-  assert.equal(data.transfers.length, 209, 'not mixed in with the reviewed transfers');
+  assert.equal(data.transfers.length, 231, 'not mixed in with the reviewed transfers');
   assert.ok(exportMarkdown(data).includes('## Movements found by the latest check and not yet reviewed'));
   assert.ok(!exportMarkdown(make()).includes('not yet reviewed\n'));
 });
