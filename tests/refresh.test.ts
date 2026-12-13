@@ -56,11 +56,11 @@ function reader(chain: Chain) {
       asked.push({ kind: 'trx', address, query });
       return chain.trx.filter((t) => side(t.from, t.to, address, query) && inWindow(t.timestamp, query));
     },
-    async getEnergyDelegations(address, query = {}) {
+    async getEnergyDelegations(address, query) {
       asked.push({ kind: 'energy', address, query });
       const made = (chain.energy ?? []).filter((d) => d.from === address && inWindow(d.timestamp, query)).sort((a, b) => b.timestamp - a.timestamp);
       // Like the real list, it stops at `max` and says how far back it got.
-      const max = query.max ?? 200;
+      const max = query?.max ?? 200;
       return made.length > max ? { delegations: made.slice(0, max), unreadUpTo: made[max - 1].timestamp } : { delegations: made };
     },
   };
