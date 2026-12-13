@@ -156,7 +156,7 @@ test('every hop on the path of my funds shows its exact amount', () => {
   for (const [id, wallet] of mine) assert.deepEqual([wallet.notDrawnIn, wallet.notDrawnOut], [[], []], view.wallets.get(id)!.label);
 });
 
-test('in the saved trace the lines and the table agree for every wallet, with three transfers not drawn', () => {
+test('in the saved trace the lines and the table agree for every wallet, with four transfers not drawn', () => {
   const { view, graph, flows } = flowsOf(trace, snapshot);
 
   // Every line is listed once at each end, so nothing is dropped or counted twice.
@@ -173,13 +173,22 @@ test('in the saved trace the lines and the table agree for every wallet, with th
     ...wallet.notDrawnIn.map((extra) => `${view.wallets.get(id)!.name} in ${exactAmount(extra.amount, extra.token)} (${extra.count})`),
     ...wallet.notDrawnOut.map((extra) => `${view.wallets.get(id)!.name} out ${exactAmount(extra.amount, extra.token)} (${extra.count})`),
   ]);
-  assert.deepEqual(notDrawn.sort(), ['Collector TXmNea…L6JE in 2.509347 USDT (1)', 'FixedFloat payer 2 (Pool A) out 78,519 USDT (1)', 'Pool A in 78,519 USDT (1)']);
+  // A transfer between two wallets that are both drawn is reported at each end. The test payment of 1,000 USDT
+  // and its return are reported once each, because the wallet that sent it has no line and so no node.
+  assert.deepEqual(notDrawn.sort(), [
+    'Collector TXmNea…L6JE in 2.509347 USDT (1)',
+    'FixedFloat payer 2 (Pool A) out 78,519 USDT (1)',
+    'Pool A in 78,519 USDT (1)',
+    'Recipient of 72,588.94 USDT in 1,000 USDT (1)',
+    'Recipient of 72,588.94 USDT out 1,000 USDT (1)',
+  ]);
+  assert.equal(graph.nodes.some((node) => node.wallet.label === 'Test-payment sender'), false);
 });
 
 test('lines left over from a long list are added up exactly', () => {
   const { view, flows } = flowsOf(trace, snapshot);
   const fee = [...flows].find(([id]) => view.wallets.get(id)!.role === 'fee')![1];
-  assert.equal(fee.out.length, 19);
-  assert.deepEqual(fee.totalOut, [{ token: 'TRX', amount: '11.4', count: 19, approx: false }]);
-  assert.deepEqual(flowTotals(fee.out.slice(8)), [{ token: 'TRX', amount: '6.6', count: 11, approx: false }]);
+  assert.equal(fee.out.length, 34);
+  assert.deepEqual(fee.totalOut, [{ token: 'TRX', amount: '20.4', count: 34, approx: false }]);
+  assert.deepEqual(flowTotals(fee.out.slice(8)), [{ token: 'TRX', amount: '15.6', count: 26, approx: false }]);
 });

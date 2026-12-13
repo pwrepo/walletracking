@@ -5,12 +5,14 @@
  * Only reviewed rows count. Movements a live check found but nobody has reviewed yet are
  * kept apart in `discovered`.
  */
-import { sumAmounts } from './format';
+import { sumAmounts, toRaw } from './format';
 import type { View, WalletView } from './model';
 import type { Trace, Transfer } from './types';
 
 /** A top-up followed by a drain or a sweep within this many seconds counts as the group's pattern. */
 const PATTERN_WINDOW_S = 120;
+/** Roles of wallets the trace does not tie to the group. A payment from one of them is not the group's. */
+const THIRD_PARTY = new Set(['service', 'source', 'unlabeled']);
 
 export interface DrainFact {
   drain: Transfer;
@@ -43,6 +45,17 @@ export interface PathStage {
   out: Transfer[];
   /** What those transfers add up to. */
   amount: string;
+}
+
+/** A busy third-party wallet that wallets of the group paid USDT into. */
+export interface ServiceFact {
+  wallet: WalletView;
+  /** USDT paid in by wallets the trace ties to the group. */
+  total: string;
+  /** How many payments that was. A payment through a one-time address counts once. */
+  payments: number;
+  first: string;
+  last: string;
 }
 
 /** FixedFloat orders sent by one wallet on one day. */
@@ -96,6 +109,8 @@ export interface Facts {
 
   fixedFloat: { wallet?: WalletView; orders: Transfer[]; total: string; groups: OrderGroup[] };
   usdd: { conversions: Transfer[]; total: string; moves: Transfer[]; hubs: WalletView[] };
+  /** Busy third-party wallets, other than FixedFloat's, that the group's wallets paid USDT into. Largest first. */
+  services: ServiceFact[];
 
   /** Wallets tied to the group that hold USDT now, largest first. */
   holders: WalletView[];
@@ -203,6 +218,22 @@ export function buildFacts(trace: Trace, view: View): Facts {
     return item?.role === 'service' ? [item] : [];
   });
 
+  // Other busy third-party wallets the funds were paid into. One line per pair of wallets, as the graph draws
+  // them, so a payment that went through a one-time address counts at the wallet it was forwarded to.
+  const paidIn = new Map<string, { wallet: WalletView; into: Transfer[] }>();
+  for (const transfer of [...trace.transfers].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id))) {
+    if (transfer.show === 'timeline' || transfer.token !== 'USDT' || transfer.from === transfer.to || transfer.to === hot) continue;
+    const to = wallet(transfer.to);
+    const from = wallet(transfer.from);
+    if (!to || !from || to.role !== 'service' || from.uncertain || THIRD_PARTY.has(from.role)) continue;
+    const entry = paidIn.get(to.id) ?? { wallet: to, into: [] };
+    entry.into.push(transfer);
+    paidIn.set(to.id, entry);
+  }
+  const services: ServiceFact[] = [...paidIn.values()]
+    .map(({ wallet: item, into }) => ({ wallet: item, total: total(into), payments: into.reduce((sum, row) => sum + (row.count ?? 1), 0), first: into[0].time, last: into[into.length - 1].time }))
+    .sort((a, b) => (toRaw(b.total) > toRaw(a.total) ? 1 : toRaw(b.total) < toRaw(a.total) ? -1 : a.wallet.id.localeCompare(b.wallet.id)));
+
   const holders = view.holders.filter((item) => !item.uncertain);
   const uncertain = view.holders.filter((item) => item.uncertain);
   const drainSeconds = drains.flatMap((fact) => (fact.seconds === undefined ? [] : [fact.seconds]));
@@ -239,6 +270,7 @@ export function buildFacts(trace: Trace, view: View): Facts {
 
     fixedFloat: { wallet: hot ? wallet(hot) : undefined, orders, total: total(orders), groups: [...groups.values()].sort((a, b) => a.first.localeCompare(b.first)) },
     usdd: { conversions, total: total(conversions), moves: usddMoves, hubs },
+    services,
 
     holders,
     holdersTotal: view.groupTotal,

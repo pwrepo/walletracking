@@ -1,6 +1,6 @@
 # walletracking
 
-Follows stolen USDT across TRON wallets and shows where it went: a flow graph, a graph of the FixedFloat orders, a plain-language explanation, a freeze list, two timelines and a raw data file to hand to others. Where funds left TRON through a bridge, it follows them on Ethereum too.
+Follows stolen USDT across TRON wallets and shows where it went: a flow graph, a graph of the FixedFloat orders, a plain-language explanation, a freeze list, two timelines and a raw data file to hand to others. Where funds left TRON through a bridge, it follows them on Ethereum too, and back to TRON where they returned.
 
 The app is read-only. It asks public APIs for balances and transfers. It never signs or sends a transaction and has no use for a seed phrase or private key. Never put one in this repo, in `.env.local` or in the data files.
 
@@ -102,6 +102,13 @@ To add a crossing, first add the payment into the bridge to `trace.json` as a tr
 - `network` can be any blockchain the app has an explorer for (see the FixedFloat part above). The check can read balances only on Ethereum, so `watch` is refused elsewhere.
 - Less than 1 USDT does not count as holding. Scammers send tiny amounts from look-alike addresses to plant themselves in a wallet's history.
 
+A bridge runs both ways. When a wallet on the other blockchain pays USDT back into the bridge, record it in two places:
+
+- Under `moves`, with the bridge's contract on that blockchain as `to`. Name that contract under `known`.
+- In `trace.json`, as an ordinary transfer from the bridge's contract on TRON to the wallet it paid. Say in its `note` which transaction on the other blockchain it answers.
+
+The explanation adds up the transfers out of the bridge's contract on TRON as funds that came back, and lists them. It counts a move to an address that is neither under `wallets` nor under `known` as paid on to an address outside the trace, so give each such move a `note` that says what is known about where it went.
+
 Run `npm run check-data` after editing the file.
 
 ### The explanation and the raw data file
@@ -111,6 +118,8 @@ Both are worked out from `data/trace.json` and the latest check each time they a
 They are written for other people, so they say "the reporting victim" where the trace says "my". They hold wallet addresses and transaction hashes. They hold no names, contact details or case numbers. Put those in your covering message.
 
 The explanation gives the time of the theft in UTC and, next to it, in the time zone of the device it is opened on. A police report usually needs the local date.
+
+Besides FixedFloat, USDD and the bridge, the explanation lists the other busy wallets the funds were paid into: every wallet with the role `service`, with the USDT that wallets tied to the group paid into it. A payment through a group of one-time addresses counts at the wallet the addresses forwarded to. A payment counts as the group's when the sender's role is not `service` or `source` and the sender is not marked `uncertain`.
 
 The raw data file has a part for each reader: the wallets holding USDT now for a freeze request to Tether, and every FixedFloat order with its deposit address and transaction hash. After that come the fee-wallet top-ups with the drains and sweeps that followed, all wallets and all transfers. Single transfers and summed rows are kept apart so that nothing is counted twice. The same data always gives the same file. Its name carries the time the balances were read.
 
@@ -132,6 +141,8 @@ It also reads every wallet marked `"watch": true` in `data/bridge.json`, on Ethe
 Movements it finds are kept in `snapshot.json` under `discovered` until you add them to `trace.json`. To keep one: add the new wallet to `wallets` with a label and role, add the transfer to `transfers`, set `"watch": true` on any wallet you want followed from now on, and move `meta.tracedTo` forward. Then run `npm run check-data`, which checks every address checksum and every link between rows.
 
 The check does not follow funds past the watched wallets on its own, and it reads USDT only. USDD balances are not read. A watched wallet that pays into the bridge shows up as a new movement on TRON. Where the bridge sent it has to be looked up and added by hand (see above).
+
+The check finds a drain by the fee wallet's top-up. Since 6 Dec 2026 most of the group's transfers have been paid for another way: the wallet labeled "Energy wallet" in `trace.json` delegates energy to a wallet seconds before its USDT is moved, and usually no TRX is sent. The check does not read energy delegations, so it does not find those wallets. They are added when the trace is followed by hand, and a new pool is then marked `"watch": true`.
 
 ## Data files
 
@@ -188,7 +199,7 @@ Copy `.env.example` to `.env.local`. All settings are optional.
 
 ### How a check paces itself
 
-A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. With the four wallets watched now that is about 10 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
+A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. With the six wallets watched now that is about 14 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
 
 The wallets on Ethereum are read from the block explorer while that runs: two requests for each watched wallet, with one more try if the explorer is busy. A failure there does not hold up the TRON part, and the page says which wallet could not be read.
 
