@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { isTronAddress } from '../lib/address';
-import { buildGraph, buildView } from '../lib/model';
+import { buildGraph, buildView, ROW_HEIGHT } from '../lib/model';
 import type { Snapshot, Trace } from '../lib/types';
 import { validateTrace } from '../lib/validate';
 
@@ -63,6 +63,22 @@ test('the graph draws every flow left to right and folds away one-time deposit a
   // The payouts in pieces are drawn as one node for each batch, not one for each of the 161 one-time addresses.
   const batches = graph.nodes.filter((node) => node.wallet.label.endsWith('one-time addresses'));
   assert.deepEqual(batches.map((node) => node.wallet.members?.length).sort((a, b) => (a ?? 0) - (b ?? 0)), [4, 6, 22, 26, 27, 32, 44]);
+});
+
+test('the path of my funds runs along the top row of the graph', () => {
+  const graph = buildGraph(buildView(trace, snapshot));
+  const path = ['My wallet', 'Collector (my funds)', 'Pool B', 'FixedFloat payer (Pool B)', 'FixedFloat'];
+  const on = path.map((label) => graph.nodes.filter((node) => node.wallet.label === label));
+  assert.deepEqual(on.map((found) => found.length), [1, 1, 1, 1, 1]);
+  const row = on[0][0].y;
+  assert.deepEqual(on.map(([node]) => node.y), [row, row, row, row, row]);
+  assert.deepEqual(on.map(([node]) => node.rank), [0, 1, 2, 3, 4], 'one column after the other');
+  // Only the fee wallet, which is slotted in above the first column, sits higher. Nothing else is on that row.
+  for (const node of graph.nodes) {
+    if (path.includes(node.wallet.label)) continue;
+    if (node.wallet.role === 'fee') assert.ok(node.y < row);
+    else assert.ok(node.y >= row + ROW_HEIGHT, node.wallet.name);
+  }
 });
 
 test('movements found by a check show up as new, with unlabeled wallets', () => {
