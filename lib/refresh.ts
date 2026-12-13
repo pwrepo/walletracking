@@ -4,19 +4,34 @@
  *
  * Balances are read first for every wallet, then movements. If the data
  * source starts refusing requests part-way through, the figures that matter
- * most are already in.
+ * most are already in. The energy a wallet lent out is read last: it takes
+ * the most requests, so it is capped as well.
  */
 import { canRead, otherKey } from './bridge';
 import type { EthereumReader } from './ethereum';
 import { networkKey } from './explorers';
-import { fromRaw } from './format';
-import type { TronReader } from './tron';
-import type { Balance, BridgeData, BridgeMove, CheckProblem, Elsewhere, OtherProblem, ProblemKind, Snapshot, Trace, Transfer, Wallet } from './types';
+import { formatTime, fromRaw } from './format';
+import type { EnergyDelegation, TronReader } from './tron';
+import type { Balance, BridgeData, BridgeMove, CheckProblem, Elsewhere, EnergyRead, OtherProblem, ProblemKind, Snapshot, Trace, Transfer, Wallet } from './types';
 
 /** How long after a fee-wallet top-up a drain is expected. */
 const DRAIN_WINDOW_MS = 120_000;
 /** Top-ups are 0.6 TRX. Anything much larger is not the drain pattern. */
 const TOPUP_MAX_SUN = 5_000_000n;
+/** How long after an energy delegation the receiving wallet's USDT is expected to move. */
+const ENERGY_WINDOW_MS = 180_000;
+/**
+ * A delegation newer than this may still be followed by a transfer the data source has not confirmed yet.
+ * It is not counted as read, so the next check looks at it again.
+ */
+const ENERGY_SETTLE_MS = ENERGY_WINDOW_MS + 120_000;
+/** How many of a lender's newest transactions one check reads. One request, and a busy lender sends that many in half an hour. */
+export const ENERGY_MAX_ROWS = 200;
+/** How many receiving wallets one check looks into, newest first. One request each. */
+export const ENERGY_MAX_LOOKUPS = 10;
+/** How many transfers out of one receiving wallet are read. */
+const ENERGY_MAX_MOVES = 20;
+/** Kinds a failed read can carry. `cap` is set by the check itself, never by a reader. */
 const KINDS: ProblemKind[] = ['rate-limit', 'out-of-time', 'http', 'network'];
 
 function iso(ms: number): string {
@@ -150,11 +165,113 @@ export async function refreshTrace(
     }
   }
 
+  // 3. Energy. A wallet marked `lendsEnergy` delegates energy to a wallet seconds before that wallet's USDT is moved,
+  //    so each new delegation names a wallet to look into. Newest first, and only so many in one check.
+  const energy: Record<string, EnergyRead> = {};
+  const followedByHand = Number.isFinite(tracedTo) ? tracedTo : 0;
+  // Step 2 has read everything these wallets sent.
+  const readAlready = new Set(watched.filter((wallet) => wallet.role !== 'fee').map((wallet) => wallet.address));
+  /** A saved row, or one found earlier, shows USDT leaving the wallet within the window after the delegation. */
+  const explained = (delegation: EnergyDelegation) =>
+    [...trace.transfers, ...discovered.values()].some((row) => {
+      const after = Date.parse(row.time) - delegation.timestamp;
+      return row.from === delegation.to && row.token === 'USDT' && after >= 0 && after <= ENERGY_WINDOW_MS;
+    });
+  const at = (ms: number) => formatTime(iso(ms));
+  let lookupsLeft = ENERGY_MAX_LOOKUPS;
+
+  for (const { address } of watched.filter((wallet) => wallet.lendsEnergy)) {
+    const before = previous?.energy?.[address];
+    const covered = Math.max(followedByHand, Date.parse(before?.readTo ?? '') || 0);
+    let readTo = covered;
+    // What earlier checks left unread stays reported until the trace has been followed past it by hand.
+    let unreadTo = Date.parse(before?.unreadTo ?? '') || 0;
+    if (unreadTo <= followedByHand) unreadTo = 0;
+    const said: string[] = [];
+    try {
+      const list = await reader.getEnergyDelegations(address, { since: covered + 1, max: ENERGY_MAX_ROWS });
+      const given = [...list.delegations].sort((a, b) => b.timestamp - a.timestamp);
+
+      // One lookup for each receiving wallet. Delegations to one wallet within the window of each other share it.
+      const lookups: EnergyDelegation[][] = [];
+      const latest = new Map<string, EnergyDelegation[]>();
+      for (const delegation of given) {
+        if (readAlready.has(delegation.to) || explained(delegation)) continue;
+        const group = latest.get(delegation.to);
+        if (group && group[group.length - 1].timestamp - delegation.timestamp <= ENERGY_WINDOW_MS) {
+          group.push(delegation);
+        } else {
+          const fresh = [delegation];
+          lookups.push(fresh);
+          latest.set(delegation.to, fresh);
+        }
+      }
+
+      // The newest come first, so what the cap leaves out is the oldest.
+      const skipped: number[] = [];
+      for (const group of lookups) {
+        if (lookupsLeft <= 0) {
+          skipped.push(...group.map((delegation) => delegation.timestamp));
+          continue;
+        }
+        lookupsLeft -= 1;
+        const moved = await reader.getUsdtTransfers(group[0].to, {
+          direction: 'out',
+          since: group[group.length - 1].timestamp,
+          until: group[0].timestamp + ENERGY_WINDOW_MS,
+          max: ENERGY_MAX_MOVES,
+        });
+        for (const move of moved) {
+          // The latest delegation before the transfer is the one that paid for it.
+          const used = group.find((delegation) => delegation.timestamp <= move.timestamp);
+          if (!used || move.timestamp - used.timestamp > ENERGY_WINDOW_MS) continue;
+          add({
+            id: move.hash,
+            hash: move.hash,
+            time: iso(move.timestamp),
+            from: move.from,
+            to: move.to,
+            amount: fromRaw(move.raw, move.decimals),
+            token: 'USDT',
+            // Not `drain`: the same wallet lends energy to wallets the trace does not tie to the group. A person decides.
+            tag: 'move',
+            discovered: true,
+            note: `Moved ${Math.round((move.timestamp - used.timestamp) / 1000)} seconds after the energy wallet delegated energy.`,
+          });
+        }
+      }
+
+      // A delegation of the last few minutes may still be followed by a transfer, so it does not count as read yet.
+      readTo = Math.max(covered, Math.min(given[0]?.timestamp ?? covered, now.getTime() - ENERGY_SETTLE_MS));
+      if (skipped.length) {
+        const [first, last] = [Math.min(...skipped), Math.max(...skipped)];
+        said.push(
+          `One check looks into at most ${ENERGY_MAX_LOOKUPS} wallets, the ones lent energy most recently. ` +
+            `${skipped.length} earlier ${skipped.length === 1 ? 'delegation was' : 'delegations were'} left unread, made ${first === last ? `on ${at(first)}` : `between ${at(first)} and ${at(last)}`}.`,
+        );
+      }
+      if (list.unreadUpTo !== undefined) {
+        said.push(`Only its newest ${ENERGY_MAX_ROWS} transactions were read, so energy it delegated before ${at(list.unreadUpTo)} was ${skipped.length ? 'also ' : ''}left unread.`);
+      }
+      // Only what the next check will not come back to is left unread for good.
+      const passedOver = skipped.filter((time) => time <= readTo);
+      if (list.unreadUpTo !== undefined && readTo > covered) passedOver.push(Math.min(list.unreadUpTo, readTo));
+      unreadTo = Math.max(unreadTo, ...passedOver);
+    } catch (error) {
+      // Nothing counts as read, so the next check starts from the same place. What was found before the failure stays.
+      errors.push(problem(address, 'movements', error));
+    }
+    if (said.length === 0 && unreadTo) said.push(`Earlier checks left energy delegations unread, the latest on ${at(unreadTo)}.`);
+    if (said.length) errors.push({ address, what: 'movements', kind: 'cap', message: said.join(' ') });
+    energy[address] = { readTo: iso(readTo), ...(unreadTo ? { unreadTo: iso(unreadTo) } : {}) };
+  }
+
   return {
     checkedAt: iso(now.getTime()),
     balances,
     discovered: [...discovered.values()].sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id)),
     errors,
+    ...(Object.keys(energy).length ? { energy } : {}),
   };
 }
 

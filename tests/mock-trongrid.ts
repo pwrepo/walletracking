@@ -3,8 +3,10 @@
  *
  * A stand-in for TronGrid on http://127.0.0.1:8787, for working on the app offline.
  * It answers from data/trace.json and data/snapshot.json, then adds a few MADE-UP
- * movements (set MOCK_SCENARIO=quiet to leave them out). Nothing it returns is real
- * chain data beyond what is already in those two files.
+ * movements (set MOCK_SCENARIO=quiet to leave them out): a fee-wallet top-up and the drain
+ * after it, a watched wallet sending its USDT on, and the energy wallet lending energy to a
+ * wallet whose USDT moves nine seconds later. Nothing it returns is real chain data beyond
+ * what is already in those two files.
  *
  * Under /api it also stands in for the Ethereum explorer, answering from data/bridge.json
  * and the saved check, with one made-up movement of its own.
@@ -42,7 +44,8 @@ interface Row {
   from: string;
   to: string;
   raw: bigint;
-  token: 'USDT' | 'TRX';
+  /** `ENERGY` is one wallet lending another its energy. No tokens move, and `raw` is the staked TRX behind it. */
+  token: 'USDT' | 'TRX' | 'ENERGY';
 }
 
 const rows: Row[] = trace.transfers
@@ -82,6 +85,14 @@ if (process.env.MOCK_SCENARIO !== 'quiet') {
   if (holder) {
     rows.push({ hash: fakeHash('holder-out'), at: later + 3_600_000, from: holder, to: made('next'), raw: balances.get(holder)!.usdt, token: 'USDT' });
     balances.set(holder, { usdt: 0n, trx: balances.get(holder)!.trx });
+  }
+  // The wallet that lends energy lends it to another wallet, whose USDT moves nine seconds later. No TRX is sent.
+  const lender = trace.wallets.find((w) => w.watch && w.lendsEnergy)?.address;
+  if (lender) {
+    rows.push(
+      { hash: fakeHash('delegation'), at: later + 1_800_000, from: lender, to: made('powered'), raw: 13_959_000_000n, token: 'ENERGY' },
+      { hash: fakeHash('powered-out'), at: later + 1_809_000, from: made('powered'), to: made('collector'), raw: 1_310_250_000n, token: 'USDT' },
+    );
   }
   // The same on Ethereum: the watched wallet with the most USDT pays it into the bridge there.
   const ethHolder = bridge.wallets
@@ -154,7 +165,7 @@ createServer((request, response) => {
   const since = Number(url.searchParams.get('min_timestamp') ?? 0);
   const until = Number(url.searchParams.get('max_timestamp') ?? Infinity);
   const picked = rows
-    .filter((row) => row.token === (trc20 ? 'USDT' : 'TRX') && row.at >= since && row.at <= until)
+    .filter((row) => (row.token === 'USDT') === Boolean(trc20) && row.at >= since && row.at <= until)
     .filter((row) => (url.searchParams.get('only_from') ? row.from === address : url.searchParams.get('only_to') ? row.to === address : row.from === address || row.to === address))
     .sort((a, b) => b.at - a.at)
     .slice(0, Number(url.searchParams.get('limit') ?? 20));
@@ -164,7 +175,13 @@ createServer((request, response) => {
         ret: [{ contractRet: 'SUCCESS' }],
         txID: row.hash,
         block_timestamp: row.at,
-        raw_data: { contract: [{ type: 'TransferContract', parameter: { value: { amount: Number(row.raw), owner_address: addressToHex(row.from), to_address: addressToHex(row.to) } } }] },
+        raw_data: {
+          contract: [
+            row.token === 'ENERGY'
+              ? { type: 'DelegateResourceContract', parameter: { value: { balance: Number(row.raw), resource: 'ENERGY', receiver_address: addressToHex(row.to), owner_address: addressToHex(row.from) } } }
+              : { type: 'TransferContract', parameter: { value: { amount: Number(row.raw), owner_address: addressToHex(row.from), to_address: addressToHex(row.to) } } },
+          ],
+        },
       }));
   return send(200, { data, success: true, meta: { ...meta, page_size: data.length } });
 }).listen(PORT, '127.0.0.1', () => {

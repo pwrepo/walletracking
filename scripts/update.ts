@@ -12,7 +12,7 @@ import { buildBridge, totalHeld } from '../lib/bridge';
 import { EthereumApi } from '../lib/ethereum';
 import { formatAmount, formatTime } from '../lib/format';
 import { buildView } from '../lib/model';
-import { refreshBridge, refreshTrace } from '../lib/refresh';
+import { ENERGY_MAX_LOOKUPS, refreshBridge, refreshTrace } from '../lib/refresh';
 import { TronGrid } from '../lib/tron';
 import type { BridgeData, Snapshot, Trace } from '../lib/types';
 import { validateBridge, validateTrace } from '../lib/validate';
@@ -43,7 +43,10 @@ async function main() {
   const reader = new TronGrid();
   if (!reader.usesKey) console.log('No TRONGRID_API_KEY set: TronGrid may limit requests. See the README.');
   else if (!reader.keyLooksRight) console.log('TRONGRID_API_KEY is set, but it is not shaped like a TronGrid key. Check the value in .env.local.');
-  console.log(`About one request a second, so this takes around ${Math.ceil((watched * 2 * reader.stats.intervalMs) / 1000)} seconds.`);
+  // Two requests for each wallet. For a wallet that lends energy, one more for its delegations and one for each wallet looked into.
+  const lenders = trace.wallets.filter((wallet) => wallet.watch && wallet.lendsEnergy).length;
+  const requests = watched * 2 + (lenders ? lenders + ENERGY_MAX_LOOKUPS : 0);
+  console.log(`About one request a second, so this takes around ${Math.ceil((requests * reader.stats.intervalMs) / 1000)} seconds${lenders ? ' at most' : ''}.`);
   const [onTron, elsewhere] = await Promise.all([refreshTrace(trace, previous, reader), refreshBridge(bridge, previous, { ethereum: new EthereumApi() })]);
   const snapshot = { ...onTron, elsewhere, usingApiKey: reader.usesKey, keyLooksRight: reader.keyLooksRight };
   writeFileSync(snapshotPath, `${JSON.stringify(snapshot, null, 2)}\n`);
@@ -80,14 +83,18 @@ async function main() {
   const { notes, ...stats } = reader.stats;
   console.log(`\n${stats.requests} requests sent, ${stats.answered} answered, ${stats.limited} limited, ${stats.notSent} not sent.`);
   for (const note of notes) console.error(note);
-  for (const error of snapshot.errors) console.error(`Could not read ${error.what ?? 'wallet'} of ${error.address}: ${error.message}`);
+  for (const error of snapshot.errors) {
+    // A cap is the check keeping itself small, not a read that failed.
+    if (error.kind === 'cap') console.log(`\n${view.wallets.get(error.address)?.label ?? 'Wallet'} ${error.address}: ${error.message}`);
+    else console.error(`Could not read ${error.what ?? 'wallet'} of ${error.address}: ${error.message}`);
+  }
   if (bridged.discovered.length) {
     console.log(`\n${bridged.discovered.length} movement(s) on other blockchains not in data/bridge.json:`);
     for (const move of bridged.discovered) console.log(`  ${formatTime(move.time)}  ${formatAmount(move.amount, 'full')} USDT  ${move.from} -> ${move.to}  ${move.network}  ${move.hash}`);
     console.log('Review them, then add the ones you want to keep under "moves" in data/bridge.json.');
   }
   for (const error of elsewhere.errors) console.error(`Could not read ${error.what ?? 'wallet'} of ${error.address} on ${error.network}: ${error.message}`);
-  if (snapshot.errors.length || elsewhere.errors.length) process.exitCode = 1;
+  if (snapshot.errors.some((error) => error.kind !== 'cap') || elsewhere.errors.length) process.exitCode = 1;
 }
 
 main().catch((error) => {

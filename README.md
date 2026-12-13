@@ -135,6 +135,7 @@ A check reads every wallet marked `"watch": true` in `data/trace.json`:
 1. Its USDT and TRX balance.
 2. Its outgoing USDT transfers since the last one in the trace.
 3. For the fee wallet: new 0.6 TRX top-ups, and any USDT the topped-up wallet moved in the next two minutes. That is how the group's drains show up.
+4. For a wallet marked `"lendsEnergy": true`: the energy it has delegated to other wallets, and any USDT a receiving wallet moved in the next three minutes (see below).
 
 It also reads every wallet marked `"watch": true` in `data/bridge.json`, on Ethereum: its USDT balance, and the USDT it has sent since the last transfer the file has for it. What it finds there is kept in `snapshot.json` under `elsewhere` until you add it to `bridge.json` under `moves`.
 
@@ -142,7 +143,26 @@ Movements it finds are kept in `snapshot.json` under `discovered` until you add 
 
 The check does not follow funds past the watched wallets on its own, and it reads USDT only. USDD balances are not read. A watched wallet that pays into the bridge shows up as a new movement on TRON. Where the bridge sent it has to be looked up and added by hand (see above).
 
-The check finds a drain by the fee wallet's top-up. Since 6 Dec 2026 most of the group's transfers have been paid for another way: the wallet labeled "Energy wallet" in `trace.json` delegates energy to a wallet seconds before its USDT is moved, and usually no TRX is sent. The check does not read energy delegations, so it does not find those wallets. They are added when the trace is followed by hand, and a new pool is then marked `"watch": true`.
+### Transfers paid for with energy
+
+The fee wallet's top-up is one sign of a drain. Since 6 Dec 2026 most of the group's transfers have been paid for another way: the wallet labeled "Energy wallet" in `trace.json` delegates energy to a wallet seconds before its USDT is moved, and usually no TRX is sent. Energy is the TRON resource that pays for a token transfer.
+
+So a check also reads the energy that wallet has delegated. For each wallet that received some, it looks for USDT the wallet sent in the three minutes after. What it finds is listed as a new movement with a note such as "Moved 9 seconds after the energy wallet delegated energy."
+
+That is a movement to review, not a finding. The same energy wallet lends energy to wallets this trace does not tie to the group, some of them in large batches (its note in `trace.json` lists three). So the movement is tagged `move`, not `drain`. The wallets in it get no label, their balances are not read, and nothing is added to the freeze totals. That happens only when you add a wallet to `trace.json` yourself and mark it `"watch": true`.
+
+The energy wallet is busy. In the week to 12 Dec it delegated energy 579 times, to 522 wallets, and when it was read on 13 Dec its 200 newest transactions went back only half an hour. One request for each receiving wallet would be hundreds of requests, so a check keeps to these limits:
+
+- It reads the energy wallet's newest 200 transactions, in one request, and takes from them the delegations made after `meta.tracedTo` or after the point the check before it read to, whichever is later.
+- It looks into at most 10 receiving wallets, the ones lent energy most recently, with one request each. A wallet is not looked into when a transfer in the trace, or one already listed as new, shows what it sent. A watched wallet is not looked into either: its transfers are read anyway.
+- It says which delegations it left unread, in the list of what a check could not read: how many, where it knows, and when they were made. It does not go back to them, so follow them by hand. The note stays until `meta.tracedTo` has moved past them.
+- A delegation made in the five minutes before a check is read again by the next one. The transfer that follows it may not be confirmed yet.
+
+Moving `meta.tracedTo` forward therefore tells the check that the energy wallet's delegations up to that time have been followed by hand. Move it only as far as they have been.
+
+A movement found this way stays under `discovered` like any other. If you have looked at one and do not want to keep it, delete it from `discovered` in `snapshot.json`. A later check does not bring it back once it has read past that delegation.
+
+`snapshot.json` keeps the point a check read to under `energy`. If the delegations cannot be read, or a lookup fails, nothing counts as read and the next check starts from the same point. What was found before the failure is kept.
 
 ## Data files
 
@@ -156,6 +176,7 @@ A wallet:
 | `label` | Short name shown in the graph. |
 | `role` | `victim`, `source`, `collector`, `pool`, `relay`, `service` or `fee`. |
 | `watch` | Read on every check. |
+| `lendsEnergy` | Lends energy to other wallets, as the energy wallet does. With `watch`, every check also reads the energy it has delegated (see "Transfers paid for with energy"). The data check refuses it without `watch`, and on a group. |
 | `mine` | On the path of my own funds. |
 | `uncertain` | Holds traced funds but may not belong to the group. Left out of the freeze total. |
 | `hidden` | Kept out of the graph (one-time deposit addresses). |
@@ -199,7 +220,7 @@ Copy `.env.example` to `.env.local`. All settings are optional.
 
 ### How a check paces itself
 
-A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. With the six wallets watched now that is about 14 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
+A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. For the energy wallet it sends up to 11 more: one for the energy it delegated and one for each wallet it looks into. With the seven wallets watched now that is 16 to 26 requests, or about 20 to 30 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
 
 The wallets on Ethereum are read from the block explorer while that runs: two requests for each watched wallet, with one more try if the explorer is busy. A failure there does not hold up the TRON part, and the page says which wallet could not be read.
 
@@ -207,7 +228,7 @@ If TronGrid answers "slow down" (HTTP 429, or 403 with a limit message), the who
 
 ### When a check cannot read everything
 
-A check reads every balance first and looks for new movements second, so if TronGrid starts refusing requests the balances are usually already in. It gives up after about 75 seconds at most, then says which wallets it could not read and why, in TronGrid's own words where it gave any. A balance it could not read keeps its last good figure, marked with the time it was read, in the freeze list and in the copied text.
+A check reads every balance first and looks for new movements second, so if TronGrid starts refusing requests the balances are usually already in. The energy wallet's delegations come last, after the transfers of every watched wallet. It gives up after about 75 seconds at most, then says which wallets it could not read and why, in TronGrid's own words where it gave any. A balance it could not read keeps its last good figure, marked with the time it was read, in the freeze list and in the copied text.
 
 The server log has the detail, on lines that start with `[refresh]`: one summary per check (requests sent, answered, limited, not sent, time paused, the pace, and whether a key is set), then one line per "slow down" answer with what TronGrid said and how long after the previous request it came. The key is never logged.
 
@@ -220,7 +241,7 @@ npm run mock        # a stand-in for TronGrid and for the Ethereum explorer on h
 TRONGRID_BASE_URL=http://127.0.0.1:8787 ETHEREUM_API_URL=http://127.0.0.1:8787/api npm run dev
 ```
 
-The mock answers from the data files and adds made-up movements on TRON and one on Ethereum, so you can see how new ones look. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. `MOCK_MIN_GAP_MS=400 npm run mock` refuses a request that comes less than 400 ms after the one before and then blocks for 30 seconds, restarting the block each time it is asked again. Do not save a snapshot from the mock.
+The mock answers from the data files and adds made-up movements on TRON and one on Ethereum, so you can see how new ones look. One of them follows a made-up energy delegation by nine seconds. `MOCK_SCENARIO=quiet npm run mock` leaves them out, and `MOCK_LIMIT_AFTER=5 npm run mock` refuses everything after five requests, to see how a rate-limited check looks. `MOCK_MIN_GAP_MS=400 npm run mock` refuses a request that comes less than 400 ms after the one before and then blocks for 30 seconds, restarting the block each time it is asked again. Do not save a snapshot from the mock.
 
 ## Checks
 
@@ -247,7 +268,7 @@ On Vercel the page shows whatever `snapshot.json` was committed. The button stil
 
 Funds are followed across a bridge only where `data/bridge.json` records the crossing, and the check reads no blockchain other than TRON and Ethereum.
 
-Fee-wallet top-ups and same-second sweeps show that wallets are run together. They do not show who runs them. Wallets labeled "Drained wallet" match the drain pattern, but their owners are not known. Labels on services are descriptions of behaviour, not confirmed identities, unless a block explorer tags them.
+Fee-wallet top-ups and same-second sweeps show that wallets are run together. They do not show who runs them. An energy delegation seconds before a transfer shows that the energy wallet paid for that transfer. It does not show that the sending wallet was drained, or that the group runs the receiving one: the energy wallet also lends to wallets this trace does not tie to the group. Wallets labeled "Drained wallet" match the drain pattern, but their owners are not known. Labels on services are descriptions of behaviour, not confirmed identities, unless a block explorer tags them.
 
 ## Layout
 

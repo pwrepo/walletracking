@@ -22,6 +22,11 @@ export function validateTrace(trace: Trace): string[] {
     for (const member of wallet.members ?? []) {
       if (!isTronAddress(member)) problems.push(`Bad member address in ${wallet.id}: ${member}`);
     }
+    if (wallet.lendsEnergy) {
+      // The check reads the delegations of one address, and only for a wallet it reads at all.
+      if (!wallet.address) problems.push(`Only a wallet with an address can be marked "lendsEnergy": ${wallet.id}`);
+      else if (!wallet.watch) problems.push(`${wallet.id} is marked "lendsEnergy" but not "watch", so no check reads the energy it delegates. Add "watch": true or remove "lendsEnergy"`);
+    }
   }
 
   const transferIds = new Set<string>();

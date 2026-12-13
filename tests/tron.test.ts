@@ -6,6 +6,7 @@ import { TronGrid, TronGridError } from '../lib/tron';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
 const POOL_G = 'TQgKQFCHdFUL5nnkh8mprpDVcRstbtjH1S';
 const FEE = 'TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK';
+const ENERGY = 'TUi5qPcjDuqbmwfunMbzwkpLNhaqRpqcJg';
 
 /** A stand-in for fetch that answers from recorded TronGrid responses and remembers what was asked. */
 function fakeFetch(answers: (url: URL) => { status?: number; body: string }) {
@@ -58,6 +59,38 @@ test('reads TRX transfers and converts hex addresses', async () => {
       raw: 600000n,
     },
   ]);
+});
+
+test('reads the energy an address delegated and nothing else it sent', async () => {
+  // Recorded on 13 Dec 2026: six transactions the energy wallet sent within twenty minutes.
+  const { impl, calls } = fakeFetch(() => ({ body: fixture('delegations') }));
+  const list = await new TronGrid({ fetchImpl: impl, minIntervalMs: 0 }).getEnergyDelegations(ENERGY, { since: 1797098640001, max: 6 });
+  // Left out: a delegation of bandwidth, two returns of delegated energy and a new account being activated.
+  assert.deepEqual(list.delegations, [
+    { hash: 'ad35a59271064df253a10851fbe9fd1c9e918e6f9f46fd06130747d8a65bf60c', timestamp: 1797137112000, from: ENERGY, to: 'TFgPhFWtc6XQbMC69BXTxjuDxFAQynxxfY', raw: 721985000000n },
+    { hash: 'e325c925915a3ed1ef0818dd3d9afd291220a859f7d618893027d95fc684bd4f', timestamp: 1797136986000, from: ENERGY, to: 'TFgPhFWtc6XQbMC69BXTxjuDxFAQynxxfY', raw: 13959000000n },
+  ]);
+  // TronGrid has more than the six transactions asked for, so what the address delegated before the oldest of them was not read.
+  assert.equal(list.unreadUpTo, 1797136014000);
+  assert.equal(calls.length, 1, 'it stops at the cap and does not follow the next page');
+  assert.equal(calls[0].url.pathname, `/v1/accounts/${ENERGY}/transactions`);
+  const asked = calls[0].url.searchParams;
+  assert.equal(asked.get('only_from'), 'true');
+  assert.equal(asked.get('only_confirmed'), 'true');
+  assert.equal(asked.get('min_timestamp'), '1797098640001');
+  assert.equal(asked.get('limit'), '6');
+});
+
+test('a delegation list read to its end says nothing was left unread, and failed delegations are left out', async () => {
+  const page = JSON.parse(fixture('delegations'));
+  delete page.meta.fingerprint;
+  delete page.meta.links;
+  page.data[1].ret[0].contractRet = 'OUT_OF_TIME'; // the larger of the two energy delegations
+  const { impl, calls } = fakeFetch(() => ({ body: JSON.stringify(page) }));
+  const list = await new TronGrid({ fetchImpl: impl, minIntervalMs: 0 }).getEnergyDelegations(ENERGY);
+  assert.deepEqual(list.delegations.map((delegation) => delegation.raw), [13959000000n]);
+  assert.equal('unreadUpTo' in list, false);
+  assert.equal(calls[0].url.searchParams.get('limit'), '200', 'one page unless told otherwise');
 });
 
 test('refuses anything that is not a valid address before making a request', async () => {
