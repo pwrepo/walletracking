@@ -16,6 +16,12 @@ export interface LayoutEdge {
 export interface LayoutOptions {
   columnWidth: number;
   rowHeight: number;
+  /**
+   * Nodes to keep on the top row, such as one path through the graph, in the order they should take it.
+   * They lead their columns and nothing else is placed on that row. Two of them in one column take the
+   * first two rows. Ids the graph does not have are ignored.
+   */
+  topRow?: string[];
 }
 
 export interface LayoutResult {
@@ -43,8 +49,11 @@ function backEdges(ids: string[], out: Map<string, string[]>): Set<string> {
   return back;
 }
 
-/** Keeps `gap` between neighbours while moving each as little as possible from where it wants to be. */
-function separate(wanted: number[], gap: number): number[] {
+/**
+ * Keeps `gap` between neighbours while moving each as little as possible from where it wants to be.
+ * Nothing is placed above `floor`.
+ */
+function separate(wanted: number[], gap: number, floor = -Infinity): number[] {
   // Pool-adjacent-violators on the positions with the required gaps taken out.
   const blocks: { sum: number; count: number }[] = [];
   wanted.forEach((value, i) => {
@@ -60,7 +69,9 @@ function separate(wanted: number[], gap: number): number[] {
   });
   const placed: number[] = [];
   for (const block of blocks) {
-    for (let k = 0; k < block.count; k += 1) placed.push(block.sum / block.count + placed.length * gap);
+    // The blocks rise from first to last, so raising the ones below the floor to it keeps them in order.
+    const level = Math.max(floor, block.sum / block.count);
+    for (let k = 0; k < block.count; k += 1) placed.push(level + placed.length * gap);
   }
   return placed;
 }
@@ -68,6 +79,8 @@ function separate(wanted: number[], gap: number): number[] {
 export function layoutGraph(ids: string[], edges: LayoutEdge[], options: LayoutOptions): LayoutResult {
   const { columnWidth, rowHeight } = options;
   const idSet = new Set(ids);
+  // Nodes asked to the top row, in the order given.
+  const pinned = new Set((options.topRow ?? []).filter((id) => idSet.has(id)));
   const out = new Map<string, string[]>();
   const into = new Map<string, string[]>();
   for (const id of ids) {
@@ -109,8 +122,27 @@ export function layoutGraph(ids: string[], edges: LayoutEdge[], options: LayoutO
   const ranks = Math.max(0, ...ids.map((id) => rank.get(id)!)) + 1;
 
   // 2. Order within columns: sweep back and forth, sorting by the average position of neighbours.
+  //    Nodes asked to the top lead their columns throughout. The others start in order of how many steps they are
+  //    from those nodes, so what is connected to the top row gathers under it instead of pulling lines across the graph.
+  const start = [...pinned, ...ids.filter((id) => !pinned.has(id))];
+  if (pinned.size) {
+    const steps = new Map<string, number>([...pinned].map((id) => [id, 0]));
+    const queue = [...pinned];
+    while (queue.length) {
+      const id = queue.shift()!;
+      for (const other of [...into.get(id)!, ...out.get(id)!]) {
+        if (steps.has(other)) continue;
+        steps.set(other, steps.get(id)! + 1);
+        queue.push(other);
+      }
+    }
+    const place = new Map(start.map((id, i) => [id, i]));
+    // A node no line connects to the top row comes after every node one does.
+    start.sort((a, b) => (steps.get(a) ?? ids.length) - (steps.get(b) ?? ids.length) || place.get(a)! - place.get(b)!);
+  }
   const columns: string[][] = Array.from({ length: ranks }, () => []);
-  for (const id of ids) columns[rank.get(id)!].push(id);
+  for (const id of start) columns[rank.get(id)!].push(id);
+  const led = (id: string) => (pinned.has(id) ? 0 : 1);
   const position = new Map<string, number>();
   const index = () => columns.forEach((column) => column.forEach((id, i) => position.set(id, i)));
   index();
@@ -134,26 +166,32 @@ export function layoutGraph(ids: string[], edges: LayoutEdge[], options: LayoutO
         else carried = score.get(id)!;
       }
       const before = new Map(column.map((id, i) => [id, i]));
-      column.sort((a, b) => score.get(a)! - score.get(b)! || before.get(a)! - before.get(b)!);
+      column.sort((a, b) => led(a) - led(b) || (led(a) === 0 ? 0 : score.get(a)! - score.get(b)!) || before.get(a)! - before.get(b)!);
       index();
     }
   }
 
   // 3. Vertical positions: start evenly spaced, then pull towards neighbours.
+  //    Nodes asked to the top stay on the first rows. Where there are any, everything else starts one row down.
   const y = new Map<string, number>();
   const tallest = Math.max(1, ...columns.map((column) => column.length));
+  const leading = (column: string[]) => column.filter((id) => pinned.has(id)).length;
   for (const column of columns) {
     const offset = ((tallest - column.length) * rowHeight) / 2;
-    column.forEach((id, i) => y.set(id, offset + i * rowHeight));
+    const fixed = leading(column);
+    column.forEach((id, i) => y.set(id, i < fixed ? i * rowHeight : offset + i * rowHeight));
   }
   for (let pass = 0; pass < 24; pass += 1) {
     const sequence = pass % 2 === 0 ? columns : [...columns].reverse();
     for (const column of sequence) {
-      const wanted = column.map((id) => {
+      const fixed = leading(column);
+      const free = column.slice(fixed);
+      const wanted = free.map((id) => {
         const near = [...into.get(id)!, ...out.get(id)!];
         return near.length ? near.reduce((total, other) => total + y.get(other)!, 0) / near.length : y.get(id)!;
       });
-      separate(wanted, rowHeight).forEach((value, i) => y.set(column[i], value));
+      const floor = pinned.size ? Math.max(1, fixed) * rowHeight : -Infinity;
+      separate(wanted, rowHeight, floor).forEach((value, i) => y.set(free[i], value));
     }
   }
   const top = Math.min(0, ...ids.map((id) => y.get(id)!));

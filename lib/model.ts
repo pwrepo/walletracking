@@ -193,7 +193,9 @@ export function buildGraph(view: View): Graph {
   const valueIds = [...new Set(value.flatMap((edge) => [edge.from, edge.to]))];
 
   // Money flows decide the layout. Wallets linked only by TRX are slotted in afterwards.
-  const layout = layoutGraph(valueIds, value, { columnWidth: COLUMN_WIDTH, rowHeight: ROW_HEIGHT });
+  // The path of the owner's funds takes the top row, so it is the first thing in view however large the graph grows.
+  const topRow = [...new Set(value.filter((edge) => edge.mine).flatMap((edge) => [edge.from, edge.to]))];
+  const layout = layoutGraph(valueIds, value, { columnWidth: COLUMN_WIDTH, rowHeight: ROW_HEIGHT, topRow });
   const top = ROW_HEIGHT * 1.5; // room for the fee wallet above the first column
   const positions = new Map([...layout.nodes].map(([id, node]) => [id, { ...node, y: node.y + top }]));
   const columnBottom = new Map<number, number>();
