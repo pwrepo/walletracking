@@ -253,6 +253,8 @@ npm run check-data
 npm run build
 ```
 
+GitHub runs the first four on every pull request and on every push to `main`, with the steps in `.github/workflows/checks.yml`. That needs nothing installed on your own computer. Vercel runs the build.
+
 ## Deploying to Vercel
 
 Import the GitHub repo in Vercel. Then add `TRONGRID_API_KEY` as an environment variable and redeploy (steps above). Without the key the page still shows the saved trace, but **Check wallets now** will mostly be refused by TronGrid. The Ethereum part needs no setting.
@@ -279,4 +281,5 @@ lib/                types, tron (TronGrid client), ethereum (explorer client), r
 data/               trace.json, snapshot.json, fixedfloat.json, bridge.json
 scripts/            update, check-data
 tests/              unit tests, recorded API responses, the offline mock
+.github/workflows/  the checks GitHub runs on every pull request
 ```
