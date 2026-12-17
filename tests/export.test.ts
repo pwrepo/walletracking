@@ -36,9 +36,9 @@ test('the export holds every wallet and every transfer once', () => {
   const data = make();
   assert.equal(data.wallets.length, trace.wallets.length);
   assert.equal(data.transfers.length + data.summedRows.length, trace.transfers.length);
-  assert.equal(data.transfers.length, 231);
-  assert.equal(data.summedRows.length, 47);
-  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 231, 'no hash twice');
+  assert.equal(data.transfers.length, 278);
+  assert.equal(data.summedRows.length, 76);
+  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 278, 'no hash twice');
   for (const row of data.transfers) {
     assert.match(row.hash, /^[0-9a-f]{64}$/);
     assert.ok(row.from && isTronAddress(row.from), `from of ${row.hash}`);
@@ -68,15 +68,15 @@ test('summed rows say whether their transfers are also listed one by one', () =>
 
 test('the parts written for Tether and for FixedFloat are complete', () => {
   const data = make();
-  assert.equal(data.heldNow.totalUsdt, '43674.578129');
+  assert.equal(data.heldNow.totalUsdt, '32517.880949');
   assert.equal(sumAmounts(data.heldNow.wallets.map((wallet) => wallet.usdt)), data.heldNow.totalUsdt);
   assert.deepEqual(
     data.heldNow.wallets.map((wallet) => wallet.label),
-    ['Consolidation wallet 3'],
+    ['Pool T', 'Consolidation wallet'],
   );
   assert.deepEqual(
     data.heldNow.ownerUncertain.map((wallet) => wallet.address),
-    ['TAEdQ9UvzUs9ximLTGQ6szHQhakGSbZsNR', 'TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h'],
+    ['TAEdQ9UvzUs9ximLTGQ6szHQhakGSbZsNR', 'TQyeYUrSh62kWfTyiYTNeM3h1oEfuzMwN4', 'TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h', 'TKodFM52omn8daLcqjebhWsfMg6g69uy7j'],
   );
 
   assert.equal(data.fixedFloat.hotWallet, 'TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf');
@@ -94,10 +94,10 @@ test('the parts written for Tether and for FixedFloat are complete', () => {
 test('the pattern tables match the facts', () => {
   const data = make();
   assert.equal(data.pattern.feeWallet, 'TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK');
-  assert.equal(data.pattern.drains.length, 27);
+  assert.equal(data.pattern.drains.length, 31);
   assert.equal(data.pattern.drains.filter((row) => row.reportingVictim).length, 1);
-  assert.equal(data.pattern.drains.filter((row) => row.secondsAfterTopUp === null).length, 2);
-  assert.equal(data.pattern.collectorsEmptiedAfterTopUp.length, 12);
+  assert.equal(data.pattern.drains.filter((row) => row.secondsAfterTopUp === null).length, 4);
+  assert.equal(data.pattern.collectorsEmptiedAfterTopUp.length, 15);
   assert.equal(data.reportingVictimPath.length, 5);
   assert.ok(data.reportingVictimPath[1].what.includes('TJLuq35BM5JQnfnYazRFoPnc6LptYrPzyz'), 'sentences in the file give addresses in full');
   assert.equal(data.summary.figures.usdtTakenFromReportingVictim, '11764.45');
@@ -128,7 +128,8 @@ test('Markdown carries the same data in well-formed tables', () => {
   }
   const transfers = all.find((rows) => rows[0].join() === ['#', 'Time (UTC)', 'Type', 'Amount', 'Token', 'From', 'To', 'Transaction hash', "Reporting victim's funds", 'Note'].join())!;
   assert.equal(transfers.length, 2 + data.transfers.length, 'a head row, a rule and one row per transfer');
-  assert.doesNotMatch(markdown, /undefined|NaN|\[object|null/);
+  // Whole words only: a base58 address can hold these letters by chance, as TGeeZuXFnGdiFrka1W4eNaNz9xAxMQyJe8 does.
+  assert.doesNotMatch(markdown, /\bundefined\b|\bNaN\b|\[object|\bnull\b/);
 });
 
 test('the file is written for other readers and names no person', () => {
@@ -158,7 +159,7 @@ test('movements nobody has reviewed get their own section', () => {
   };
   const data = make(trace, found);
   assert.equal(data.notYetReviewed.length, 1);
-  assert.equal(data.transfers.length, 231, 'not mixed in with the reviewed transfers');
+  assert.equal(data.transfers.length, 278, 'not mixed in with the reviewed transfers');
   assert.ok(exportMarkdown(data).includes('## Movements found by the latest check and not yet reviewed'));
   assert.ok(!exportMarkdown(make()).includes('not yet reviewed\n'));
 });

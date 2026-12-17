@@ -35,14 +35,17 @@ test('every balance in the saved check belongs to a listed wallet', () => {
 
 test('the view adds up the freeze total without the uncertain wallet', () => {
   const view = buildView(trace, snapshot);
-  assert.equal(view.groupTotal, '43674.578129');
-  assert.equal(view.uncertainTotal, '75699.941');
+  assert.equal(view.groupTotal, '32517.880949');
+  assert.equal(view.uncertainTotal, '89470.438658');
   assert.deepEqual(
     view.holders.map((wallet) => [wallet.label, Boolean(wallet.uncertain)]),
     [
       ['Recipient of 72,588.94 USDT', true],
-      ['Consolidation wallet 3', false],
+      ['Pool T', false],
+      ['Collection wallet (sorted list)', true],
+      ['Consolidation wallet', false],
       ['Recipient of 3,000 USDT', true],
+      ['Recipient of 2,000 USDT', true],
     ],
   );
   assert.deepEqual(view.fixedFloat, { total: '251121.59', orders: 29 });
@@ -59,10 +62,10 @@ test('the graph draws every flow left to right and folds away one-time deposit a
     assert.ok(at.get(edge.from)!.x < at.get(edge.to)!.x, `${view.wallets.get(edge.from)!.name} -> ${view.wallets.get(edge.to)!.name}`);
   }
   assert.ok(graph.nodes.every((node) => !node.wallet.hidden));
-  assert.ok(graph.nodes.length > 150 && graph.nodes.length < 220, String(graph.nodes.length));
-  // The payouts in pieces are drawn as one node for each batch, not one for each of the 161 one-time addresses.
+  assert.ok(graph.nodes.length > 200 && graph.nodes.length < 300, String(graph.nodes.length));
+  // The payouts in pieces are drawn as one node for each batch, not one for each of the 392 one-time addresses.
   const batches = graph.nodes.filter((node) => node.wallet.label.endsWith('one-time addresses'));
-  assert.deepEqual(batches.map((node) => node.wallet.members?.length).sort((a, b) => (a ?? 0) - (b ?? 0)), [4, 6, 22, 26, 27, 32, 44]);
+  assert.deepEqual(batches.map((node) => node.wallet.members?.length).sort((a, b) => (a ?? 0) - (b ?? 0)), [3, 4, 4, 6, 11, 15, 22, 26, 27, 31, 31, 32, 32, 33, 34, 37, 44]);
 });
 
 test('the path of my funds runs along the top row of the graph', () => {
@@ -101,34 +104,34 @@ test('movements found by a check show up as new, with unlabeled wallets', () => 
 });
 
 test('problems from a check are grouped by wallet and stale figures are flagged', () => {
-  const holder = 'TMeLnB4yQNBWYitQP6jNMHmW9i4v9Srg7V';
-  const staging = 'TE2Vv7ZPN1Ka5jKvgLkvV3TfSKVb7dBH6P';
+  const holder = 'TGdZQ6bauddxy48JxAj7xZFaUphLtGQ65y';
+  const other = 'TT5F33doVgeRge9jTW2ryPsQ2Rknz87SPS';
   const limited = 'TronGrid is limiting requests from this server (HTTP 429).';
   const live: Snapshot = {
     ...snapshot,
-    checkedAt: '2026-12-13T20:10:18Z',
-    balances: { ...snapshot.balances, [holder]: { ...snapshot.balances[holder], asOf: '2026-12-13T19:04:30Z' } },
+    checkedAt: '2026-12-17T20:40:18Z',
+    balances: { ...snapshot.balances, [holder]: { ...snapshot.balances[holder], asOf: '2026-12-17T19:59:56Z' } },
     errors: [
       { address: holder, what: 'balance', kind: 'rate-limit', message: limited },
       { address: holder, what: 'movements', kind: 'rate-limit', message: limited },
-      { address: staging, what: 'movements', kind: 'out-of-time', message: 'The check ran out of time before this could be read.' },
+      { address: other, what: 'movements', kind: 'out-of-time', message: 'The check ran out of time before this could be read.' },
     ],
   };
   const view = buildView(trace, live);
-  assert.equal(view.watched, 6);
+  assert.equal(view.watched, 8);
   assert.equal(view.usingApiKey, false);
   assert.deepEqual(
     view.problems.map((problem) => [problem.wallet.label, problem.balance, problem.movements, problem.messages.length, problem.kinds]),
     [
-      ['Consolidation wallet 3', true, true, 1, ['rate-limit']],
-      ['Bridge staging wallet', false, true, 1, ['out-of-time']],
+      ['Pool T', true, true, 1, ['rate-limit']],
+      ['Consolidation wallet', false, true, 1, ['out-of-time']],
     ],
   );
-  assert.deepEqual(view.staleHolders.map((wallet) => wallet.label), ['Consolidation wallet 3']);
-  assert.equal(view.groupTotal, '43674.578129', 'a stale figure still counts, and is flagged rather than dropped');
+  assert.deepEqual(view.staleHolders.map((wallet) => wallet.label), ['Pool T']);
+  assert.equal(view.groupTotal, '32517.880949', 'a stale figure still counts, and is flagged rather than dropped');
 
   // Results saved by the first version had no "what": treat them as nothing read.
-  const old = buildView(trace, { ...snapshot, errors: [{ address: staging, message: 'TronGrid did not answer' }] });
+  const old = buildView(trace, { ...snapshot, errors: [{ address: other, message: 'TronGrid did not answer' }] });
   assert.deepEqual([old.problems[0].balance, old.problems[0].movements], [true, true]);
   assert.deepEqual(buildView(trace, snapshot).problems, []);
 });

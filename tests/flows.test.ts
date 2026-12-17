@@ -188,7 +188,7 @@ test('in the saved trace the lines and the table agree for every wallet, with fo
 test('lines left over from a long list are added up exactly', () => {
   const { view, flows } = flowsOf(trace, snapshot);
   const fee = [...flows].find(([id]) => view.wallets.get(id)!.role === 'fee')![1];
-  assert.equal(fee.out.length, 39);
-  assert.deepEqual(fee.totalOut, [{ token: 'TRX', amount: '23.4', count: 39, approx: false }]);
-  assert.deepEqual(flowTotals(fee.out.slice(8)), [{ token: 'TRX', amount: '18.6', count: 31, approx: false }]);
+  assert.equal(fee.out.length, 44);
+  assert.deepEqual(fee.totalOut, [{ token: 'TRX', amount: '26.4', count: 44, approx: false }]);
+  assert.deepEqual(flowTotals(fee.out.slice(8)), [{ token: 'TRX', amount: '21.6', count: 36, approx: false }]);
 });
