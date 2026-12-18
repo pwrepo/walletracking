@@ -1236,7 +1236,7 @@
       "address": "TUKkENsariKP1tysos8MmvNVA5vzBGabPv",
       "label": "Test-payment sender",
       "role": "source",
-      "note": "Sent 1,000 USDT to TAEdQ9Uv on 11 Dec at 13:26:36 and got 1,000 USDT back on 12 Dec at 08:00:09, the way two parties test an address before a larger payment. It held 120,003.003 USDT when last read, from a wallet that is not on this trace."
+      "note": "Sent 1,000 USDT to TAEdQ9Uv on 11 Dec at 13:26:36 and got 1,000 USDT back on 12 Dec at 08:00:09, the way two parties test an address before a larger payment. Its USDT came from one wallet that is not on this trace: 120,000 USDT on 7 Dec at 03:07:42. On 13 Dec between 03:20:30 and 03:22:24 it swapped all 120,003.003 USDT for TRX on SunSwap, a decentralised exchange, and at 03:25:12 sent 438,110.645663 TRX to the staking wallet. Half an hour later the TRX from that morning's bridge return reached the same staking wallet."
     },
     {
       "id": "TKtW95xhrFXRySTZDq6cMoL1JVt3Wpt1W6",
@@ -1541,7 +1541,7 @@
       "role": "relay",
       "watch": true,
       "uncertain": true,
-      "note": "Received 72,588.94 USDT from payout wallet 5 on 12 Dec at 04:50:39 in one payment, where the payout wallets otherwise pay 3,000 USDT or less to a new address each time, and 100 USDT from payout wallet 4 the day before. The address is older than the rest of this trace: it has held 10 USDT since 2 Sep 2024. Its TRX and its energy came from wallets that are not on this trace, and TUi5qPcj has not delegated energy to it, so it may belong to someone the group paid. The last 1.001 USDT of its balance is dust from a look-alike address."
+      "note": "Received 72,588.94 USDT from payout wallet 5 on 12 Dec at 04:50:39 in one payment, where the payout wallets otherwise pay 3,000 USDT or less to a new address each time, and 100 USDT from payout wallet 4 the day before. The address is older than the rest of this trace: it has held 10 USDT since 2 Sep 2024. Its TRX and its energy came from wallets that are not on this trace, and TUi5qPcj has not delegated energy to it, so it may belong to someone the group paid. The last 1.001 USDT of its balance is dust from a look-alike address. The wallet that tested this address with 1,000 USDT on 11 Dec sent its TRX on 13 Dec to the staking wallet that also received that morning's bridge return."
     },
     {
       "id": "TMeLnB4yQNBWYitQP6jNMHmW9i4v9Srg7V",
@@ -3119,6 +3119,42 @@
       "label": "Bridge sender (1 Dec)",
       "role": "relay",
       "note": "Created 1 Dec at 16:28:06. Received 155,057.626327 USDT from collector TCcJ6wLD at 16:27:54 and paid 155,057.62 USDT into the USDT0 bridge in three payments between 16:29:51 and 16:56:24, with energy from TUi5qPcj. It is the earliest crossing on this trace. On Ethereum, 40,000 USDT of it was paid out in pieces and the other 115,011.107214 USDT joined the last payment of the large bridge sender the next day, which ties this wallet to the group."
+    },
+    {
+      "id": "TP4WP6RevtDs5T17yUBLv4Z2t22GyuFER7",
+      "address": "TP4WP6RevtDs5T17yUBLv4Z2t22GyuFER7",
+      "label": "Pass-through",
+      "role": "relay",
+      "note": "Received 117,491.253657 USDT from Ethereum through the bridge on 13 Dec at 03:46:24 and sent all of it on at 03:51:06, with 71.153941 TRX. It was made ready before the money was sent: TVXxphhFQMAMzPJsdA7CMX9reXtqvYzGNb activated it with 72.553941 TRX at 03:40:54, 77 seconds before the payment into the bridge on Ethereum. That is a busy wallet, which paid USDT to 162 addresses in under four hours on 18 Dec, so it is probably a service's payout wallet. It also sent 354.195733 TRX to the distributor of 4 Dec. Energy came from TD4VK6d3e3G3jLshNjyBwtw1bVFfxF4LpD, a lender that also served that distributor, earlier payout wallet 1 and both payee wallets, not from TUi5qPcj."
+    },
+    {
+      "id": "TD5hCxZFCGBtEeMqnkAoUMFYWzvb4e2oKP",
+      "address": "TD5hCxZFCGBtEeMqnkAoUMFYWzvb4e2oKP",
+      "label": "TRX converter",
+      "role": "relay",
+      "note": "Received 117,491.253657 USDT on 13 Dec at 03:51:06, the bridge payout of that morning. It swapped all of it for TRX on SunSwap, a decentralised exchange, in two swaps: 50,000 USDT at 03:53:21 in transaction 223906dd72c3658955d7f9681c5ae5e61edaaa31bee73c04e8218b65dec8d5b5 and 67,491.253657 USDT at 03:54:00 in transaction aa884ef4add3f2f86643756ce2de5d0862f61bb6a4bd19c4c98533f165a1e57e. The swaps ran through the router TQqgNg13s2DjvXhW1ky4v6TsR8wZGvb7Y4, tagged \"SUN: SunSwap UniversalRouter\" on Tronscan, and the USDT went into the pool contract TVjuTE3V5bMVdpfNhid8kD2v35T2k1u1Br, tagged \"SUN: SunSwapV4 PoolManager\". A swap there is made by a smart contract, not by a company, so there are no customer records at this step. At 03:56:15 it sent 428,574.941329 TRX on, which reached a staking wallet 84 seconds later. Tether cannot freeze TRX."
+    },
+    {
+      "id": "TDMMULN8e7dSGQEhcsCa25Pnd13NgRgDE3",
+      "address": "TDMMULN8e7dSGQEhcsCa25Pnd13NgRgDE3",
+      "label": "TRX pass-through",
+      "role": "relay",
+      "note": "Received 428,574.941329 TRX from the TRX converter on 13 Dec at 03:56:15 and sent it to the staking wallet at 03:57:39. It has never held USDT."
+    },
+    {
+      "id": "TXqjk4zLKWnsuraobjQxCtwC99ZALpkf9w",
+      "address": "TXqjk4zLKWnsuraobjQxCtwC99ZALpkf9w",
+      "label": "TRX sender (other funds)",
+      "role": "source",
+      "note": "Created 7 Dec at 03:10:48, three minutes after the test-payment sender, and funded the same way: 180,000 USDT from one wallet at 03:08:39. Neither funding wallet is on this trace. Between 8 and 11 Dec it paid 155,403.3412 USDT to four addresses that are not on this trace. On 13 Dec it received 68,738.38 USDT more, swapped the 93,335.0388 USDT it then held for TRX on SunSwap, as the TRX converter did 25 minutes later with energy from the same lender, and sent 340,810.946043 TRX to the staking wallet at 03:31:36. Nothing else ties it to the group."
+    },
+    {
+      "id": "TREr3S65BRXbRxsJu5mPpjVCfNPPPPPPPP",
+      "address": "TREr3S65BRXbRxsJu5mPpjVCfNPPPPPPPP",
+      "label": "Staking wallet",
+      "role": "relay",
+      "uncertain": true,
+      "note": "Holds staked TRX and no USDT. Created 11 Nov 2026, when it received 946,172.26 TRX from TML17xZk1G6pYxMEf6HTGif6eytsWQ3xhS and staked 946,268 TRX. On 13 Dec it received 1,207,496.53304 TRX in three payments within 33 minutes, each from a wallet that had just swapped USDT for TRX on SunSwap with energy from the same lender, TD4VK6d3e3G3jLshNjyBwtw1bVFfxF4LpD: 438,110.645663 TRX from the test-payment sender at 03:25:12, 340,810.946043 TRX from TXqjk4zLKWnsuraobjQxCtwC99ZALpkf9w at 03:31:36, and 428,574.941334 TRX at 03:57:39, which is the 117,491.253657 USDT that came back from Ethereum that morning. At 04:00:57 it staked 1,210,160 TRX more, so 2,156,428 TRX is staked now. Staked TRX takes 14 days to withdraw, and Tether cannot freeze TRX. The wallet does not sign for itself. Since 11 Nov at 22:23:24 (transaction e38b768718f085c758f51ab622e7d1f4414acaf7a97cd6a1efd7cb6279ec1e33), unstaking takes two other addresses signing together, TCn6LfSVLxpSuXpyPZTKt8TJLT2F1DgbPQ and TF75YTmZ367ubG1vED6w1gKbPv3ZYpzWRT. TRtffEqPkAey5gN1gYGfLQmQ9V11111111 may stake, vote and send TRX. TRBG1uPe82sLjCdLnoqasBdieuTTTTTTTT may only lend the wallet's energy out, and all of it is lent: 2,154,731.743599 TRX of it to TKoqRRwHVvurU1MZGnv55aUusznG6VVTRX and the rest to TGYcMLb6G1i535PbFSs2qu8RfTXXXXXXXX. The same four addresses hold the keys of TGYcMLb6G1i535PbFSs2qu8RfTXXXXXXXX, a wallet created in January 2026 with 3,772,774 TRX staked, through which about 2.38 million USDT has passed since February 2026. So both wallets have one owner, who was active long before the theft. Who that is is not known. It may be the group or someone the group paid."
     }
   ],
   "transfers": [
@@ -6213,6 +6249,74 @@
       "token": "USDT",
       "tag": "move",
       "hash": "a71e410e95b616a1549684d1cbe458128052fddd3fd1c586acf6ebd01f508eb6"
+    },
+    {
+      "id": "1d013107e28d43b1ef89393e076efe5dbd630565a773ac9ba17cc1712204f081",
+      "time": "2026-12-13T03:25:12Z",
+      "from": "TUKkENsariKP1tysos8MmvNVA5vzBGabPv",
+      "to": "TREr3S65BRXbRxsJu5mPpjVCfNPPPPPPPP",
+      "amount": "438110.645663",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "1d013107e28d43b1ef89393e076efe5dbd630565a773ac9ba17cc1712204f081",
+      "show": "timeline",
+      "note": "TRX from swapping 120,003.003 USDT on SunSwap in the five minutes before. Not traced funds."
+    },
+    {
+      "id": "5caf8e81202aa4c502e4607af85abdecafa651cf6c68be584ed30cabba908fdf",
+      "time": "2026-12-13T03:31:36Z",
+      "from": "TXqjk4zLKWnsuraobjQxCtwC99ZALpkf9w",
+      "to": "TREr3S65BRXbRxsJu5mPpjVCfNPPPPPPPP",
+      "amount": "340810.946043",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "5caf8e81202aa4c502e4607af85abdecafa651cf6c68be584ed30cabba908fdf",
+      "show": "timeline",
+      "note": "TRX from swapping 93,335.0388 USDT on SunSwap in the three minutes before. Not traced funds."
+    },
+    {
+      "id": "171a8fdfa907d5f4b903a3f0f786f7f6984e4513306ac78c849f77099b4af60b",
+      "time": "2026-12-13T03:46:24Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "TP4WP6RevtDs5T17yUBLv4Z2t22GyuFER7",
+      "amount": "117491.253657",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "171a8fdfa907d5f4b903a3f0f786f7f6984e4513306ac78c849f77099b4af60b",
+      "note": "Came back from Ethereum. 0xd250114E89834Aa3491924B22a9a13436484A9D4 paid 117,526.51161 USDT into the bridge there at 03:42:11 in Ethereum transaction 0x04f306489957b55d12ea5f66692c1d000fde1e9087366ceb0b38f5ed8e328c7b. That address is not otherwise on this trace. It had received 117,546.51161 USDT at 03:38:47 from 0x0507525542da6dCd709Fa91422F93272025c276e, which got it by selling ETH for USDT in 8 swaps between 03:32:47 and 03:37:23. The same address sold ETH again the next day for the USDT that filled payout wallets 9 and 10. Where that ETH came from has not been traced."
+    },
+    {
+      "id": "447432f56c9a18bc4678d638fc6cdc28d5c79d6a652557c00013bdc2d56b183f",
+      "time": "2026-12-13T03:51:06Z",
+      "from": "TP4WP6RevtDs5T17yUBLv4Z2t22GyuFER7",
+      "to": "TD5hCxZFCGBtEeMqnkAoUMFYWzvb4e2oKP",
+      "amount": "117491.253657",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "447432f56c9a18bc4678d638fc6cdc28d5c79d6a652557c00013bdc2d56b183f",
+      "note": "Energy for this transfer came from another lender, TD4VK6d3e3G3jLshNjyBwtw1bVFfxF4LpD, not from TUi5qPcj."
+    },
+    {
+      "id": "c1550ecce30ee12b9f599d4d5426de49278b93e1f1e200066305d1b17656f3a0",
+      "time": "2026-12-13T03:56:15Z",
+      "from": "TD5hCxZFCGBtEeMqnkAoUMFYWzvb4e2oKP",
+      "to": "TDMMULN8e7dSGQEhcsCa25Pnd13NgRgDE3",
+      "amount": "428574.941329",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "c1550ecce30ee12b9f599d4d5426de49278b93e1f1e200066305d1b17656f3a0",
+      "note": "TRX from swapping the 117,491.253657 USDT on SunSwap, a decentralised exchange: 50,000 USDT at 03:53:21 in transaction 223906dd72c3658955d7f9681c5ae5e61edaaa31bee73c04e8218b65dec8d5b5 and 67,491.253657 USDT at 03:54:00 in transaction aa884ef4add3f2f86643756ce2de5d0862f61bb6a4bd19c4c98533f165a1e57e. The USDT went into the exchange's pool contract TVjuTE3V5bMVdpfNhid8kD2v35T2k1u1Br."
+    },
+    {
+      "id": "94ae6b25d63599d62f0c951f975fcb096e7bc7fa1139d1898cdfb28a1c8e56a9",
+      "time": "2026-12-13T03:57:39Z",
+      "from": "TDMMULN8e7dSGQEhcsCa25Pnd13NgRgDE3",
+      "to": "TREr3S65BRXbRxsJu5mPpjVCfNPPPPPPPP",
+      "amount": "428574.941334",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "94ae6b25d63599d62f0c951f975fcb096e7bc7fa1139d1898cdfb28a1c8e56a9",
+      "note": "The TRX from the swap, 84 seconds after it left the TRX converter."
     },
     {
       "id": "agg-160",

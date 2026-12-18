@@ -148,8 +148,8 @@ test('the view adds up what crossed and what is held on the other side', () => {
 test('the view follows the funds back through the bridge', () => {
   const { view, bridged } = make();
   // What the bridge's contract paid out on TRON is what was paid into the bridge on Ethereum, less its fee.
-  assert.equal(bridged.returned.length, 26);
-  assert.equal(bridged.returnedTotal, '1470879.232004');
+  assert.equal(bridged.returned.length, 27);
+  assert.equal(bridged.returnedTotal, '1588370.485661');
   for (const transfer of bridged.returned) {
     assert.deepEqual([transfer.from, transfer.token], [CONTRACT, 'USDT']);
     assert.match(transfer.note ?? '', /^Came back from Ethereum\. 0x[0-9a-fA-F]{40} paid [\d,.]+ USDT into the bridge there at \d\d:\d\d:\d\d in Ethereum transaction 0x[0-9a-f]{64}\./);
@@ -157,9 +157,9 @@ test('the view follows the funds back through the bridge', () => {
   }
   assert.deepEqual(bridged.returned.map((transfer) => transfer.time), bridged.returned.map((transfer) => transfer.time).sort(), 'oldest first');
 
-  // Seventeen of the 26 were paid in by wallets listed on Ethereum. Each names the TRON transaction that paid it out.
-  // The other nine, of 11, 13 and 14 Dec, were paid in by addresses that are not otherwise on the trace, and their notes say so.
-  assert.equal(bridged.returned.filter((transfer) => transfer.note?.includes('That address is not otherwise on this trace.')).length, 9);
+  // Seventeen of the 27 were paid in by wallets listed on Ethereum. Each names the TRON transaction that paid it out.
+  // The other ten, of 11, 13 and 14 Dec, were paid in by addresses that are not otherwise on the trace, and their notes say so.
+  assert.equal(bridged.returned.filter((transfer) => transfer.note?.includes('That address is not otherwise on this trace.')).length, 10);
   const sentBack = bridged.moves.filter((move) => move.to === BRIDGE_ON_ETHEREUM);
   assert.deepEqual([sentBack.length, sumAmounts(sentBack.map((move) => move.amount))], [17, '1090927.493834']);
   for (const move of sentBack) {
@@ -185,7 +185,7 @@ test('the view follows the funds back through the bridge', () => {
     ...snapshot,
     discovered: [{ id: 'f'.repeat(64), hash: 'f'.repeat(64), time: '2026-12-18T02:10:14Z', from: CONTRACT, to: bridged.returned[0].to, amount: '100', token: 'USDT', tag: 'move', discovered: true }],
   };
-  assert.equal(make(found).bridged.returnedTotal, '1470879.232004');
+  assert.equal(make(found).bridged.returnedTotal, '1588370.485661');
   assert.deepEqual([make(snapshot, { contract: '', crossings: [], wallets: [], moves: [] }).bridged.returned, make(snapshot, { contract: '', crossings: [], wallets: [], moves: [] }).bridged.returnedTotal], [[], '0']);
 });
 
@@ -315,15 +315,16 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   assert.deepEqual(sections.map((section) => section.id), ['brief', 'identifiers', 'path', 'pattern', 'destinations', 'actions', 'limits']);
   assert.match(
     text,
-    /Between 1 Dec 2026 and 16 Dec 2026, 1,568,647\.05 USDT from the group's wallets left TRON through a bridge to Ethereum\. At the last check, none of the wallets watched there held USDT\. 1,470,879\.23 USDT came back to TRON through the same bridge, between 2 Dec 2026 and 16 Dec 2026, to wallets on this trace\./,
+    /Between 1 Dec 2026 and 16 Dec 2026, 1,568,647\.05 USDT from the group's wallets left TRON through a bridge to Ethereum\. At the last check, none of the wallets watched there held USDT\. 1,588,370\.49 USDT came back to TRON through the same bridge, between 2 Dec 2026 and 16 Dec 2026, to wallets on this trace\./,
   );
-  // Less came back than went across, so nothing is said about funds from elsewhere in the payments back.
-  assert.doesNotMatch(text, /That is more than the group's wallets sent across/);
+  // More came back than went across. Part of it was bought on Ethereum with ETH whose origin has not been traced
+  // (the return of 13 Dec, 117,491.253657 USDT, is one such payment), and the text says why the figures differ.
+  assert.match(text, /to wallets on this trace\. That is more than the group's wallets sent across, because the payments back also carried USDT from senders this trace does not tie to the drains\./);
   assert.match(text, /2 wallets tied to the group held 32,517\.88 USDT/, 'the TRON figure is still given on its own');
   assert.ok(text.includes(`Bridge contract on TRON: ${CONTRACT}`));
   assert.match(
     text,
-    /Where: Sent through a bridge to Ethereum \| USDT: 1,568,647\.05 \| When: 1 Dec 2026 to 16 Dec 2026 \| What that means: 22 payments .* 1,568,176\.46 USDT arrived after the bridge's fee\. .* 1,470,879\.23 USDT later came back to TRON through the same bridge\./,
+    /Where: Sent through a bridge to Ethereum \| USDT: 1,568,647\.05 \| When: 1 Dec 2026 to 16 Dec 2026 \| What that means: 22 payments .* 1,568,176\.46 USDT arrived after the bridge's fee\. .* 1,588,370\.49 USDT later came back to TRON through the same bridge\./,
   );
   assert.ok(text.includes('Funds that came back through the bridge are counted in the bridge row and again in any row for where they went next.'));
   // Nothing is held on Ethereum in the saved check, so there is no address there to name and no freeze list for it.
@@ -343,13 +344,13 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   assert.ok(text.includes(`| From: ${RECIPIENT} | To: ${HOLDER} | Transaction: ${FORWARD}`));
   // Where the funds went from the wallets on Ethereum: on in pieces, or back to TRON.
   assert.ok(text.includes('124 transfers in that table, 477,248.97 USDT in all, went to addresses that are not wallets on this trace. The note on each says where it went from there.'));
-  assert.ok(text.includes('The bridge was also used in the other direction: USDT paid into it on Ethereum was paid out by its contract on TRON. These are the 26 payments it made to wallets on this trace, 1,470,879.23 USDT in all:'));
+  assert.ok(text.includes('The bridge was also used in the other direction: USDT paid into it on Ethereum was paid out by its contract on TRON. These are the 27 payments it made to wallets on this trace, 1,588,370.49 USDT in all:'));
   assert.ok(
     text.includes(
       '- Time (UTC): 6 Dec 2026, 01:45:24 | USDT: 29,716.625996 | Paid to: Payout wallet 2 | Address: TZ78E7WHzkHJ7UBW1nEkht2iTTHHa2KGHG | TRON transaction: e13d91c8b5f59abd440eae126eeb5ef62e5812583154bcc4dd065488d05fb376 | Note: Came back from Ethereum.',
     ),
   );
-  assert.ok(text.includes('Total | USDT: 1,470,879.232004'));
+  assert.ok(text.includes('Total | USDT: 1,588,370.485661'));
   // The bridge has its own part, so its contract is not listed again with the busy wallets the funds ended in.
   assert.ok(text.includes('- Wallet: Deposit hub | Address: TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY | USDT paid in: 1,168,933.83 | Payments: 409 |'));
   assert.ok(!text.includes('- Wallet: USDT0 bridge |'));
@@ -362,7 +363,7 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   // While a wallet on Ethereum holds USDT, it is named, counted and given a freeze list of its own.
   const held = make(HELD);
   const heldText = explanationText(buildExplanation(held.facts, held.view.wallets, { bridge: held.bridged }), 'Explanation');
-  assert.match(heldText, /left TRON through a bridge to Ethereum\. At the last check, 1 wallet there held 129,725\.54 USDT\. Tether issues USDT on Ethereum too and can freeze it there in the same way\. 1,470,879\.23 USDT came back/);
+  assert.match(heldText, /left TRON through a bridge to Ethereum\. At the last check, 1 wallet there held 129,725\.54 USDT\. Tether issues USDT on Ethereum too and can freeze it there in the same way\. 1,588,370\.49 USDT came back/);
   assert.ok(heldText.includes(`Ethereum address holding bridged USDT: ${HOLDER}`));
   assert.match(heldText, /Where: Held as USDT on Ethereum \| USDT: 129,725\.54 .* Tether can freeze it there too\.\n/);
   // Where some of what reached those wallets came from outside the group, the figure is qualified.
