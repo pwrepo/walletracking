@@ -238,7 +238,7 @@ export default function FlowGraph({
   const edges = useMemo(
     () =>
       graph.edges
-        .filter((edge) => showTrx || edge.token !== 'TRX')
+        .filter((edge) => showTrx || !edge.fees)
         // Thin lines over thick ones, and my funds on top, so nothing is buried.
         .sort((a, b) => Number(a.mine) - Number(b.mine) || Number(b.amount) - Number(a.amount)),
     [graph, showTrx],
@@ -249,7 +249,7 @@ export default function FlowGraph({
 
   // A line id never equals a wallet id, so one value can hold either selection.
   const chosenEdge = selected ? edgeById.get(selected) : undefined;
-  const selectedEdge = chosenEdge && (showTrx || chosenEdge.token !== 'TRX') ? chosenEdge : undefined;
+  const selectedEdge = chosenEdge && (showTrx || !chosenEdge.fees) ? chosenEdge : undefined;
   const selectedWallet = selected && !chosenEdge ? view.wallets.get(selected) : undefined;
 
   // What is lit: the wallet under the pointer, else the selected wallet or line.
@@ -343,6 +343,12 @@ export default function FlowGraph({
             </svg>
             USDD
           </li>
+          <li>
+            <svg width="22" height="16" aria-hidden="true">
+              <line x1="1" y1="8" x2="21" y2="8" className={styles.keyTrx} />
+            </svg>
+            TRX
+          </li>
         </ul>
         <label className={styles.toggle}>
           <input
@@ -350,11 +356,11 @@ export default function FlowGraph({
             checked={showTrx}
             onChange={(event) => {
               setShowTrx(event.target.checked);
-              // A selected TRX line is no longer drawn once TRX links are switched off.
-              if (!event.target.checked && chosenEdge?.token === 'TRX') onSelect(null);
+              // A selected fee line is no longer drawn once those links are switched off.
+              if (!event.target.checked && chosenEdge?.fees) onSelect(null);
             }}
           />
-          Show TRX links (fee top-ups)
+          Show TRX sent for fees (top-ups)
         </label>
       </div>
       <p className={styles.hint}>

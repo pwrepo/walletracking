@@ -66,6 +66,8 @@ export interface Transfer {
   approx?: boolean;
   /** Where the row appears. Default is both. */
   show?: 'graph' | 'timeline';
+  /** TRX that was bought with traced USDT, or that TRX moved on. Money on the move, not a fee: the flow graph always draws it. */
+  proceeds?: boolean;
   /** Found by a refresh and not yet in trace.json. */
   discovered?: boolean;
   note?: string;

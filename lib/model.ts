@@ -19,7 +19,7 @@ export interface GraphNode {
   x: number;
   y: number;
   rank: number;
-  /** Only linked by TRX (fees, activations). Drawn when TRX links are switched on. */
+  /** Only linked by TRX sent for fees or to activate a wallet. Drawn when those links are switched on. */
   trxOnly: boolean;
 }
 
@@ -35,6 +35,11 @@ export interface GraphEdge {
   lastTime: string;
   mine: boolean;
   discovered: boolean;
+  /**
+   * TRX sent for fees or to activate a wallet. Drawn when those links are switched on.
+   * False for USDT and USDD, and for TRX bought with traced USDT, which is money on the move and always drawn.
+   */
+  fees: boolean;
   transfers: Transfer[];
 }
 
@@ -171,6 +176,7 @@ export function buildGraph(view: View): Graph {
       edge.firstTime = transfer.time < edge.firstTime ? transfer.time : edge.firstTime;
       edge.mine ||= transfer.path === 'mine';
       edge.discovered &&= Boolean(transfer.discovered);
+      edge.fees &&= !transfer.proceeds;
       edge.transfers.push(transfer);
     } else {
       edges.set(id, {
@@ -184,15 +190,16 @@ export function buildGraph(view: View): Graph {
         lastTime: transfer.time,
         mine: transfer.path === 'mine',
         discovered: Boolean(transfer.discovered),
+        fees: transfer.token === 'TRX' && !transfer.proceeds,
         transfers: [transfer],
       });
     }
   }
   const all = [...edges.values()];
-  const value = all.filter((edge) => edge.token !== 'TRX');
+  const value = all.filter((edge) => !edge.fees);
   const valueIds = [...new Set(value.flatMap((edge) => [edge.from, edge.to]))];
 
-  // Money flows decide the layout. Wallets linked only by TRX are slotted in afterwards.
+  // Money flows decide the layout, TRX bought with traced USDT among them. Wallets linked only by TRX sent for fees are slotted in afterwards.
   // The path of the owner's funds takes the top row, so it is the first thing in view however large the graph grows.
   const topRow = [...new Set(value.filter((edge) => edge.mine).flatMap((edge) => [edge.from, edge.to]))];
   const layout = layoutGraph(valueIds, value, { columnWidth: COLUMN_WIDTH, rowHeight: ROW_HEIGHT, topRow });
@@ -201,7 +208,7 @@ export function buildGraph(view: View): Graph {
   const columnBottom = new Map<number, number>();
   for (const node of positions.values()) columnBottom.set(node.rank, Math.max(columnBottom.get(node.rank) ?? 0, node.y));
 
-  const trxOnly = [...new Set(all.filter((edge) => edge.token === 'TRX').flatMap((edge) => [edge.from, edge.to]))].filter((id) => !positions.has(id));
+  const trxOnly = [...new Set(all.filter((edge) => edge.fees).flatMap((edge) => [edge.from, edge.to]))].filter((id) => !positions.has(id));
   const trxOnlyIds = new Set(trxOnly);
   // Place the ones next to already-placed wallets first, so chains of TRX-only wallets resolve.
   let waiting = trxOnly;
@@ -237,6 +244,7 @@ export function buildGraph(view: View): Graph {
     edges: all.filter((edge) => positions.has(edge.from) && positions.has(edge.to)),
     width: layout.width,
     height: Math.max(0, ...nodes.map((node) => node.y)),
-    maxAmount: Math.max(1, ...value.map((edge) => Number(edge.amount))),
+    // TRX is a different unit, so it is left out of the scale.
+    maxAmount: Math.max(1, ...all.filter((edge) => edge.token !== 'TRX').map((edge) => Number(edge.amount))),
   };
 }

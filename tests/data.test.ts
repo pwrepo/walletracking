@@ -60,7 +60,7 @@ test('the graph draws every flow left to right and folds away one-time deposit a
   const graph = buildGraph(view);
   const at = new Map(graph.nodes.map((node) => [node.wallet.id, node]));
   for (const edge of graph.edges) {
-    if (edge.token === 'TRX') continue;
+    if (edge.fees) continue;
     assert.ok(at.get(edge.from)!.x < at.get(edge.to)!.x, `${view.wallets.get(edge.from)!.name} -> ${view.wallets.get(edge.to)!.name}`);
   }
   assert.ok(graph.nodes.every((node) => !node.wallet.hidden));
@@ -68,6 +68,56 @@ test('the graph draws every flow left to right and folds away one-time deposit a
   // The payouts in pieces are drawn as one node for each batch, not one for each of the 427 one-time addresses.
   const batches = graph.nodes.filter((node) => node.wallet.label.endsWith('one-time addresses'));
   assert.deepEqual(batches.map((node) => node.wallet.members?.length).sort((a, b) => (a ?? 0) - (b ?? 0)), [3, 4, 4, 6, 11, 14, 15, 21, 22, 26, 27, 31, 31, 32, 32, 33, 34, 37, 44]);
+});
+
+test('TRX bought with traced USDT is drawn with the money flows, and TRX sent for fees stays behind the switch', () => {
+  const view = buildView(trace, snapshot);
+  const graph = buildGraph(view);
+  const at = new Map(graph.nodes.map((node) => [node.wallet.id, node]));
+  const CONVERTER = 'TD5hCxZFCGBtEeMqnkAoUMFYWzvb4e2oKP';
+  const THROUGH = 'TDMMULN8e7dSGQEhcsCa25Pnd13NgRgDE3';
+  const STAKING = 'TREr3S65BRXbRxsJu5mPpjVCfNPPPPPPPP';
+
+  // The bridge return of 13 Dec was swapped for TRX, which went on to a staking wallet. Those two lines are money on the move.
+  const proceeds = graph.edges.filter((edge) => edge.token === 'TRX' && !edge.fees);
+  assert.deepEqual(
+    proceeds.map((edge) => [edge.from, edge.to, edge.amount]),
+    [
+      [CONVERTER, THROUGH, '428574.941329'],
+      [THROUGH, STAKING, '428574.941334'],
+    ],
+  );
+  // So the wallets they reach are laid out with the others, one column after the other, and are drawn without the switch.
+  assert.deepEqual([CONVERTER, THROUGH, STAKING].map((id) => [at.get(id)!.wallet.label, at.get(id)!.trxOnly]), [['TRX converter', false], ['TRX pass-through', false], ['Staking wallet', false]]);
+  const first = at.get(CONVERTER)!.rank;
+  assert.deepEqual([THROUGH, STAKING].map((id) => at.get(id)!.rank), [first + 1, first + 2]);
+
+  // Every other TRX line pays fees, activates a wallet or sweeps up what was left. No USDT or USDD line is ever one of those.
+  const fees = graph.edges.filter((edge) => edge.fees);
+  assert.equal(fees.length, 51);
+  assert.ok(fees.every((edge) => edge.token === 'TRX' && edge.transfers.every((transfer) => !transfer.proceeds)));
+  assert.equal(fees.length + proceeds.length, graph.edges.filter((edge) => edge.token === 'TRX').length);
+  // A wallet that only such lines reach is left out until they are switched on.
+  assert.deepEqual(
+    graph.nodes.filter((node) => node.trxOnly).map((node) => node.wallet.label).sort(),
+    ['Drained wallet', 'Drained wallet', 'Energy wallet', 'TRX pass-through', 'TRX pass-through', 'TRX sweep wallet'],
+  );
+  // TRX is another unit, so the scale for line widths is still the largest USDT or USDD line.
+  assert.equal(graph.maxAmount, 688122.517986);
+
+  // Without the mark the same two rows are fee lines, and the wallets they reach are drawn only with the switch.
+  const unmarked: Trace = { ...trace, transfers: trace.transfers.map((transfer) => ({ ...transfer, proceeds: undefined })) };
+  const plain = buildGraph(buildView(unmarked, snapshot));
+  assert.equal(plain.edges.filter((edge) => edge.fees).length, 53);
+  assert.deepEqual([THROUGH, STAKING].map((id) => plain.nodes.find((node) => node.wallet.id === id)!.trxOnly), [true, true]);
+
+  // The mark only means something on a TRX row that is not a fee top-up, and the data check says so.
+  const usdt = trace.transfers.find((transfer) => transfer.token === 'USDT')!;
+  const topUp = trace.transfers.find((transfer) => transfer.tag === 'fee-topup')!;
+  const wrong: Trace = { ...trace, transfers: trace.transfers.map((transfer) => (transfer === usdt || transfer === topUp ? { ...transfer, proceeds: true } : transfer)) };
+  const problems = validateTrace(wrong);
+  assert.equal(problems.length, 2);
+  for (const id of [usdt.id, topUp.id]) assert.ok(problems.some((problem) => problem.startsWith(`Transfer ${id} is marked "proceeds"`)), id);
 });
 
 test('the path of my funds runs along the top row of the graph', () => {

@@ -37,6 +37,9 @@ export function validateTrace(trace: Trace): string[] {
     if (!ids.has(transfer.to)) problems.push(`Transfer ${transfer.id} is to an unlisted wallet: ${transfer.to}`);
     if (transfer.hash && !/^[0-9a-f]{64}$/.test(transfer.hash)) problems.push(`Bad transaction hash: ${transfer.hash}`);
     if (Number.isNaN(Date.parse(transfer.time))) problems.push(`Bad time on ${transfer.id}: ${transfer.time}`);
+    if (transfer.proceeds && (transfer.token !== 'TRX' || transfer.tag === 'fee-topup')) {
+      problems.push(`Transfer ${transfer.id} is marked "proceeds", which is for TRX bought with traced USDT. USDT and USDD are always drawn and a fee top-up is not money on the move, so remove the mark`);
+    }
     try {
       if (toRaw(transfer.amount, 18) <= 0n) problems.push(`Amount must be above zero on ${transfer.id}`);
     } catch {
