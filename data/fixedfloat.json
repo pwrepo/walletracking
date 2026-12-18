@@ -149,7 +149,8 @@
     }
   ],
   "observations": [
-    "FixedFloat's hot wallet sent 20 TRX to a deposit address seconds after the USDT arrived there, to pay for forwarding it. Seen on 4 Dec 2026 for 12 of the 14 deposit addresses used on 28 Nov. This is how FixedFloat's one-time deposit addresses work, and it ties these addresses to FixedFloat."
+    "FixedFloat's hot wallet sent 20 TRX to a deposit address seconds after the USDT arrived there, to pay for forwarding it. Seen on 4 Dec 2026 for 12 of the 14 deposit addresses used on 28 Nov. This is how FixedFloat's one-time deposit addresses work, and it ties these addresses to FixedFloat.",
+    "FixedFloat's hot wallet paid 27,962.988 USDT in ten payments on 1 Dec 2026 between 17:02:42 and 17:43:03, 9 of 2,984.71 and one of 1,100.598 USDT, to TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua. That wallet received 109,934.0099 USDT back from Ethereum through the bridge the next day and paid everything on with energy from the group's energy wallet. These are payouts of orders in which another coin was paid in, so they are not among the 29 orders on this trace. FixedFloat's records for the ten payouts would show which coin was paid in and from which addresses. Seen on 17 Dec 2026."
   ],
   "searches": [
     {

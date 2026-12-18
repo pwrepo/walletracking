@@ -36,9 +36,9 @@ test('the export holds every wallet and every transfer once', () => {
   const data = make();
   assert.equal(data.wallets.length, trace.wallets.length);
   assert.equal(data.transfers.length + data.summedRows.length, trace.transfers.length);
-  assert.equal(data.transfers.length, 278);
-  assert.equal(data.summedRows.length, 76);
-  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 278, 'no hash twice');
+  assert.equal(data.transfers.length, 306);
+  assert.equal(data.summedRows.length, 85);
+  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 306, 'no hash twice');
   for (const row of data.transfers) {
     assert.match(row.hash, /^[0-9a-f]{64}$/);
     assert.ok(row.from && isTronAddress(row.from), `from of ${row.hash}`);
@@ -76,7 +76,7 @@ test('the parts written for Tether and for FixedFloat are complete', () => {
   );
   assert.deepEqual(
     data.heldNow.ownerUncertain.map((wallet) => wallet.address),
-    ['TAEdQ9UvzUs9ximLTGQ6szHQhakGSbZsNR', 'TQyeYUrSh62kWfTyiYTNeM3h1oEfuzMwN4', 'TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h', 'TKodFM52omn8daLcqjebhWsfMg6g69uy7j'],
+    ['TAEdQ9UvzUs9ximLTGQ6szHQhakGSbZsNR', 'TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5', 'TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w', 'TQyeYUrSh62kWfTyiYTNeM3h1oEfuzMwN4', 'TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h', 'TKodFM52omn8daLcqjebhWsfMg6g69uy7j'],
   );
 
   assert.equal(data.fixedFloat.hotWallet, 'TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf');
@@ -159,7 +159,7 @@ test('movements nobody has reviewed get their own section', () => {
   };
   const data = make(trace, found);
   assert.equal(data.notYetReviewed.length, 1);
-  assert.equal(data.transfers.length, 278, 'not mixed in with the reviewed transfers');
+  assert.equal(data.transfers.length, 306, 'not mixed in with the reviewed transfers');
   assert.ok(exportMarkdown(data).includes('## Movements found by the latest check and not yet reviewed'));
   assert.ok(!exportMarkdown(make()).includes('not yet reviewed\n'));
 });

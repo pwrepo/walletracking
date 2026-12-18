@@ -220,7 +220,7 @@ Copy `.env.example` to `.env.local`. All settings are optional.
 
 ### How a check paces itself
 
-A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. For the energy wallet it sends up to 11 more: one for the energy it delegated and one for each wallet it looks into. With the eight wallets watched now that is 17 to 27 requests, or about 20 to 30 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
+A check sends about two requests to TronGrid for each watched wallet, one at a time, about one a second. For the energy wallet it sends up to 11 more: one for the energy it delegated and one for each wallet it looks into. With the ten wallets watched now that is 21 to 31 requests, or about 25 to 35 seconds. That is slow on purpose. TronGrid does not publish fixed limits, says not to hard-code any, and blocks a caller that keeps asking after being told to slow down.
 
 The wallets on Ethereum are read from the block explorer while that runs: two requests for each watched wallet, with one more try if the explorer is busy. A failure there does not hold up the TRON part, and the page says which wallet could not be read.
 

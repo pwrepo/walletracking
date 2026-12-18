@@ -938,7 +938,7 @@
       "address": "TTW9cvje8J4LFY9mxcD3hXeJJGZdyy45zg",
       "label": "Pool E",
       "role": "pool",
-      "note": "Filled 2 Dec at 02:05 by four collectors. Emptied into the consolidation wallet on 5 Dec at 10:02:42."
+      "note": "Filled 2 Dec at 02:05 by four collectors. Emptied into the consolidation wallet on 5 Dec at 10:02:42. Six seconds before the first of them paid in, collector TGS1P1Up sent it 72.229885 TRX. That collector had passed its USDT to the large bridge sender two hours before."
     },
     {
       "id": "TAFqboJTSY5ud4s9kqP622agrnNpvB5J1w",
@@ -1181,7 +1181,7 @@
       "address": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
       "label": "FixedFloat",
       "role": "service",
-      "note": "Tagged \"FixedFloat Exchange Hot Wallet\" on Tronscan. 29 orders, 251,121.59 USDT. Payout coin and addresses are known only to FixedFloat."
+      "note": "Tagged \"FixedFloat Exchange Hot Wallet\" on Tronscan. 29 orders, 251,121.59 USDT. Payout coin and addresses are known only to FixedFloat. On 1 Dec it also paid 27,962.988 USDT in ten payouts to a wallet of the group, the distributor of 2 Dec."
     },
     {
       "id": "TLfBXJjA4Z4nHxqzegFZQDtyPed2TWPUft",
@@ -1265,7 +1265,7 @@
       "label": "Consolidation wallet",
       "role": "relay",
       "watch": true,
-      "note": "Took in Pools E, F, G and H and the holding wallet in the same second on 5 Dec at 10:02:42, then their leftover TRX. Paid all 156,189.839516 USDT on at 12:54:51. It came back into use on 15 Dec. At 04:51:18 Pool M and consolidation wallet 3 sent it their leftover TRX, 16,271.811156 TRX together, and at 04:51:24 Pool Q paid it 4,509.592005 USDT and then 3,285.122121 TRX. Three more wallets sent it leftover TRX that morning: the bridge sender of consolidation wallet 3, TF2Rns7fv4qxqTHKAxtapcdWGjQRGa8ysE, through which 160,634.008726 USDT went into the bridge on 11 Dec, and the large bridge sender TKn2bePp. Nothing else on this trace ties those last two to the group. When last traced it held the 4,509.592005 USDT and 19,849.489778 TRX."
+      "note": "Took in Pools E, F, G and H and the holding wallet in the same second on 5 Dec at 10:02:42, then their leftover TRX. Paid all 156,189.839516 USDT on at 12:54:51. It came back into use on 15 Dec. At 04:51:18 Pool M and consolidation wallet 3 sent it their leftover TRX, 16,271.811156 TRX together, and at 04:51:24 Pool Q paid it 4,509.592005 USDT and then 3,285.122121 TRX. Three more wallets sent it leftover TRX that morning: the bridge sender of consolidation wallet 3, TF2Rns7fv4qxqTHKAxtapcdWGjQRGa8ysE, through which 160,634.008726 USDT went into the bridge on 11 Dec, and the large bridge sender TKn2bePp. Nothing else on this trace ties TF2Rns7f to the group. When last traced it held the 4,509.592005 USDT and 19,849.489778 TRX."
     },
     {
       "id": "TE2Vv7ZPN1Ka5jKvgLkvV3TfSKVb7dBH6P",
@@ -1483,7 +1483,7 @@
       "address": "TA6Zk3Vc6xgp7MLBso5GtbGJfafTgK9NER",
       "label": "Payout wallet 1",
       "role": "relay",
-      "note": "Received 84,944.51 USDT on 5 Dec at 03:40:39 from TGt5Y5v7V68kPA48nHX8dfnXXxLz7sCbGa, which the bridge had paid two minutes before. The sender on Ethereum was 0xCc96eF4Cc5602cDDB6Cf4cDC635C270160827A45, the address that later paid the Ethereum fees of the bridge recipient. It paid 70,944.51 USDT out in 24 pieces of 3,000 USDT or less to new addresses that forwarded to the deposit hub, then sent its last 14,000 USDT to the bridge staging wallet with energy from TUi5qPcj. Where its funds came from before Ethereum has not been traced."
+      "note": "Received 84,944.51 USDT on 5 Dec at 03:40:39 from TGt5Y5v7V68kPA48nHX8dfnXXxLz7sCbGa, which the bridge had paid two minutes before. The sender on Ethereum was 0xCc96eF4Cc5602cDDB6Cf4cDC635C270160827A45, the address that later paid the Ethereum fees of the bridge recipient. It paid 70,944.51 USDT out in 24 pieces of 3,000 USDT or less to new addresses that forwarded to the deposit hub, then sent its last 14,000 USDT to the bridge staging wallet with energy from TUi5qPcj. Those funds are the sixth of the large bridge sender's eight payments of 2 Dec: 99,970 USDT reached Ethereum, 15,000 USDT was paid out there in pieces, and the rest came back."
     },
     {
       "id": "TZ78E7WHzkHJ7UBW1nEkht2iTTHHa2KGHG",
@@ -1660,8 +1660,8 @@
       "id": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
       "address": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
       "label": "Large bridge sender",
-      "role": "service",
-      "note": "Owner unknown. It paid 688,122.517986 USDT into the bridge in eight payments on 2 Dec between 00:19:51 and 00:50:24. One of them, 100,000 USDT, went to 0xc8f78e421CC58423045F3339dD58D3484c08D451, the Ethereum address that received Pool C's funds three days later. Where the other seven went has not been read. On 15 Dec at 08:18:06 it sent 58.303036 TRX to the group's first consolidation wallet, in transaction 1ae76ae27d75c07332a3aeeb67085480e2c80e43f597e8d9cc6fd53371d95b26, on the morning that wallet took in leftover TRX from four of the group's wallets. That is the first direct link between this wallet and the group. It is still counted as a third party here, so its payment into the bridge is left out of the group's figures."
+      "role": "relay",
+      "note": "Created 2 Dec at 00:18:09. Received 688,122.517986 USDT and 100 TRX from collector TGS1P1Up on 2 Dec at 00:17:54 and paid all of it into the USDT0 bridge in eight payments between 00:19:51 and 00:50:24, to seven addresses on Ethereum. TUi5qPcj delegated energy for the transfer in and for the payments out. 354,740.5494 USDT of it came back to TRON through the bridge between 2 and 5 Dec, to four new wallets, and most of the rest was paid out on Ethereum in pieces of 5,000 USDT or less. On 15 Dec at 08:18:06 it sent its leftover 58.303036 TRX to the first consolidation wallet, in transaction 1ae76ae27d75c07332a3aeeb67085480e2c80e43f597e8d9cc6fd53371d95b26. Three things tie it to the group: the energy wallet, its collector's payment to Pool E, and the wallets its funds came back to. Until 17 Dec this trace counted it as a third party."
     },
     {
       "id": "group:other-hubs",
@@ -1681,7 +1681,7 @@
       "address": "TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY",
       "label": "Deposit hub",
       "role": "service",
-      "note": "Busy wallet created 14 Jun 2026. Between 6 and 12 Dec, 109 new addresses that had each received one payment of 3,000 USDT or less from payout wallets 2 to 5 forwarded it here in batches, 314,386.3 USDT in all. On 13 Dec, 48 more did the same with 139,641.29 USDT from payout wallets 6 and 7. Between 14 and 16 Dec, 216 more did the same with 614,972.21 USDT: the pieces from payout wallets 8 to 14 and three pieces Pool R paid out itself. That is how a service collects from the deposit addresses it gives its customers. The pieces from payout wallet 1 and from the other bridge sender ended here the same way, and so did a 100 USDT payout from Pool C on 2 Dec. It pays out through THQqEfL9P7KxqF9Tq5PCLTSpddDm4v6qCo, which pays about 130 recipients a day. Who runs it is not known. Not followed further."
+      "note": "Busy wallet created 14 Jun 2026. Between 6 and 12 Dec, 109 new addresses that had each received one payment of 3,000 USDT or less from payout wallets 2 to 5 forwarded it here in batches, 314,386.3 USDT in all. On 5 Dec, before those, 35 addresses had forwarded 99,834.03 USDT from two earlier payout wallets, which paid out what came back from the large bridge sender's funds. On 13 Dec, 48 more did the same with 139,641.29 USDT from payout wallets 6 and 7. Between 14 and 16 Dec, 216 more did the same with 614,972.21 USDT: the pieces from payout wallets 8 to 14 and three pieces Pool R paid out itself. That is how a service collects from the deposit addresses it gives its customers. The pieces from payout wallet 1 and from the other bridge sender ended here the same way, and so did a 100 USDT payout from Pool C on 2 Dec. It pays out through THQqEfL9P7KxqF9Tq5PCLTSpddDm4v6qCo, which pays about 130 recipients a day. Who runs it is not known. Not followed further."
     },
     {
       "id": "TKtJgLEmAkqZ2Tuj3eBnqJKkeCHbghAx62",
@@ -2624,7 +2624,7 @@
       "role": "relay",
       "watch": true,
       "uncertain": true,
-      "note": "Took in 13,871.207658 USDT in 288 payments from 288 wallets between 15 Dec at 13:15:09 and 16 Dec at 04:17:21, largest first and most of them six seconds apart, each with energy from TUi5qPcj. That is how payout wallet 6 and Pool O were filled on 13 Dec, and it is what ties this wallet to the group. Nothing else does yet: it has paid nothing to a pool, a payout wallet or the deposit hub, so it is left out of the freeze total. It sent 2,000 USDT and 10 TRX to TKodFM52omn8daLcqjebhWsfMg6g69uy7j on 15 Dec at 13:56:24 and held the other 11,871.207658 USDT when last traced."
+      "note": "Took in 13,871.207658 USDT in 288 payments from 288 wallets between 15 Dec at 13:15:09 and 16 Dec at 04:17:21, largest first and most of them six seconds apart, each with energy from TUi5qPcj. That is how payout wallet 6 and Pool O were filled on 13 Dec, and it is what ties this wallet to the group. There is a second tie: the wallet it paid 2,000 USDT belongs to the party that the group's distributors paid on 2 and 4 Dec. It has paid nothing to a pool, a payout wallet or the deposit hub, so it is still left out of the freeze total. It sent 2,000 USDT and 10 TRX to TKodFM52omn8daLcqjebhWsfMg6g69uy7j on 15 Dec at 13:56:24 and held the other 11,871.207658 USDT when last traced."
     },
     {
       "id": "TKodFM52omn8daLcqjebhWsfMg6g69uy7j",
@@ -2633,7 +2633,7 @@
       "role": "relay",
       "watch": true,
       "uncertain": true,
-      "note": "Received 2,000 USDT and 10 TRX from the collection wallet on 15 Dec at 13:56:24. The address is older: created 9 Nov 2026, it had never held USDT before. It sent 100.71 USDT to a busy wallet, TEXJgJPBXiq1qcH5ZYUUf7EVCk4rP89L1j, at 14:28:30 with energy from another lender, not TUi5qPcj, and held the other 1,899.29 USDT when last traced. It may belong to someone the group paid."
+      "note": "Received 2,000 USDT and 10 TRX from the collection wallet on 15 Dec at 13:56:24. The address is older: created 9 Nov 2026, it had never held USDT before. It sent 100.71 USDT to a busy wallet, TEXJgJPBXiq1qcH5ZYUUf7EVCk4rP89L1j, at 14:28:30 with energy from another lender, not TUi5qPcj, and held the other 1,899.29 USDT when last traced. It was created on 9 Nov at 13:54:30, in the same second as the two wallets the group's distributors paid 197,347.45 USDT on 2 and 4 Dec, so one party runs all three. It may belong to someone the group paid."
     },
     {
       "id": "TEXJgJPBXiq1qcH5ZYUUf7EVCk4rP89L1j",
@@ -2884,6 +2884,193 @@
       "role": "pool",
       "watch": true,
       "note": "Created 17 Dec at 16:10:39 and filled within nine seconds by two collectors, at the hour a pool has been filled every day since 6 Dec. The fee wallet topped up one of them 12 seconds before, and TUi5qPcj delegated energy to both. When last traced it held all 28,008.288944 USDT and 117.821642 TRX, and nothing had left it."
+    },
+    {
+      "id": "group:lbs-senders",
+      "label": "3 senders",
+      "role": "source",
+      "members": [
+        "TYzHfYrS5p5ophroY1ckBEVY5Bpq5XGRcL",
+        "TLPXd7kJrsxeG7iWDyr2FGCDihiqPc8rNv",
+        "TL9gfkPGcV4n4tiM6DfhKZTKP4KiMX1Vz8"
+      ],
+      "note": "Three wallets that paid 1,617.725633 USDT into collector TGS1P1Up between 30 Nov at 19:09:21 and 1 Dec at 12:20:06, each with energy from TUi5qPcj seconds before. Owners unknown."
+    },
+    {
+      "id": "TFjjpbKtXJ9bLzccHXZctrejEPCPoXRV4C",
+      "address": "TFjjpbKtXJ9bLzccHXZctrejEPCPoXRV4C",
+      "label": "Sender",
+      "role": "source",
+      "note": "Received 686,400 USDT from TPbAUkPdMrKJ7UWv4Q3DkXaZQcnEpKMpXL on 1 Dec at 11:47:00, two hours after a test payment of 100 USDT from the same wallet. Three minutes later, at 11:50:09, all 686,504.792353 USDT it held left for collector TGS1P1Up, three seconds after TUi5qPcj delegated it energy. The same wallet sent it 100 TRX ten minutes after that, and 99.733004 TRX followed the USDT to the collector. No fee-wallet top-up came first, so this trace does not count it as a drain. It is the largest single transfer into a collector on this trace. Owner unknown."
+    },
+    {
+      "id": "TGS1P1UpwFJHVUAL2HWvxggJWV3KeQNMrj",
+      "address": "TGS1P1UpwFJHVUAL2HWvxggJWV3KeQNMrj",
+      "label": "Collector",
+      "role": "collector",
+      "note": "Created 30 Nov at 16:35:06. Took in 688,122.517986 USDT from four wallets between 30 Nov at 19:09:21 and 1 Dec at 12:20:06, each transfer with energy from TUi5qPcj. 686,504.792353 USDT of it came from one wallet. On 2 Dec at 00:17:54 it sent all of it, and 100 TRX, to a new wallet that paid it into the USDT0 bridge. It was not emptied into a pool. But at 02:05:21 it sent its leftover 72.229885 TRX to Pool E, six seconds before that pool was first filled, in transaction 28a0321e585cabb73c6181affa59620461505f2faea971168fae2b97fa0c5adf. That ties it to the group."
+    },
+    {
+      "id": "THQqEfL9P7KxqF9Tq5PCLTSpddDm4v6qCo",
+      "address": "THQqEfL9P7KxqF9Tq5PCLTSpddDm4v6qCo",
+      "label": "Deposit hub payout wallet",
+      "role": "service",
+      "note": "Created 1 Dec 2026. The wallet the deposit hub pays out through. On 2 Dec between 02:51:48 and 03:10:51 it paid 9,450.460226 USDT in four payments to the distributor of 2 Dec, three of them of about 2,984.49 USDT. So the service behind the deposit hub has paid the group as well as taking its payments in, and its records would show for whose account. Not followed further."
+    },
+    {
+      "id": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "address": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "label": "Distributor (2 Dec)",
+      "role": "relay",
+      "note": "Took in 147,347.458126 USDT from three places: 27,962.988 USDT in ten payouts from FixedFloat's hot wallet on 1 Dec, 9,450.460226 USDT in four payouts from the deposit hub's payout wallet early on 2 Dec, and 109,934.0099 USDT that came back from Ethereum through the bridge at 18:25:21 and 18:30:36, the first two payments of the large bridge sender. With energy from TUi5qPcj it paid 100,000 USDT to one wallet at 18:32:09 and 47,347.45 USDT to another 27 seconds later. TPzqNoP71Jsk3wMccVDTor3wWKdFG9XAr6 activated it at 18:27:48 with a dust amount of TRX."
+    },
+    {
+      "id": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "address": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "label": "Distributor (4 Dec)",
+      "role": "relay",
+      "note": "Received 99,940.009 USDT from Ethereum through the bridge on 4 Dec at 02:18:57 and 02:24:12: the third payment of the large bridge sender. It paid 50,000 USDT to a wallet the distributor of 2 Dec had also paid, at 08:23:36, 10,032 USDT to a busy wallet at 16:08:00, and the last 39,910.0154 USDT to a payout wallet on 5 Dec at 01:23:51, followed by 352.448739 TRX. Its energy came from another lender, TD4VK6d3e3G3jLshNjyBwtw1bVFfxF4LpD, not from TUi5qPcj. Two dust payments of 1.0032 USDT from look-alike addresses are in the last payment."
+    },
+    {
+      "id": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "address": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "label": "Recipient of 100,000 USDT",
+      "role": "relay",
+      "watch": true,
+      "uncertain": true,
+      "note": "Received 100,000 USDT from the distributor of 2 Dec at 18:32:09. It was created on 9 Nov 2026 at 13:54:30, in the same second as the recipient of 97,347.45 USDT and as the recipient of 2,000 USDT that the collection wallet paid on 15 Dec, so one party runs all three. Between 4 Dec and 14 Dec it paid 79,629.85 USDT on in 5 payments to three busy wallets, with energy from other lenders, not TUi5qPcj, and held the other 20,370.15 USDT when last traced. It may belong to someone the group paid."
+    },
+    {
+      "id": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "address": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "label": "Recipient of 97,347.45 USDT",
+      "role": "relay",
+      "watch": true,
+      "uncertain": true,
+      "note": "Received 47,347.45 USDT from the distributor of 2 Dec and 50,000 USDT from the distributor of 4 Dec. It was created on 9 Nov 2026 at 13:54:30, in the same second as the recipient of 100,000 USDT. It also took in 50,906 USDT from two wallets that are not on this trace. Between 3 Dec and 17 Dec it paid 133,901 USDT on in 31 payments to nine addresses, with energy from other lenders, not TUi5qPcj, and held the other 14,352.45 USDT when last traced. It may belong to someone the group paid."
+    },
+    {
+      "id": "TLNiKJQxVKZ8A7Lfn4cXVn9NbLpWfrtXXC",
+      "address": "TLNiKJQxVKZ8A7Lfn4cXVn9NbLpWfrtXXC",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Busy wallet created 28 Nov 2026. The recipient of 100,000 USDT paid it 36,310.92 USDT in two payments on 4 and 9 Dec. It has paid 25 addresses since 19 Nov. Who runs it is not known. Not followed further."
+    },
+    {
+      "id": "TCoLx5c36wxxx3xy13CdiU5BC6hQx67kAE",
+      "address": "TCoLx5c36wxxx3xy13CdiU5BC6hQx67kAE",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Busy wallet created 8 Nov 2026. The recipient of 100,000 USDT paid it 42,752.93 USDT in two payments on 10 and 14 Dec. It has paid 49 addresses since 9 Nov. Who runs it is not known. Not followed further."
+    },
+    {
+      "id": "TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD",
+      "address": "TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Busy wallet created 8 Sep 2026. The two recipients paid it 76,265 USDT in 12 payments between 4 Dec and 17 Dec. Between 9 and 17 Dec it took in USDT from 81 senders. Who runs it is not known. Not followed further."
+    },
+    {
+      "id": "group:payee-recipients",
+      "label": "8 other addresses",
+      "role": "service",
+      "members": [
+        "TR4Dzcmi55MdSAWTcLuxJURSFZbKwQKVDx",
+        "TCTfwGdvps3NEVh3esNxsEodyaEPBwQzKm",
+        "TN7WLEbKC7GgxddT4udVnyR8p2Gb91VLeL",
+        "TWAicmUmXdkQ6mhacLVTpEW3StVTGdqEDy",
+        "TFgEeGPtAqdM3hGEyr7Em5ui43LZ1TE5gw",
+        "TA3rRSyScvNJgBzQcay1Kq3cLGxCxVRdAz",
+        "TAfUf9PAc6qFjKibqkdk1ALU7W5si5K8Ky",
+        "TXmVNf2LnsnKAeP2XCqAszQxNMXgLMTHyz"
+      ],
+      "note": "Eight addresses the recipient of 97,347.45 USDT paid 58,202 USDT in 20 payments between 3 Dec and 12 Dec. The largest share, 37,828 USDT, went to TR4Dzcmi55MdSAWTcLuxJURSFZbKwQKVDx. Owners unknown. Not followed further."
+    },
+    {
+      "id": "TThyNZLMPw2LfWy8JQrJQzeHh2NHWs92xo",
+      "address": "TThyNZLMPw2LfWy8JQrJQzeHh2NHWs92xo",
+      "label": "Service wallet",
+      "role": "service",
+      "note": "Busy wallet created 27 Nov 2026. It has taken in 972,865 USDT in 23 payments from 10 senders and passes most of it to TBZ2gwPoeZrJsewTStFteH8FfZGgznLLB2. The distributor of 4 Dec paid it 10,032 USDT. Who runs it is not known. Not followed further."
+    },
+    {
+      "id": "TEpeGkye3JGYFjUpQujzP6cj9Cws84tXZx",
+      "address": "TEpeGkye3JGYFjUpQujzP6cj9Cws84tXZx",
+      "label": "Earlier payout wallet 1",
+      "role": "relay",
+      "note": "Received 39,910.0154 USDT and 352.448739 TRX from the distributor of 4 Dec on 5 Dec at 01:23:51. From 01:28:15 to 02:03:57 it paid out 39,912.01 USDT in 14 pieces of 3,000 USDT or less, each to a new address that forwarded it to the deposit hub, the way payout wallets 1 to 14 did after it. Its energy came from TD4VK6d3e3G3jLshNjyBwtw1bVFfxF4LpD, not from TUi5qPcj. At 02:21:30 it sent its leftover 346.602792 TRX to the next wallet to receive a bridge payout, which ties it to the group. Two dust payments of 1.001 USDT from look-alike addresses make up the difference."
+    },
+    {
+      "id": "group:early1-addresses",
+      "label": "14 one-time addresses",
+      "role": "relay",
+      "members": [
+        "TL87xRS8awbwFE8KxMgrBm98wY26B9RoRU",
+        "TVHNqL2mDSGz28N2yxkMrRFMsEw9KyzCJU",
+        "TMj3YtDZRN2KGqetAvSG5CuLiLPgzFAJhe",
+        "TK49Uw9KfGBk5p1Tesh7UhyPGPyZn8XvAN",
+        "TMNKKg6Tix2Lh6uMtFCEUhGcohXhMaJWtE",
+        "TWaEPGi5uQBG66uBqZy6rzC5YcF5UfDMPu",
+        "TBFMKpbXnCeCLiCxradCYJnmbjE2kPEWQ1",
+        "TQYTzLkjGMn8fFdnGPWvmPwA6bhnpbsBSP",
+        "TJ6TW7qExSETKUPAGgDqx4wc29YDuS8qVP",
+        "TRGE8dcNiZW4ioNciQieYuDBde2WQYWUWB",
+        "TR1kJf9QHzuiBQkSZzaW9QXywiJJpee67a",
+        "TB6SHuuDqug7HabxNG14ZaHigCjF97Lsyw",
+        "THc53maQ8j5ChUqPHHj9EMJtX2yexiZnTR",
+        "TGkpaQkPz57CQ7DxtJqo44sd3hhhjAZjm8"
+      ],
+      "note": "Each received one payment from earlier payout wallet 1 on 5 Dec and forwarded all of it to the deposit hub between 01:41:48 and 06:25:24. TUi5qPcj delegated energy to none of them."
+    },
+    {
+      "id": "TVTs2VSTsSjt4JeAPznnfRbdu6uj7PW1xj",
+      "address": "TVTs2VSTsSjt4JeAPznnfRbdu6uj7PW1xj",
+      "label": "Pass-through",
+      "role": "relay",
+      "note": "Received 59,922.0205 USDT from Ethereum through the bridge on 5 Dec at 02:11:09, ten minutes after earlier payout wallet 1 had sent it 346.602792 TRX. TUi5qPcj delegated energy at 02:48:39 and it sent everything on at 02:50:21, with 100 TRX. It went on serving the group: it sent dust amounts of TRX to payout wallets 2 and 3 on 6 Dec, minutes after each received its bridge payout, and on 14 Dec at 21:36:12 it sent 291.045632 TRX to TYEn1YDnBbMamuZ9obPiCxHAwoCKVBvrZG, the wallet that has activated the group's new wallets since 15 Dec."
+    },
+    {
+      "id": "TYkhKhNWpFhMqP47TCaDZW2tWpjhkptCH2",
+      "address": "TYkhKhNWpFhMqP47TCaDZW2tWpjhkptCH2",
+      "label": "Earlier payout wallet 2",
+      "role": "relay",
+      "note": "Received 59,922.0205 USDT on 5 Dec at 02:50:21, a bridge payout of that morning. From 02:52:33 to 03:30:24 it paid out 59,922.02 USDT in 21 pieces of 3,000 USDT or less, each to a new address that forwarded it to the deposit hub, with energy from TUi5qPcj. At 03:37:21 it sent its leftover 85.871571 TRX to the wallet that filled payout wallet 1 three minutes later."
+    },
+    {
+      "id": "group:early2-addresses",
+      "label": "21 one-time addresses",
+      "role": "relay",
+      "members": [
+        "TTh4eLJqkEjCkU8JKSGFaZuY4DU51CN9Nu",
+        "TAR566W4EKEtK6RjBDmYUzN6sHGFjbmLhD",
+        "TAq1JpZqJYUy7UW8gA4SqoRgnBUWmQjLAZ",
+        "TNX1AZN69WcYNj4b8wBC9nn84vEiiSijqV",
+        "TLQpUQBTtGW4Ln9fj1b5TTtbMsb3oHcdtR",
+        "TMxveiw7vvf1FRdcb88b2c71ZVUaKwMros",
+        "TJJzjZ4nXhotF5vwkyKJPfr2k5cB5z1spY",
+        "TWU3tjfsWKsukHRRQZvu3KUq8LPuQFHWLY",
+        "TDLDFHryqXYVisCTHcw1ZBztR5Tr7hvcum",
+        "TNvsiw8x9KLjp9HcdEvUMogDnFqXmNryvT",
+        "TP6rdjN6iaXpsuzJzDMDn8VDLfedwMq2TZ",
+        "TEi7uWxnnyJHSVPYZoUCF7aE8bALy3nF5Q",
+        "TYM9Kagj8zbuRmJtVfs832gXx3sXcUvCA2",
+        "TBu5XYGXWvnNwXmaGwhP1SWSBP3r3QNSvo",
+        "TR8Rna4VrNPrzaFrjk5NfpdeD4LuZbPiV2",
+        "TLa9o5UzeMVKBtwCFsYrF9meF1SAgdT2fz",
+        "TAJisUhZfUgiP3Qq4jrgp7uAqCcw4ytVeG",
+        "TCXMZ5eECUW6W3EiFYNfNnxPeHZLVkaVmC",
+        "TLdA8mBbygBiqUdBo5wNE4zTN4GL35RoAN",
+        "TV7uEPm6nAsaUrXpAdVSf5E6GQNgsLwe77",
+        "TJ8iUHC9YnLASNk5toZQsuqGFoHLTU7jNN"
+      ],
+      "note": "Each received one payment from earlier payout wallet 2 on 5 Dec and forwarded all of it to the deposit hub between 06:24:51 and 06:25:36. TUi5qPcj delegated energy to none of them."
+    },
+    {
+      "id": "TGt5Y5v7V68kPA48nHX8dfnXXxLz7sCbGa",
+      "address": "TGt5Y5v7V68kPA48nHX8dfnXXxLz7sCbGa",
+      "label": "Pass-through",
+      "role": "relay",
+      "note": "Received 84,944.51 USDT from Ethereum through the bridge on 5 Dec at 03:38:48, a minute after earlier payout wallet 2 had sent it 85.871571 TRX. TUi5qPcj delegated energy at 03:40:27 and it sent everything on to payout wallet 1 at 03:40:39."
     }
   ],
   "transfers": [
@@ -3689,6 +3876,17 @@
       "hash": "ff23a0e51fd262029d223f313faa8d3cd92e2cd5525c9944ad14f5bbe6870ed6"
     },
     {
+      "id": "agg-194",
+      "time": "2026-11-30T19:09:21Z",
+      "from": "group:lbs-senders",
+      "to": "TGS1P1UpwFJHVUAL2HWvxggJWV3KeQNMrj",
+      "amount": "1617.725633",
+      "token": "USDT",
+      "tag": "move",
+      "count": 3,
+      "note": "Three transfers between 30 Nov at 19:09:21 and 1 Dec at 12:20:06."
+    },
+    {
       "id": "370d9bfb79dd932a23900665d6c676d4ceb542a239b8c236783ecb8a3d97714f",
       "time": "2026-11-30T20:19:45Z",
       "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
@@ -3888,6 +4086,17 @@
       "hash": "c4906be04061466987a360262007a5a26964039cebb0600bce6768a66faa5888"
     },
     {
+      "id": "109960e3af0c4219857078bd8d5a9ff55445c179a783ae37499dd7acce01ef8d",
+      "time": "2026-12-01T11:50:09Z",
+      "from": "TFjjpbKtXJ9bLzccHXZctrejEPCPoXRV4C",
+      "to": "TGS1P1UpwFJHVUAL2HWvxggJWV3KeQNMrj",
+      "amount": "686504.792353",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "109960e3af0c4219857078bd8d5a9ff55445c179a783ae37499dd7acce01ef8d",
+      "note": "Energy was delegated by TUi5qPcj at 11:50:06."
+    },
+    {
       "id": "a8e4789f6b15759476a4d36d4937264228db4f92ef03cc5ec8195dc0195da967",
       "time": "2026-12-01T14:10:39Z",
       "from": "TT8MuyGyCm6Q3zRMQL1jEAtbcnznhc8etu",
@@ -3958,6 +4167,95 @@
       "hash": "05d298416c02ac0b26ad92ebed8522dff69de91a91911a76debd2c8418803119"
     },
     {
+      "id": "agg-195",
+      "time": "2026-12-01T17:02:42Z",
+      "from": "TDoXUNZ6PajKuiUkcYg3EDSV9bnqGqsbcf",
+      "to": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "amount": "27962.988",
+      "token": "USDT",
+      "tag": "move",
+      "count": 10,
+      "show": "timeline",
+      "note": "10 payments on 1 Dec between 17:02:42 and 17:43:03: 9 of 2,984.71 and one of 1,100.598 USDT. They are payouts of FixedFloat orders in which another coin was paid in. They do not answer the 29 orders on this trace, which paid USDT in."
+    },
+    {
+      "id": "c43e2d71a1329103cb112030cb88d15f306f1d542e44b7155199b6727c67a1ff",
+      "time": "2026-12-02T00:17:54Z",
+      "from": "TGS1P1UpwFJHVUAL2HWvxggJWV3KeQNMrj",
+      "to": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "amount": "688122.517986",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "c43e2d71a1329103cb112030cb88d15f306f1d542e44b7155199b6727c67a1ff",
+      "note": "Energy was delegated by TUi5qPcj at 00:17:24."
+    },
+    {
+      "id": "9beccc5b48d5dfa35e407947dca9f368a0b886ce08c3704b630c28aa986ca43f",
+      "time": "2026-12-02T00:19:51Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "10000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "9beccc5b48d5dfa35e407947dca9f368a0b886ce08c3704b630c28aa986ca43f",
+      "note": "Bridged to Ethereum. 9,997 USDT reached 0x34B0014BE30E7EA9d4064445a804e4FEf7b7e682 at 00:21:47 in Ethereum transaction 0xce246a0c36fec04f7c778229a64a0379c4aea35e252cf2b31a973415e82340a6."
+    },
+    {
+      "id": "d4813959a88f85016b2b5d5c78d93f37347e7d1d2409292301d1594b1051ce9e",
+      "time": "2026-12-02T00:22:48Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "d4813959a88f85016b2b5d5c78d93f37347e7d1d2409292301d1594b1051ce9e",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0x34B0014BE30E7EA9d4064445a804e4FEf7b7e682 at 00:24:47 in Ethereum transaction 0x63140f771f4d6fdc2dfce6ebbbe3d06a033c2474e4548bde5fde05660a1c33c7."
+    },
+    {
+      "id": "839c026926a12e5fc552419b7fa44c64526502c4397a68ae16fc4c22f133b2e0",
+      "time": "2026-12-02T00:26:00Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "839c026926a12e5fc552419b7fa44c64526502c4397a68ae16fc4c22f133b2e0",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0x855B17532D76C301eAC0DB235b7A7742966c7efc at 00:28:11 in Ethereum transaction 0x687756695d134eaecb11f2672fb4ff9bebb370946d8dad777a82d7498b609dcb."
+    },
+    {
+      "id": "bc3b9f8e4df9c0c58522e279f1df3cc9bd6412862c344248fd2edd5f33a0a598",
+      "time": "2026-12-02T00:28:57Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "bc3b9f8e4df9c0c58522e279f1df3cc9bd6412862c344248fd2edd5f33a0a598",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0x7bfd29D6cABb059bDde357cE9c0E71e1e14FD971 at 00:30:59 in Ethereum transaction 0xe736b8992ea84e96503425663a2f38b55c6a959d6ba57e821bca335028f534b8."
+    },
+    {
+      "id": "177dd2498f0582cbe0bbe0cebb48631fd8d2541b4e71d5f943331ccd354232a9",
+      "time": "2026-12-02T00:31:24Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "177dd2498f0582cbe0bbe0cebb48631fd8d2541b4e71d5f943331ccd354232a9",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0x4d0fa97bDA229EfBCe1D598C20759C7385d7CaF5 at 00:33:47 in Ethereum transaction 0x600fea59a691ddde0fb6b324e86b99bdeb56b3a73a0b2596b2ff5727b8b54e88."
+    },
+    {
+      "id": "6e824588c5f69a70966d671627f78b79b9eedaed19a2487b3bf850dd443c87e2",
+      "time": "2026-12-02T00:35:00Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "6e824588c5f69a70966d671627f78b79b9eedaed19a2487b3bf850dd443c87e2",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0xCcBCFfDFd1f55D8D4b3E2DdFBBdA2c1d1973C9C5 at 00:36:59 in Ethereum transaction 0x739cc32dd9e8ccf5641c1f76b38cce9f84c79975f502b5d44dbb66ed5ab1d13a."
+    },
+    {
       "id": "44311f0f46cd49bc4fd76830edf9d4121bb9adaa04768806d40b864ef9fb040e",
       "time": "2026-12-02T00:39:33Z",
       "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
@@ -3967,6 +4265,17 @@
       "tag": "move",
       "hash": "44311f0f46cd49bc4fd76830edf9d4121bb9adaa04768806d40b864ef9fb040e",
       "note": "Bridged to Ethereum. 99,970 USDT reached 0xc8f78e421CC58423045F3339dD58D3484c08D451 at 00:41:35 in Ethereum transaction 0x1d325c79a0b7b3df4e03864148e81b23a34cf69cea43fc07d3ea085bb1f2fd02. One of eight payments this wallet made to the bridge that night."
+    },
+    {
+      "id": "6a9b7b8a9f72ded77ab6f4df48fab1220ccbe8b6a3786d9109c9fabda3ee7cd9",
+      "time": "2026-12-02T00:50:24Z",
+      "from": "TKn2bePpBamxZPDTGxYnDLbWrzd5MS6oV3",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "78122.517986",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "6a9b7b8a9f72ded77ab6f4df48fab1220ccbe8b6a3786d9109c9fabda3ee7cd9",
+      "note": "Bridged to Ethereum. 78,099.081231 USDT reached 0x2350FAa5aB7950d4dFb576D2779922D9C7789A14 at 00:52:23 in Ethereum transaction 0x83927c0aabb822829ffd5c9588a1009ceb3ea374877b030fe385f6be4fabced2."
     },
     {
       "id": "aaf7c34844d52292dede3556067301d571007d2b0b42a8f2573abada0a1238e2",
@@ -4017,6 +4326,17 @@
       "token": "USDT",
       "tag": "sweep",
       "hash": "a041200bb5e8fbb4992c98551b86440c3abafaaa144154c6c75d42fcead8f224"
+    },
+    {
+      "id": "agg-196",
+      "time": "2026-12-02T02:51:48Z",
+      "from": "THQqEfL9P7KxqF9Tq5PCLTSpddDm4v6qCo",
+      "to": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "amount": "9450.460226",
+      "token": "USDT",
+      "tag": "move",
+      "count": 4,
+      "note": "4 payments on 2 Dec between 02:51:48 and 03:10:51."
     },
     {
       "id": "1218d4e2764f8a8d278a1c7b5d641d7e9c45b240b8491cdcd2df417761d9fd6b",
@@ -4282,6 +4602,50 @@
       "hash": "b32b3849edb7b54044c1c0bfa235a7c75eb84be59534869b3d17de869acd4cd6"
     },
     {
+      "id": "6bc1b42a4de5b04ca314f81dab541f05c810463047aadb95c43025a62b9ffdef",
+      "time": "2026-12-02T18:25:21Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "amount": "12996.1",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "6bc1b42a4de5b04ca314f81dab541f05c810463047aadb95c43025a62b9ffdef",
+      "note": "Came back from Ethereum. 0x868d38826330A134BaC27b0E4b9a03a2Dd3E8Ef4 paid 13,000 USDT into the bridge there at 18:21:35 in Ethereum transaction 0xd09ace03810716ad202a61d1497baf1c1ee55bdc4d868b56d9e7c4351b9b9d64. That is the holding wallet on Ethereum that had received the first two payments of the large bridge sender."
+    },
+    {
+      "id": "3798bce04da33937a0744e5276a5eb4a4e1fb146b357d5cd95239d1f2ebd8543",
+      "time": "2026-12-02T18:30:36Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "amount": "96937.9099",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "3798bce04da33937a0744e5276a5eb4a4e1fb146b357d5cd95239d1f2ebd8543",
+      "note": "Came back from Ethereum. 0x868d38826330A134BaC27b0E4b9a03a2Dd3E8Ef4 paid 96,967 USDT into the bridge there at 18:26:47 in Ethereum transaction 0xeedd0b9e7a428ac7c1a095aebcb194742941eed2691c6d5dfa4a2ac9f5ef437d. The same holding wallet as the payout five minutes before."
+    },
+    {
+      "id": "1fa093c31077b1f73986d0abc45eaa002ca3e06da30200a1b4ebbdab3823e4d9",
+      "time": "2026-12-02T18:32:09Z",
+      "from": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "to": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "1fa093c31077b1f73986d0abc45eaa002ca3e06da30200a1b4ebbdab3823e4d9",
+      "note": "Energy was delegated by TUi5qPcj at 18:31:48."
+    },
+    {
+      "id": "219492cec8427928783d000b1aa921ec33a9cd22a6652b01cb6b1a311be9174a",
+      "time": "2026-12-02T18:32:36Z",
+      "from": "TMBWDVEDCKbvxxJ9MvmrnPSMNvg57dnkua",
+      "to": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "amount": "47347.45",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "219492cec8427928783d000b1aa921ec33a9cd22a6652b01cb6b1a311be9174a",
+      "note": "Energy was delegated by TUi5qPcj at 18:31:48."
+    },
+    {
       "id": "0bd30741979e9355f30606e36e5f22bf4b117ecb3e7c1bb243afd7891c34055e",
       "time": "2026-12-03T04:43:42Z",
       "from": "TXPaGKf6rAVFSJknLpPfTKwSixDfDT2uHb",
@@ -4290,6 +4654,17 @@
       "token": "USDT",
       "tag": "move",
       "hash": "0bd30741979e9355f30606e36e5f22bf4b117ecb3e7c1bb243afd7891c34055e"
+    },
+    {
+      "id": "agg-197",
+      "time": "2026-12-03T07:33:51Z",
+      "from": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "to": "group:payee-recipients",
+      "amount": "58202",
+      "token": "USDT",
+      "tag": "move",
+      "count": 20,
+      "note": "20 payments between 3 Dec at 07:33:51 and 12 Dec at 15:11:18."
     },
     {
       "id": "2104a947ce8329c6abae0e0e3747eb6f7c30b032981eb23976a28b4026f8302a",
@@ -4333,6 +4708,28 @@
       "note": "Five transfers on 4 Dec between 02:01:48 and 14:30:24."
     },
     {
+      "id": "c92cb810b5debbc3f9999621d198f15ac7529a58ba128e0c2fdedacbb98a24c7",
+      "time": "2026-12-04T02:18:57Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "amount": "19964.009",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "c92cb810b5debbc3f9999621d198f15ac7529a58ba128e0c2fdedacbb98a24c7",
+      "note": "Came back from Ethereum. 0x028b38fAa8F7aD3b784Ce0e99b9beFd048D126de paid 19,970 USDT into the bridge there at 02:15:11 in Ethereum transaction 0xbf7bc15674f1a9290d1518824787222863f6368493acd63b8ecf39909483c3ba. That is the holding wallet on Ethereum that had received the third payment of the large bridge sender."
+    },
+    {
+      "id": "a1b6a51e1d209bd11119606f0a15cf046d29741a755a2b2824f559b1d741e5ce",
+      "time": "2026-12-04T02:24:12Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "amount": "79976",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "a1b6a51e1d209bd11119606f0a15cf046d29741a755a2b2824f559b1d741e5ce",
+      "note": "Came back from Ethereum. 0x028b38fAa8F7aD3b784Ce0e99b9beFd048D126de paid 80,000 USDT into the bridge there at 02:20:23 in Ethereum transaction 0x49d17d1fc6f1210438cc8330d4a573bb8ae10f6495125c039550418550687a52. The same holding wallet as the payout five minutes before."
+    },
+    {
       "id": "e69022bf341023b28e3b0df853b5448ec56535f91d6c30a002d416b6018282da",
       "time": "2026-12-04T02:26:27Z",
       "from": "TAFWTF3f8oscrCU6zN9NZUNcX6CsgHdATK",
@@ -4360,6 +4757,27 @@
       "amount": "851.03855",
       "token": "USDT",
       "tag": "move"
+    },
+    {
+      "id": "agg-198",
+      "time": "2026-12-04T08:15:54Z",
+      "from": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "to": "TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD",
+      "amount": "67781",
+      "token": "USDT",
+      "tag": "move",
+      "count": 10,
+      "note": "10 payments between 4 Dec at 08:15:54 and 16 Dec at 14:00:09."
+    },
+    {
+      "id": "e87ab06e3519a273374c4ce7326b8c7380802a1ba1a1869f752861177c1aee58",
+      "time": "2026-12-04T08:23:36Z",
+      "from": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "to": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "amount": "50000",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "e87ab06e3519a273374c4ce7326b8c7380802a1ba1a1869f752861177c1aee58"
     },
     {
       "id": "c0790dcfc1f2f048f961e470770973c2a31a28aa16e174f38415bff8596fd4f8",
@@ -4391,6 +4809,26 @@
       "tag": "move",
       "count": 2,
       "note": "Two transfers on 4 Dec, at 13:39:36 and 14:35:33."
+    },
+    {
+      "id": "0bcc90b9b7835f8c406f0b6baab87b8af4563bf770b2f8623f62f4e5c3b188e0",
+      "time": "2026-12-04T16:04:06Z",
+      "from": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "to": "TLNiKJQxVKZ8A7Lfn4cXVn9NbLpWfrtXXC",
+      "amount": "19052.92",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "0bcc90b9b7835f8c406f0b6baab87b8af4563bf770b2f8623f62f4e5c3b188e0"
+    },
+    {
+      "id": "a2add4e822fcede1dd9cba9576098444318f5a9311517e795f94c748b0fd64be",
+      "time": "2026-12-04T16:08:00Z",
+      "from": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "to": "TThyNZLMPw2LfWy8JQrJQzeHh2NHWs92xo",
+      "amount": "10032",
+      "token": "USDT",
+      "tag": "payout",
+      "hash": "a2add4e822fcede1dd9cba9576098444318f5a9311517e795f94c748b0fd64be"
     },
     {
       "id": "fe99dca4cfa97bf29f426d62e8a2882eb07a3c0ca94bbc3f02d3f5d073d63164",
@@ -4451,6 +4889,105 @@
       "token": "USDT",
       "tag": "sweep",
       "hash": "0a44aab341b3470c5974c36f294b7418dec749d8a42b56d1e80735130f6b31a8"
+    },
+    {
+      "id": "159641fda9bc03f0ad26391f54eedffd3217a6a9ab3583a3e3f2b1e2a3a2bdb6",
+      "time": "2026-12-05T01:23:51Z",
+      "from": "THvvxKq8kx2FoKFgbgjFbxG97WWsopf7XV",
+      "to": "TEpeGkye3JGYFjUpQujzP6cj9Cws84tXZx",
+      "amount": "39910.0154",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "159641fda9bc03f0ad26391f54eedffd3217a6a9ab3583a3e3f2b1e2a3a2bdb6"
+    },
+    {
+      "id": "agg-199",
+      "time": "2026-12-05T01:28:15Z",
+      "from": "TEpeGkye3JGYFjUpQujzP6cj9Cws84tXZx",
+      "to": "group:early1-addresses",
+      "amount": "39912.01",
+      "token": "USDT",
+      "tag": "payout",
+      "count": 14,
+      "note": "14 payments between 01:28:15 and 02:03:57, each to a new address: 12 of 3,000 and one each of 2,912.01 and 1,000 USDT."
+    },
+    {
+      "id": "agg-200",
+      "time": "2026-12-05T01:41:48Z",
+      "from": "group:early1-addresses",
+      "to": "TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY",
+      "amount": "39912.01",
+      "token": "USDT",
+      "tag": "move",
+      "count": 14,
+      "note": "Each address forwarded what it had received, between 01:41:48 and 06:25:24."
+    },
+    {
+      "id": "ab6f3a56df8672c227ce3cdf4b4e6806edb114b837715c956f37b146a660aef2",
+      "time": "2026-12-05T02:11:09Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "TVTs2VSTsSjt4JeAPznnfRbdu6uj7PW1xj",
+      "amount": "59922.0205",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "ab6f3a56df8672c227ce3cdf4b4e6806edb114b837715c956f37b146a660aef2",
+      "note": "Came back from Ethereum. 0x3BeB5BEd33f7032887e1d083e95A4b1971932691 paid 59,940.0025 USDT into the bridge there at 02:07:23 in Ethereum transaction 0xbf3f3d35d700479afab58122ed41b4f0b38e3d6c2df9d60ac6d62600b45eea6b. That is payout wallet 4 on Ethereum, which had received the fifth payment of the large bridge sender."
+    },
+    {
+      "id": "f3396dbb7ba373007e557149996bd0234a3ac57e72c48be3f4d16b8af5aae3c5",
+      "time": "2026-12-05T02:50:21Z",
+      "from": "TVTs2VSTsSjt4JeAPznnfRbdu6uj7PW1xj",
+      "to": "TYkhKhNWpFhMqP47TCaDZW2tWpjhkptCH2",
+      "amount": "59922.0205",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "f3396dbb7ba373007e557149996bd0234a3ac57e72c48be3f4d16b8af5aae3c5",
+      "note": "Energy was delegated by TUi5qPcj at 02:48:39."
+    },
+    {
+      "id": "agg-201",
+      "time": "2026-12-05T02:52:33Z",
+      "from": "TYkhKhNWpFhMqP47TCaDZW2tWpjhkptCH2",
+      "to": "group:early2-addresses",
+      "amount": "59922.02",
+      "token": "USDT",
+      "tag": "payout",
+      "count": 21,
+      "note": "21 payments between 02:52:33 and 03:30:24, each to a new address: 18 of 3,000, 2 of 2,000 and one of 1,922.02 USDT."
+    },
+    {
+      "id": "8901af84742d810af35dd8d264dfacdfb1ae84a846aae47c050d2f3562bf8a74",
+      "time": "2026-12-05T03:38:48Z",
+      "from": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "to": "TGt5Y5v7V68kPA48nHX8dfnXXxLz7sCbGa",
+      "amount": "84944.51",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "8901af84742d810af35dd8d264dfacdfb1ae84a846aae47c050d2f3562bf8a74",
+      "show": "timeline",
+      "note": "Came back from Ethereum. 0xCc96eF4Cc5602cDDB6Cf4cDC635C270160827A45 paid 84,970.001 USDT into the bridge there at 03:34:59 in Ethereum transaction 0xa0141ce7b5da27d810477c029f926b453f76d3d80aa74569e644234fef1e3657. That is payout wallet 5 on Ethereum, which had received the sixth payment of the large bridge sender."
+    },
+    {
+      "id": "76e9e5b245394719740e86ed2257f6b447ad1dad2544a825503076654cd4ffdb",
+      "time": "2026-12-05T03:40:39Z",
+      "from": "TGt5Y5v7V68kPA48nHX8dfnXXxLz7sCbGa",
+      "to": "TA6Zk3Vc6xgp7MLBso5GtbGJfafTgK9NER",
+      "amount": "84944.51",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "76e9e5b245394719740e86ed2257f6b447ad1dad2544a825503076654cd4ffdb",
+      "note": "Energy was delegated by TUi5qPcj at 03:40:27."
+    },
+    {
+      "id": "agg-202",
+      "time": "2026-12-05T06:24:51Z",
+      "from": "group:early2-addresses",
+      "to": "TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY",
+      "amount": "59922.02",
+      "token": "USDT",
+      "tag": "move",
+      "count": 21,
+      "note": "Each address forwarded what it had received, between 06:24:51 and 06:25:36."
     },
     {
       "id": "931289ca3d3a7b9255102ebd32d6c5237b79243fe733a90649f5fcf6b82b1804",
@@ -4871,6 +5408,16 @@
       "note": "Energy for this transfer was delegated by TUi5qPcj at 10:02:42."
     },
     {
+      "id": "18420b0dc774a4cf3c2982aa8969b1c007368490f1a3cb78e72dfbe0cdfaa29c",
+      "time": "2026-12-09T10:25:30Z",
+      "from": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "to": "TLNiKJQxVKZ8A7Lfn4cXVn9NbLpWfrtXXC",
+      "amount": "17258",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "18420b0dc774a4cf3c2982aa8969b1c007368490f1a3cb78e72dfbe0cdfaa29c"
+    },
+    {
       "id": "92cda34f0063bc765e677fabb1f5403e2f12bbb3a821a5a4efa47dbf3cd02351",
       "time": "2026-12-09T10:59:39Z",
       "from": "TAYs1VyWZmsxe7aTRyXBoBBiN3xDcQPvTg",
@@ -4932,6 +5479,16 @@
       "tag": "sweep",
       "hash": "b9acfa2a365bc9c5e767eebb4458799ea501a8b29461353e2a335d8b05bd9051",
       "note": "Energy for this transfer was delegated by TUi5qPcj at 16:42:24."
+    },
+    {
+      "id": "1d17607479b9b0675d2e119bfbab78ac3ccea39dd2d2fcd1d928ee5a0b69d447",
+      "time": "2026-12-10T04:22:33Z",
+      "from": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "to": "TCoLx5c36wxxx3xy13CdiU5BC6hQx67kAE",
+      "amount": "33274",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "1d17607479b9b0675d2e119bfbab78ac3ccea39dd2d2fcd1d928ee5a0b69d447"
     },
     {
       "id": "cce86a2d31ffa7447ddd694b86608d52add123de9f5924344f93a6acc1494735",
@@ -6065,6 +6622,26 @@
       "note": "Each address forwarded what it had received, between 10:09:27 and 18:31:06."
     },
     {
+      "id": "3c99aea33e1e79489e430a382fa7f8c32e7877ae9cc331bd9320598a573210fe",
+      "time": "2026-12-14T12:09:27Z",
+      "from": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "to": "TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD",
+      "amount": "566",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "3c99aea33e1e79489e430a382fa7f8c32e7877ae9cc331bd9320598a573210fe"
+    },
+    {
+      "id": "c4cdf4dc698f240e9e57b99708e566597592d5e37598469f502b0ce97dd0626b",
+      "time": "2026-12-14T12:13:00Z",
+      "from": "TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5",
+      "to": "TCoLx5c36wxxx3xy13CdiU5BC6hQx67kAE",
+      "amount": "9478.93",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "c4cdf4dc698f240e9e57b99708e566597592d5e37598469f502b0ce97dd0626b"
+    },
+    {
       "id": "agg-175",
       "time": "2026-12-14T14:15:42Z",
       "from": "group:poolQ-senders",
@@ -6639,6 +7216,16 @@
       "tag": "move",
       "count": 3,
       "note": "Three transfers on 17 Dec between 06:58:09 and 15:59:30."
+    },
+    {
+      "id": "8a0f04d4c1fa8d81625ae940806c82951b8b08ed4ce832b2ed91a78ab61240bf",
+      "time": "2026-12-17T08:52:54Z",
+      "from": "TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w",
+      "to": "TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD",
+      "amount": "7918",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "8a0f04d4c1fa8d81625ae940806c82951b8b08ed4ce832b2ed91a78ab61240bf"
     },
     {
       "id": "caf526731e6132f82f586800508e7a7687fc25beb5109b5b4cd268adc33f79a9",
