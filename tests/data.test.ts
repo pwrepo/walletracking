@@ -36,12 +36,14 @@ test('every balance in the saved check belongs to a listed wallet', () => {
 test('the view adds up the freeze total without the uncertain wallet', () => {
   const view = buildView(trace, snapshot);
   assert.equal(view.groupTotal, '32517.880949');
-  assert.equal(view.uncertainTotal, '89470.438658');
+  assert.equal(view.uncertainTotal, '124193.038658');
   assert.deepEqual(
     view.holders.map((wallet) => [wallet.label, Boolean(wallet.uncertain)]),
     [
       ['Recipient of 72,588.94 USDT', true],
       ['Pool T', false],
+      ['Recipient of 100,000 USDT', true],
+      ['Recipient of 97,347.45 USDT', true],
       ['Collection wallet (sorted list)', true],
       ['Consolidation wallet', false],
       ['Recipient of 3,000 USDT', true],
@@ -63,9 +65,9 @@ test('the graph draws every flow left to right and folds away one-time deposit a
   }
   assert.ok(graph.nodes.every((node) => !node.wallet.hidden));
   assert.ok(graph.nodes.length > 200 && graph.nodes.length < 300, String(graph.nodes.length));
-  // The payouts in pieces are drawn as one node for each batch, not one for each of the 392 one-time addresses.
+  // The payouts in pieces are drawn as one node for each batch, not one for each of the 427 one-time addresses.
   const batches = graph.nodes.filter((node) => node.wallet.label.endsWith('one-time addresses'));
-  assert.deepEqual(batches.map((node) => node.wallet.members?.length).sort((a, b) => (a ?? 0) - (b ?? 0)), [3, 4, 4, 6, 11, 15, 22, 26, 27, 31, 31, 32, 32, 33, 34, 37, 44]);
+  assert.deepEqual(batches.map((node) => node.wallet.members?.length).sort((a, b) => (a ?? 0) - (b ?? 0)), [3, 4, 4, 6, 11, 14, 15, 21, 22, 26, 27, 31, 31, 32, 32, 33, 34, 37, 44]);
 });
 
 test('the path of my funds runs along the top row of the graph', () => {
@@ -118,7 +120,7 @@ test('problems from a check are grouped by wallet and stale figures are flagged'
     ],
   };
   const view = buildView(trace, live);
-  assert.equal(view.watched, 8);
+  assert.equal(view.watched, 10);
   assert.equal(view.usingApiKey, false);
   assert.deepEqual(
     view.problems.map((problem) => [problem.wallet.label, problem.balance, problem.movements, problem.messages.length, problem.kinds]),

@@ -70,7 +70,7 @@ test('the facts are worked out from the trace, not typed in', () => {
   assert.equal(facts.usdd.total, '369181.7219');
   assert.equal(facts.holders.length, 2);
   assert.equal(facts.holdersTotal, '32517.880949');
-  assert.equal(facts.uncertainTotal, '89470.438658');
+  assert.equal(facts.uncertainTotal, '124193.038658');
 });
 
 test('what the group paid into other busy wallets is added up for each wallet', () => {
@@ -79,21 +79,24 @@ test('what the group paid into other busy wallets is added up for each wallet', 
   assert.deepEqual(
     facts.services.map((item) => [item.wallet.label, item.wallet.id, item.total, item.payments, item.first.slice(0, 10), item.last.slice(0, 10)]),
     [
-      ['Deposit hub', HUB, '1069099.8', 374, '2026-12-02', '2026-12-16'],
-      ['USDT0 bridge', BRIDGE, '725466.912', 11, '2026-12-05', '2026-12-16'],
+      ['USDT0 bridge', BRIDGE, '1413589.429986', 19, '2026-12-02', '2026-12-16'],
+      ['Deposit hub', HUB, '1168933.83', 409, '2026-12-02', '2026-12-16'],
       ['5 other deposit wallets', 'group:other-hubs', '57000', 19, '2026-12-12', '2026-12-14'],
       ['Service wallet', 'TMbowXH7W52B8TEUfMXUWLaQ3hnETc33SG', '50000', 1, '2026-12-09', '2026-12-09'],
       ['Service wallet', 'TRcBoCL37xLU4FzzwwpwAdx2TcTmvXUEiZ', '11298.13', 1, '2026-12-10', '2026-12-10'],
+      ['Service wallet', 'TThyNZLMPw2LfWy8JQrJQzeHh2NHWs92xo', '10032', 1, '2026-12-04', '2026-12-04'],
       ['Service wallet', 'TBP2rNp6aZXJ7RUMqh21FpZGWXvyYUEfDL', '3200', 5, '2026-12-02', '2026-12-02'],
       ['Service wallet', 'TAZBrY1cTpi9BsXRfQYj8E1mkdq9Vs4GTu', '1413.51889', 1, '2026-12-13', '2026-12-13'],
       ['Service wallet', 'TKtJgLEmAkqZ2Tuj3eBnqJKkeCHbghAx62', '500', 1, '2026-12-02', '2026-12-02'],
       ['Service wallet', 'TGGXTFirxu5s4yCh5dD5Z9DK7aH243eAY7', '200', 1, '2026-12-13', '2026-12-13'],
     ],
   );
-  // FixedFloat has its own part. A payment from a wallet the trace does not tie to the group is not the group's.
+  // FixedFloat has its own part. A payment from a wallet the trace does not tie to the group is not the group's:
+  // what the two recipients whose owner is uncertain paid on to busy wallets is left out.
   assert.ok(facts.services.every((item) => item.wallet.id !== facts.fixedFloat.wallet?.id && !item.wallet.label.startsWith('FixedFloat')));
   const intoBridge = trace.transfers.filter((transfer) => transfer.to === BRIDGE);
-  assert.equal(intoBridge.length, 12, 'one of the twelve payments into the bridge came from a wallet not tied to the group');
+  assert.equal(intoBridge.length, 19, 'every payment into the bridge on the trace came from a wallet tied to the group');
+  assert.ok(facts.services.every((item) => !['TLNiKJQxVKZ8A7Lfn4cXVn9NbLpWfrtXXC', 'TCoLx5c36wxxx3xy13CdiU5BC6hQx67kAE', 'TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD'].includes(item.wallet.id)));
 });
 
 test('every drain that follows a top-up does so within seconds', () => {
@@ -132,10 +135,12 @@ test('the explanation says what happened in order, in full and in the third pers
     `- Wallet: Pool T | Address: ${HOLDER} | USDT: 28,008.288944 | Why it is tied to the group:`,
     `- Wallet: Consolidation wallet | Address: ${CONSOLIDATION} | USDT: 4,509.592005 | Why it is tied to the group:`,
     'Left out of that total: TAEdQ9UvzUs9ximLTGQ6szHQhakGSbZsNR holds 72,699.941 USDT.',
+    'TVmXdBPqUn6xNKxdjkbJjJV9Js68ZQc1x5 holds 20,370.15 USDT.',
+    'TEixWXn4VQkHjjU9rrZLvSj594PAqZUi2w holds 14,352.45 USDT.',
     'TQyeYUrSh62kWfTyiYTNeM3h1oEfuzMwN4 holds 11,871.207658 USDT.',
     'TXY34okj1wMbtFKAhrW6YwxZzBfPAavt5h holds 3,000 USDT.',
     'TKodFM52omn8daLcqjebhWsfMg6g69uy7j holds 1,899.29 USDT.',
-    `- Wallet: Deposit hub | Address: ${HUB} | USDT paid in: 1,069,099.8 | Payments: 374 | When: 2 Dec 2026 to 16 Dec 2026 | What is known:`,
+    `- Wallet: Deposit hub | Address: ${HUB} | USDT paid in: 1,168,933.83 | Payments: 409 | When: 2 Dec 2026 to 16 Dec 2026 | What is known:`,
   ]) {
     assert.ok(text.includes(value), value);
   }

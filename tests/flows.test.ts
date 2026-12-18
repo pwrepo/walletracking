@@ -156,7 +156,7 @@ test('every hop on the path of my funds shows its exact amount', () => {
   for (const [id, wallet] of mine) assert.deepEqual([wallet.notDrawnIn, wallet.notDrawnOut], [[], []], view.wallets.get(id)!.label);
 });
 
-test('in the saved trace the lines and the table agree for every wallet, with four transfers not drawn', () => {
+test('in the saved trace the lines and the table agree for every wallet, with six rows not drawn', () => {
   const { view, graph, flows } = flowsOf(trace, snapshot);
 
   // Every line is listed once at each end, so nothing is dropped or counted twice.
@@ -175,12 +175,19 @@ test('in the saved trace the lines and the table agree for every wallet, with fo
   ]);
   // A transfer between two wallets that are both drawn is reported at each end. The test payment of 1,000 USDT
   // and its return are reported once each, because the wallet that sent it has no line and so no node.
+  // Two rows are kept off the graph on purpose. The bridge payout that filled payout wallet 1 would close a loop
+  // through the bridge, and FixedFloat's ten payouts to the distributor of 2 Dec would move the path of my funds
+  // off the first columns.
   assert.deepEqual(notDrawn.sort(), [
     'Collector TXmNea…L6JE in 2.509347 USDT (1)',
+    'Distributor (2 Dec) in 27,962.988 USDT (10)',
+    'FixedFloat out 27,962.988 USDT (10)',
     'FixedFloat payer 2 (Pool A) out 78,519 USDT (1)',
+    'Pass-through TGt5Y5…CbGa in 84,944.51 USDT (1)',
     'Pool A in 78,519 USDT (1)',
     'Recipient of 72,588.94 USDT in 1,000 USDT (1)',
     'Recipient of 72,588.94 USDT out 1,000 USDT (1)',
+    'USDT0 bridge out 84,944.51 USDT (1)',
   ]);
   assert.equal(graph.nodes.some((node) => node.wallet.label === 'Test-payment sender'), false);
 });
