@@ -153,6 +153,30 @@
       "amount": "78099.081231",
       "hash": "0x83927c0aabb822829ffd5c9588a1009ceb3ea374877b030fe385f6be4fabced2",
       "time": "2026-12-02T00:52:23Z"
+    },
+    {
+      "deposit": "9d5fc417cd7f97281904db07c9ebc67fd27dbdeb3477df87d88a18cdb0a23dbb",
+      "network": "Ethereum",
+      "to": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "amount": "15053.102714",
+      "hash": "0xe3c3991fe5b914afaf20a058f3a0ea6ed92ad61407769ac518e6ca32e21432a9",
+      "time": "2026-12-01T16:31:59Z"
+    },
+    {
+      "deposit": "260168cb46402e4b7e6e86bb184597689919f3ed39be228a1c76d86dc31e191b",
+      "network": "Ethereum",
+      "to": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "amount": "39988",
+      "hash": "0x1ee9f63dc9a07e15d1db8a30d493b12dcee27b105bb94302e46e99efb1ca5837",
+      "time": "2026-12-01T16:37:47Z"
+    },
+    {
+      "deposit": "13ec6267e73783aec2d8da507b0be03793a70a3fd19b119b478fa42ff01ec654",
+      "network": "Ethereum",
+      "to": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "amount": "99970",
+      "hash": "0xc80c2edb9cfeea882d378ec8bb9f4801f10b3299eb450cf92ed69c2aa2bb7dd0",
+      "time": "2026-12-01T16:58:23Z"
     }
   ],
   "wallets": [
@@ -320,7 +344,7 @@
       "network": "Ethereum",
       "address": "0x2350FAa5aB7950d4dFb576D2779922D9C7789A14",
       "label": "Bridge recipient on Ethereum 13",
-      "note": "The address the large bridge sender had the bridge pay last on 2 Dec, at 00:52:23: 78,099.081231 USDT. At 03:13:11 it received 115,011.107214 USDT more from 0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF, which had received 155,011.102714 USDT through the same bridge on 1 Dec from TRON wallet TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6. That wallet is not on this trace. On 2 Dec it sent 10,000 USDT to 0x8eb4Ec8D8ff9fe5484A7a45Dfcb940A6Cf8E087f and 500 USDT to a swap contract. On 4 Dec between 02:00:23 and 05:16:59 it paid 189,510.199545 USDT to four new addresses, which paid it out in pieces. One of them sent 6,900.0105 USDT back."
+      "note": "The address the large bridge sender had the bridge pay last on 2 Dec, at 00:52:23: 78,099.081231 USDT. At 03:13:11 it received 115,011.107214 USDT more from bridge recipient 14, which the bridge sender of 1 Dec had paid 155,011.102714 USDT through the same bridge. On 2 Dec it sent 10,000 USDT to 0x8eb4Ec8D8ff9fe5484A7a45Dfcb940A6Cf8E087f and 500 USDT to a swap contract. On 4 Dec between 02:00:23 and 05:16:59 it paid 189,510.199545 USDT to four new addresses, which paid it out in pieces. One of them sent 6,900.0105 USDT back."
     },
     {
       "network": "Ethereum",
@@ -345,6 +369,12 @@
       "address": "0xD43FE88B75e3F87086DD653b2B692bFb1a41e091",
       "label": "Payout wallet on Ethereum 9",
       "note": "Received 39,510.199545 USDT from bridge recipient 13 on 4 Dec at 05:16:59. From 05:17:59 to 05:39:11 it paid 39,510.19 USDT out in 8 pieces of 5,000 USDT or less, each to a new address. All of them were forwarded to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF between 06:26:47 and 06:28:11."
+    },
+    {
+      "network": "Ethereum",
+      "address": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "label": "Bridge recipient on Ethereum 14",
+      "note": "The address the bridge sender of 1 Dec had the bridge pay, at 16:31:59, 16:37:47 and 16:58:23: 155,011.102714 USDT. Between 1 Dec at 23:59:35 and 2 Dec at 03:09:23 it paid 40,000 USDT out in 13 pieces of 5,000 USDT or less, each to a new address. 12 of them, 39,500 USDT, were forwarded to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec between 04:52:35 and 04:53:35, and one of 500 USDT went to another address. On 2 Dec at 03:13:11 it sent the other 115,011.107214 USDT to bridge recipient 13, which had received the last payment of the large bridge sender two hours before."
     }
   ],
   "moves": [
@@ -1661,6 +1691,132 @@
       "to": "0x43F4c3006eEeA104e8dF4d88309ccDee70a178aB",
       "amount": "4510.19",
       "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 4 Dec at 06:28:11 in transaction 0x57d05da2e5bcc50b5c83d0bd58ff9d85a70ec6d0fc1eafd7f391f0fafb71637d."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x22a45ac82cc148535dbe99b1f3783762957103909e6bc39608d647f4ae1b0a51",
+      "time": "2026-12-01T23:59:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xBfbEc33E9b1834f800486d52C83485C5d61F9461",
+      "amount": "1000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:35 in transaction 0x67db39d0e7ade7ea1f31cb552aec84bdde13481fc67e17af651d50bd61009564."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x32934c841dfe2086ae32b97132fe4a4b33e6649f1a57a15e09d0fcc0d90b2307",
+      "time": "2026-12-02T00:08:47Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x0828bc7Fa74654DC70532f2470f65dCDc0141BF1",
+      "amount": "3000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0x1e0441d79938556ce2ee4f2dbccf047c6ee90b4f6356bc431224f95d5896ab54."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x5b7430b33a5d5b095949b4b644418b1935cb988e1702d78a4778923d6fe7a365",
+      "time": "2026-12-02T00:13:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xe396395cD7DA0419B64F6E8AfCCe3A65a4DfDd4A",
+      "amount": "3000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0x6713a93d824ad760c75b0759d01173bfe1257c88b656316b49b16609d3955956."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0xd7ee651a0758fbbd87d0f25dbfd1569a5089be69984a2fd6c8cb9d3a6bf3a94a",
+      "time": "2026-12-02T00:22:23Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xB6c626DE546770801b7dcF33e7845BbDdEE2D306",
+      "amount": "3000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0x6602ad2c058de4f5dadec9bea0d6dac7a3cd1c5a55f7a8ef21d0c53615d4aa5d."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0xdc692568a30d0613eab7f0fc98cb354fc4821587892e9574e3180c32c9e1ac5d",
+      "time": "2026-12-02T00:27:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x3CA8f2056b615De6916B1F40bA2bbac80121505b",
+      "amount": "5000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0x5463af50ed3b0fbb7ca95caff4caf9beba57dabe746d209541b34880a1d71aa5."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x75775522785b5ee0fd4259b0b2a0be6c46cccb94706bcdbcdb4b0c1f25715a69",
+      "time": "2026-12-02T00:30:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x12fD536ECbEa7b243cb941907caE5E507C07D8E3",
+      "amount": "5000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0x3ed7da0bea2ea22b345f6c44a0da649f1ff2f4507e57e50aee470ea63c9fecd2."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x0c10545d4299d34dea8af4c1d3fb813ae4bb8852b78a0b87a8213e5208848200",
+      "time": "2026-12-02T00:34:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x26009A71d1931168F0c602c56A93f8aC7EeaBe05",
+      "amount": "5000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:52:35 in transaction 0x8270a19928aa225295f44d78a712a26e18c211286e8429e9f23ab6e639ae044b."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x1f134cea8eeacf1a4bcd134ee2e590a6f29d73bf9dfd986928bcfbfc0eee50e1",
+      "time": "2026-12-02T00:51:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xb9a3B10f475284E43958c4f79AEfF456fB859C83",
+      "amount": "5000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:52:35 in transaction 0xd81cddba60b094a8b864ca31660c4b7d45627d9edb49cf14fcc36f8d5eedf380."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x555130b9cb8a5516a8e3b17195f1cb2e39ad4c9571314daf2bfafad2f9e8749d",
+      "time": "2026-12-02T01:49:23Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x9C1Ab9a9Cf05e62Db3Ec2ac43C6C44f85D3C1EA1",
+      "amount": "500",
+      "note": "To a new address, which passed it to 0xBAa844156f71Beec8965c9591bA25f7e21d0AAF3 on 3 Dec. Not followed further."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x53f9f3bf14f8e10ec7e3c0c8bf13172272fb0b140b78090cca04ae53c6dcc716",
+      "time": "2026-12-02T02:50:11Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xa322D66c918EBd56Dc32db49DDcC1798235C481E",
+      "amount": "500",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:35 in transaction 0xea1a8184fd581d4721dc7c1fe6e8743efc1eedeee89cf2c8ab94c7943ea64a96."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0xec5bd2ba7ff2c830513cc83516a4487fe52f8209f3989faa92a4c317a4a3b126",
+      "time": "2026-12-02T02:53:35Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xf1e4aE02644b6c1C0Dde73462d2791c3e9e73a5b",
+      "amount": "3000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0x2f4f84ade4c854c2eda503ed8b660b57193334f80de0394da59f6d02c25bf35b."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x302553bb3a692dbd40684cf15294ede0c4700ad0e03c6f752c9dae33d794bf30",
+      "time": "2026-12-02T02:57:59Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x9D48702c5b189B1bfBeF31598510a1B84e7d460a",
+      "amount": "3000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0xc5eae82e9a0218b720047e5288dfacea4651d3e65d67b17d400d20b0fdb84c30."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0x9ba48f7f5df08f6d21b5e3bc6b40dbe46725cc7d802efd1f136b5e674b70652c",
+      "time": "2026-12-02T03:09:23Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0xEf5Ba18D256644bB1B8376836dd9BC5e7EdBE42B",
+      "amount": "3000",
+      "note": "To a new address, which forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF on 2 Dec at 04:53:23 in transaction 0xbf03502c922d388945f1e0eec330b3ef2ac19582da2b50948ed831818831829b."
+    },
+    {
+      "network": "Ethereum",
+      "hash": "0xf834e9e33efd5509a8c23947d313cc965a2b8d9e190c255506c93099e37656ed",
+      "time": "2026-12-02T03:13:11Z",
+      "from": "0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF",
+      "to": "0x2350FAa5aB7950d4dFb576D2779922D9C7789A14",
+      "amount": "115011.107214",
+      "note": "To bridge recipient 13, where it joined the last payment of the large bridge sender."
     }
   ],
   "known": [

@@ -36,9 +36,9 @@ test('the export holds every wallet and every transfer once', () => {
   const data = make();
   assert.equal(data.wallets.length, trace.wallets.length);
   assert.equal(data.transfers.length + data.summedRows.length, trace.transfers.length);
-  assert.equal(data.transfers.length, 306);
-  assert.equal(data.summedRows.length, 85);
-  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 306, 'no hash twice');
+  assert.equal(data.transfers.length, 310);
+  assert.equal(data.summedRows.length, 86);
+  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 310, 'no hash twice');
   for (const row of data.transfers) {
     assert.match(row.hash, /^[0-9a-f]{64}$/);
     assert.ok(row.from && isTronAddress(row.from), `from of ${row.hash}`);
@@ -159,7 +159,7 @@ test('movements nobody has reviewed get their own section', () => {
   };
   const data = make(trace, found);
   assert.equal(data.notYetReviewed.length, 1);
-  assert.equal(data.transfers.length, 306, 'not mixed in with the reviewed transfers');
+  assert.equal(data.transfers.length, 310, 'not mixed in with the reviewed transfers');
   assert.ok(exportMarkdown(data).includes('## Movements found by the latest check and not yet reviewed'));
   assert.ok(!exportMarkdown(make()).includes('not yet reviewed\n'));
 });

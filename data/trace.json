@@ -3071,6 +3071,54 @@
       "label": "Pass-through",
       "role": "relay",
       "note": "Received 84,944.51 USDT from Ethereum through the bridge on 5 Dec at 03:38:48, a minute after earlier payout wallet 2 had sent it 85.871571 TRX. TUi5qPcj delegated energy at 03:40:27 and it sent everything on to payout wallet 1 at 03:40:39."
+    },
+    {
+      "id": "group:batch1dec-senders",
+      "label": "26 senders",
+      "role": "source",
+      "members": [
+        "TN4Jy7f2HeT34nEGa22K5K7fRXcpASbqiJ",
+        "TBepaJe2k7triq8BsC5Pk6gPhhHtQXE82L",
+        "TNQNtRV7vWVerRD63VPSs2EsqcV8WMRkjo",
+        "TR1DXd3f9U8ATodvqMwvkLzcoYa14Pguxu",
+        "TJ8W7Qgp8mxaFoaFoBzCcvA3XTAVTwkabr",
+        "TY2wb9PyKX3igsZGit2bJEaqGU8GrDGDkV",
+        "TH2qyCvAw9iEUcw34GZc4JZ4ewDoaWZSMz",
+        "TSfG8HRPgh37SRfmoxLAQfsmgDN3Y2AyEY",
+        "TWCt53et1BK9nqWWD3Yemf8WaTbtkhWz95",
+        "TVktqmPE7PSh5vwqYpG44fWgYukxzE1Fk2",
+        "TMN4Hsiw2rhzbTo1v5aRvZnasgfKCJidBH",
+        "TXDWC8m9XFSSCC4yZRJA99YVb6z23L6aqT",
+        "TP519vZz3eh4oqnWWaQDZWHgtr4GpJTYYE",
+        "TYccnx3p6JKXjw7E2d2RhM3QTtFRQFnHEz",
+        "TQMjyK2grr6JnKpLamJU3GdFnX3PjW1KpR",
+        "TRxXdMb7mzM78cCnCdki3o968E9SRnDkac",
+        "TSndYywBwJP5oHHejptGJ8kUYagg5BMiSA",
+        "TVGYvQqSZmUUnyyW6ei2MVg2U9U34mFPGr",
+        "TUiCUVwL78cJPagtF41Znvgh4Fpcxvv8uY",
+        "TFJ4ckgZQo7SYccCKuNkfLnLfRdxNcUf8s",
+        "TSShyoGV6HyEszt4ighyNWfxDAfvd43fBz",
+        "TDAzB8aXJZt1Uksk79a2GFHub2urcTMvcz",
+        "TVBvZZFvZtH3d35d2ZSMgAwmEYiJ1yLky4",
+        "TNvgfch63xB7JBGDWb87EsqTPCFoN8nXeB",
+        "TZ7FMD6DYe948pR81shqBYor8siHoEeuNY",
+        "TC1GxuEkSGQndo4CcWtmLTYNG6VBE9yvs4"
+      ],
+      "note": "26 wallets that paid 155,057.626327 USDT into collector TCcJ6wLD on 1 Dec between 07:56:57 and 08:13:39, and TUi5qPcj delegated energy to every one of them: to 23 before its transfer and to 3 within three seconds of it. The transfer emptied each of the 25 whose full history was read, and the other one holds no USDT now. The largest, TC1GxuEkSGQndo4CcWtmLTYNG6VBE9yvs4, paid 32,430.150507 USDT. 20 of them had been in use for between one month and nearly five years, and six had received a single payment in the three days before. Owners unknown."
+    },
+    {
+      "id": "TCcJ6wLDCxES3TsJ4baj8UcLW6VUNgo7oM",
+      "address": "TCcJ6wLDCxES3TsJ4baj8UcLW6VUNgo7oM",
+      "label": "Collector",
+      "role": "collector",
+      "note": "Created 1 Dec at 07:57:15. Took in 155,057.626327 USDT from 26 wallets on 1 Dec between 07:56:57 and 08:13:39, and TUi5qPcj delegated energy to each of those wallets. Six other wallets sent it 375.109021 TRX between 08:11:33 and 08:11:51. At 16:27:54, the hour a pool is filled every day, it sent everything to a new wallet that paid it into the USDT0 bridge, and 373.709544 TRX after it."
+    },
+    {
+      "id": "TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6",
+      "address": "TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6",
+      "label": "Bridge sender (1 Dec)",
+      "role": "relay",
+      "note": "Created 1 Dec at 16:28:06. Received 155,057.626327 USDT from collector TCcJ6wLD at 16:27:54 and paid 155,057.62 USDT into the USDT0 bridge in three payments between 16:29:51 and 16:56:24, with energy from TUi5qPcj. It is the earliest crossing on this trace. On Ethereum, 40,000 USDT of it was paid out in pieces and the other 115,011.107214 USDT joined the last payment of the large bridge sender the next day, which ties this wallet to the group."
     }
   ],
   "transfers": [
@@ -4033,6 +4081,17 @@
       "hash": "9659ad38f79e455bd6b0a9a46979bbf3aa1f06b1afebc02ae627dc568c3388fa"
     },
     {
+      "id": "agg-203",
+      "time": "2026-12-01T07:56:57Z",
+      "from": "group:batch1dec-senders",
+      "to": "TCcJ6wLDCxES3TsJ4baj8UcLW6VUNgo7oM",
+      "amount": "155057.626327",
+      "token": "USDT",
+      "tag": "move",
+      "count": 26,
+      "note": "26 transfers on 1 Dec between 07:56:57 and 08:13:39."
+    },
+    {
       "id": "fb48f8309b764e73504cd0c6e84a72f3d435b24521eed1f79a573e8437f46336",
       "time": "2026-12-01T08:57:32Z",
       "from": "TP3Bf6nKhRLRHFkuwMqdMqohT9Gf9NahAU",
@@ -4165,6 +4224,50 @@
       "token": "USDT",
       "tag": "move",
       "hash": "05d298416c02ac0b26ad92ebed8522dff69de91a91911a76debd2c8418803119"
+    },
+    {
+      "id": "4b96b901648c3c006960308bf9bd5da4042ceba47ef354c2708432d4be795b16",
+      "time": "2026-12-01T16:27:54Z",
+      "from": "TCcJ6wLDCxES3TsJ4baj8UcLW6VUNgo7oM",
+      "to": "TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6",
+      "amount": "155057.626327",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "4b96b901648c3c006960308bf9bd5da4042ceba47ef354c2708432d4be795b16",
+      "note": "Energy was delegated by TUi5qPcj at 16:27:42."
+    },
+    {
+      "id": "9d5fc417cd7f97281904db07c9ebc67fd27dbdeb3477df87d88a18cdb0a23dbb",
+      "time": "2026-12-01T16:29:51Z",
+      "from": "TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "15057.62",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "9d5fc417cd7f97281904db07c9ebc67fd27dbdeb3477df87d88a18cdb0a23dbb",
+      "note": "Bridged to Ethereum. 15,053.102714 USDT reached 0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF at 16:31:59 in Ethereum transaction 0xe3c3991fe5b914afaf20a058f3a0ea6ed92ad61407769ac518e6ca32e21432a9."
+    },
+    {
+      "id": "260168cb46402e4b7e6e86bb184597689919f3ed39be228a1c76d86dc31e191b",
+      "time": "2026-12-01T16:35:42Z",
+      "from": "TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "40000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "260168cb46402e4b7e6e86bb184597689919f3ed39be228a1c76d86dc31e191b",
+      "note": "Bridged to Ethereum. 39,988 USDT reached 0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF at 16:37:47 in Ethereum transaction 0x1ee9f63dc9a07e15d1db8a30d493b12dcee27b105bb94302e46e99efb1ca5837."
+    },
+    {
+      "id": "13ec6267e73783aec2d8da507b0be03793a70a3fd19b119b478fa42ff01ec654",
+      "time": "2026-12-01T16:56:24Z",
+      "from": "TPp2hKS56UaF5M7yQNdimWZtkHsWePBxU6",
+      "to": "TFG4wBaDQ8sHWWP1ACeSGnoNR6RRzevLPt",
+      "amount": "100000",
+      "token": "USDT",
+      "tag": "move",
+      "hash": "13ec6267e73783aec2d8da507b0be03793a70a3fd19b119b478fa42ff01ec654",
+      "note": "Bridged to Ethereum. 99,970 USDT reached 0xf66Ae4559B8b1Ec77b2F71e778FdeCc7761cD3dF at 16:58:23 in Ethereum transaction 0xc80c2edb9cfeea882d378ec8bb9f4801f10b3299eb450cf92ed69c2aa2bb7dd0."
     },
     {
       "id": "agg-195",
