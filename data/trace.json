@@ -6305,6 +6305,7 @@
       "token": "TRX",
       "tag": "move",
       "hash": "c1550ecce30ee12b9f599d4d5426de49278b93e1f1e200066305d1b17656f3a0",
+      "proceeds": true,
       "note": "TRX from swapping the 117,491.253657 USDT on SunSwap, a decentralised exchange: 50,000 USDT at 03:53:21 in transaction 223906dd72c3658955d7f9681c5ae5e61edaaa31bee73c04e8218b65dec8d5b5 and 67,491.253657 USDT at 03:54:00 in transaction aa884ef4add3f2f86643756ce2de5d0862f61bb6a4bd19c4c98533f165a1e57e. The USDT went into the exchange's pool contract TVjuTE3V5bMVdpfNhid8kD2v35T2k1u1Br."
     },
     {
@@ -6316,6 +6317,7 @@
       "token": "TRX",
       "tag": "move",
       "hash": "94ae6b25d63599d62f0c951f975fcb096e7bc7fa1139d1898cdfb28a1c8e56a9",
+      "proceeds": true,
       "note": "The TRX from the swap, 84 seconds after it left the TRX converter."
     },
     {

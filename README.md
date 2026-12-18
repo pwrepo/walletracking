@@ -195,6 +195,7 @@ A transfer:
 | `count` | How many on-chain transfers the row sums up. |
 | `approx` | The amount or time is rounded or inferred. |
 | `show` | `"graph"` or `"timeline"` to limit where the row appears. Default is both. |
+| `proceeds` | `true` on a TRX row for TRX that was bought with traced USDT, or for that TRX moved on. The flow graph then draws the row with the money flows. Any other TRX row (fee top-ups, activations, leftover TRX) is drawn only when "Show TRX sent for fees" is ticked. The data check refuses it on a row that is not TRX and on a fee top-up. |
 
 Amounts are strings on purpose. They are added with integer arithmetic, so totals are exact.
 
