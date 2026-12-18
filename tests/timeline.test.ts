@@ -69,7 +69,7 @@ test('every dot sits inside its own row, and rows stack without gaps', () => {
       ['topups', 44],
       ['drains', 31],
       ['sweeps', 54],
-      ['moves', 217],
+      ['moves', 222],
       ['fixedfloat', 29],
       ['usdd', 10],
     ],

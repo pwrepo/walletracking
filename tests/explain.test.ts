@@ -79,7 +79,7 @@ test('what the group paid into other busy wallets is added up for each wallet', 
   assert.deepEqual(
     facts.services.map((item) => [item.wallet.label, item.wallet.id, item.total, item.payments, item.first.slice(0, 10), item.last.slice(0, 10)]),
     [
-      ['USDT0 bridge', BRIDGE, '1413589.429986', 19, '2026-12-02', '2026-12-16'],
+      ['USDT0 bridge', BRIDGE, '1568647.049986', 22, '2026-12-01', '2026-12-16'],
       ['Deposit hub', HUB, '1168933.83', 409, '2026-12-02', '2026-12-16'],
       ['5 other deposit wallets', 'group:other-hubs', '57000', 19, '2026-12-12', '2026-12-14'],
       ['Service wallet', 'TMbowXH7W52B8TEUfMXUWLaQ3hnETc33SG', '50000', 1, '2026-12-09', '2026-12-09'],
@@ -95,7 +95,7 @@ test('what the group paid into other busy wallets is added up for each wallet', 
   // what the two recipients whose owner is uncertain paid on to busy wallets is left out.
   assert.ok(facts.services.every((item) => item.wallet.id !== facts.fixedFloat.wallet?.id && !item.wallet.label.startsWith('FixedFloat')));
   const intoBridge = trace.transfers.filter((transfer) => transfer.to === BRIDGE);
-  assert.equal(intoBridge.length, 19, 'every payment into the bridge on the trace came from a wallet tied to the group');
+  assert.equal(intoBridge.length, 22, 'every payment into the bridge on the trace came from a wallet tied to the group');
   assert.ok(facts.services.every((item) => !['TLNiKJQxVKZ8A7Lfn4cXVn9NbLpWfrtXXC', 'TCoLx5c36wxxx3xy13CdiU5BC6hQx67kAE', 'TTCdJVhrHUQb2oL8VhvWhfRssSSHsd1zUD'].includes(item.wallet.id)));
 });
 
