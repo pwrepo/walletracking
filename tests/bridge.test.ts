@@ -117,15 +117,24 @@ test('the view adds up what crossed and what is held on the other side', () => {
       [20, '95064', '95035.4808', 'Bridge sender 1 (Pool S)', true, 'Bridge recipient on Ethereum 5'],
       [21, '98572', '98542.4284', 'Bridge sender 2 (Pool S)', true, 'Bridge recipient on Ethereum 6'],
       [22, '43589.87', '43576.793039', 'Bridge sender 3 (Pool S)', true, 'Bridge recipient on Ethereum 7'],
+      [23, '86822.876368', '86796.829506', 'Bridge sender (18 Dec)', true, 'Bridge recipient on Ethereum 15'],
+      [24, '57126.97', '57109.831909', 'Bridge sender (19 Dec)', true, 'Bridge recipient on Ethereum 16'],
+      [25, '60000', '59982', 'Bridge sender (19 Dec)', true, 'Bridge recipient on Ethereum 16'],
+      [26, '17914.235177', '17908.860907', 'Bridge sender (22 Dec)', true, 'Bridge recipient on Ethereum 17'],
+      [27, '100000', '99970', 'Bridge sender (22 Dec)', true, 'Bridge recipient on Ethereum 17'],
+      [28, '150000', '149955', 'Bridge sender (22 Dec)', true, 'Bridge recipient on Ethereum 18'],
+      [29, '5476.005396', '5474.362595', 'Payout wallet 17', true, 'Bridge recipient on Ethereum 19'],
+      [30, '70000', '69979', 'Payout wallet 17', true, 'Bridge recipient on Ethereum 19'],
+      [31, '84641.335247', '84615.942847', 'Bridge sender (25 Dec)', true, 'Bridge recipient on Ethereum 20'],
     ],
   );
-  assert.equal(bridged.sentByGroup, '1568647.049986');
-  assert.equal(bridged.arrivedFromGroup, '1568176.455874');
+  assert.equal(bridged.sentByGroup, '2200628.472174');
+  assert.equal(bridged.arrivedFromGroup, '2199968.283638');
   assert.equal(bridged.arrivedFromOthers, '0');
   // A payment by a wallet the trace does not tie to the group is listed and kept out of the group's figures.
   const outside = make(snapshot, bridge, OUTSIDE).bridged;
   assert.deepEqual(outside.crossings.filter((item) => !item.fromGroup).map((item) => item.n), [4, 5, 6, 7, 8, 9, 10, 11]);
-  assert.deepEqual([outside.groupCrossings.length, outside.sentByGroup, outside.arrivedFromGroup, outside.arrivedFromOthers], [14, '880524.532', '880260.374643', '687916.081231']);
+  assert.deepEqual([outside.groupCrossings.length, outside.sentByGroup, outside.arrivedFromGroup, outside.arrivedFromOthers], [23, '1512505.954188', '1512052.202407', '687916.081231']);
   // What each recipient passed on is exactly what its crossings brought it.
   assert.equal(bridged.moves.find((move) => move.hash === FORWARD)?.amount, sumAmounts(['99970', '9761.0708', '19994.472859']));
   assert.equal(bridged.moves.find((move) => move.from === RECIPIENT_2)?.amount, sumAmounts(['91972.4', '61558.847454']));
@@ -133,7 +142,7 @@ test('the view adds up what crossed and what is held on the other side', () => {
   // In the saved check nothing is held on Ethereum: all of it was sent back or paid on.
   assert.deepEqual([bridged.holders, bridged.heldTotal], [[], '0']);
   assert.equal(bridged.watched, 4);
-  assert.equal(totalHeld(view, bridged), '32517.880949', 'so the total is what is held on TRON');
+  assert.equal(totalHeld(view, bridged), '37402.624726', 'so the total is what is held on TRON');
   assert.equal(bridged.nameOf('ethereum', BRIDGE_ON_ETHEREUM.toLowerCase()), 'USDT0 bridge on Ethereum', 'however the blockchain and the address are written');
   assert.deepEqual([bridged.discovered, bridged.problems, bridged.staleHolders], [[], [], []]);
 
@@ -142,14 +151,14 @@ test('the view adds up what crossed and what is held on the other side', () => {
   assert.deepEqual(held.bridged.holders.map((wallet) => [wallet.label, wallet.balance?.usdt]), [['Holding wallet on Ethereum', '129725.543659']]);
   assert.equal(held.bridged.holders[0].url, `https://etherscan.io/address/${HOLDER}`);
   assert.equal(held.bridged.heldTotal, '129725.543659');
-  assert.equal(totalHeld(held.view, held.bridged), '162243.424608', 'TRON and Ethereum together');
+  assert.equal(totalHeld(held.view, held.bridged), '167128.168385', 'TRON and Ethereum together');
 });
 
 test('the view follows the funds back through the bridge', () => {
   const { view, bridged } = make();
   // What the bridge's contract paid out on TRON is what was paid into the bridge on Ethereum, less its fee.
-  assert.equal(bridged.returned.length, 27);
-  assert.equal(bridged.returnedTotal, '1588370.485661');
+  assert.equal(bridged.returned.length, 34);
+  assert.equal(bridged.returnedTotal, '2112787.65712');
   for (const transfer of bridged.returned) {
     assert.deepEqual([transfer.from, transfer.token], [CONTRACT, 'USDT']);
     assert.match(transfer.note ?? '', /^Came back from Ethereum\. 0x[0-9a-fA-F]{40} paid [\d,.]+ USDT into the bridge there at \d\d:\d\d:\d\d in Ethereum transaction 0x[0-9a-f]{64}\./);
@@ -157,11 +166,11 @@ test('the view follows the funds back through the bridge', () => {
   }
   assert.deepEqual(bridged.returned.map((transfer) => transfer.time), bridged.returned.map((transfer) => transfer.time).sort(), 'oldest first');
 
-  // Seventeen of the 27 were paid in by wallets listed on Ethereum. Each names the TRON transaction that paid it out.
-  // The other ten, of 11, 13 and 14 Dec, were paid in by addresses that are not otherwise on the trace, and their notes say so.
-  assert.equal(bridged.returned.filter((transfer) => transfer.note?.includes('That address is not otherwise on this trace.')).length, 10);
+  // Twenty-two of the 34 were paid in by wallets listed on Ethereum. Each names the TRON transaction that paid it out.
+  // The other twelve, of 11, 13, 14, 17 and 25 Dec, were paid in by addresses that are not otherwise on the trace, and their notes say so.
+  assert.equal(bridged.returned.filter((transfer) => transfer.note?.includes('That address is not otherwise on this trace.')).length, 12);
   const sentBack = bridged.moves.filter((move) => move.to === BRIDGE_ON_ETHEREUM);
-  assert.deepEqual([sentBack.length, sumAmounts(sentBack.map((move) => move.amount))], [17, '1090927.493834']);
+  assert.deepEqual([sentBack.length, sumAmounts(sentBack.map((move) => move.amount))], [22, '1500665.263892']);
   for (const move of sentBack) {
     const paidOut = /in TRON transaction ([0-9a-f]{64})\./.exec(move.note ?? '')?.[1];
     const back = bridged.returned.find((transfer) => transfer.hash === paidOut);
@@ -169,23 +178,25 @@ test('the view follows the funds back through the bridge', () => {
   }
 
   // The rest left the listed wallets, most of it in pieces, to addresses the file has no name for.
-  assert.deepEqual([bridged.paidOn.length, bridged.paidOnTotal], [124, '477248.97']);
+  assert.deepEqual([bridged.paidOn.length, bridged.paidOnTotal], [186, '781141.542347']);
   const viaHub = bridged.paidOn.filter((move) => move.note?.includes('forwarded it to the deposit hub 0x0361897d757D13A4afaD64a2E1Bc561b96a8c7cF'));
-  assert.deepEqual([viaHub.length, sumAmounts(viaHub.map((move) => move.amount))], [117, '455648.97']);
-  // The other seven went elsewhere or have not moved, and each note says which.
+  assert.deepEqual([viaHub.length, sumAmounts(viaHub.map((move) => move.amount))], [160, '544103.97']);
+  // The other 26 went elsewhere, most of them to two busy wallets, or have not moved, and each note says which.
   assert.ok(bridged.paidOn.every((move) => move.note && move.note.length > 20));
-  assert.equal(bridged.paidOn.filter((move) => move.note?.includes('had not passed it on')).length, 2);
-  // So everything that arrived is accounted for, to within the dust left behind.
+  assert.equal(bridged.paidOn.filter((move) => move.note?.includes('had not passed it on')).length, 4);
+  // So everything that arrived is accounted for. More left the listed wallets than the bridge had paid them, by 81,838.52 USDT:
+  // three of them also took in USDT from addresses on Ethereum that are not on the trace (21,305.824373, 25,099.310267
+  // and 35,433.363395 USDT, the last of which one of them had itself sent out the day before), and the rest is dust.
   const arrived = sumAmounts(bridged.crossings.map((item) => item.crossing.amount));
-  assert.equal(arrived, '1568176.455874');
-  assert.equal(sumAmounts(['1090927.493834', bridged.paidOnTotal]), '1568176.463834');
+  assert.equal(arrived, '2199968.283638');
+  assert.equal(sumAmounts(['1500665.263892', bridged.paidOnTotal]), '2281806.806239');
 
   // A payment the latest check found is left out until it has been reviewed, and without a bridge there is nothing to follow.
   const found: Snapshot = {
     ...snapshot,
     discovered: [{ id: 'f'.repeat(64), hash: 'f'.repeat(64), time: '2026-12-18T02:10:14Z', from: CONTRACT, to: bridged.returned[0].to, amount: '100', token: 'USDT', tag: 'move', discovered: true }],
   };
-  assert.equal(make(found).bridged.returnedTotal, '1588370.485661');
+  assert.equal(make(found).bridged.returnedTotal, '2112787.65712');
   assert.deepEqual([make(snapshot, { contract: '', crossings: [], wallets: [], moves: [] }).bridged.returned, make(snapshot, { contract: '', crossings: [], wallets: [], moves: [] }).bridged.returnedTotal], [[], '0']);
 });
 
@@ -315,16 +326,15 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   assert.deepEqual(sections.map((section) => section.id), ['brief', 'identifiers', 'path', 'pattern', 'destinations', 'actions', 'limits']);
   assert.match(
     text,
-    /Between 1 Dec 2026 and 16 Dec 2026, 1,568,647\.05 USDT from the group's wallets left TRON through a bridge to Ethereum\. At the last check, none of the wallets watched there held USDT\. 1,588,370\.49 USDT came back to TRON through the same bridge, between 2 Dec 2026 and 16 Dec 2026, to wallets on this trace\./,
+    /Between 1 Dec 2026 and 25 Dec 2026, 2,200,628\.47 USDT from the group's wallets left TRON through a bridge to Ethereum\. At the last check, none of the wallets watched there held USDT\. 2,112,787\.66 USDT came back to TRON through the same bridge, between 2 Dec 2026 and 25 Dec 2026, to wallets on this trace\./,
   );
-  // More came back than went across. Part of it was bought on Ethereum with ETH whose origin has not been traced
-  // (the return of 13 Dec, 117,491.253657 USDT, is one such payment), and the text says why the figures differ.
-  assert.match(text, /to wallets on this trace\. That is more than the group's wallets sent across, because the payments back also carried USDT from senders this trace does not tie to the drains\./);
-  assert.match(text, /2 wallets tied to the group held 32,517\.88 USDT/, 'the TRON figure is still given on its own');
+  // Less came back than went across, so nothing is said about funds from elsewhere in the payments back.
+  assert.doesNotMatch(text, /That is more than the group's wallets sent across/);
+  assert.match(text, /7 wallets tied to the group held 37,402\.62 USDT/, 'the TRON figure is still given on its own');
   assert.ok(text.includes(`Bridge contract on TRON: ${CONTRACT}`));
   assert.match(
     text,
-    /Where: Sent through a bridge to Ethereum \| USDT: 1,568,647\.05 \| When: 1 Dec 2026 to 16 Dec 2026 \| What that means: 22 payments .* 1,568,176\.46 USDT arrived after the bridge's fee\. .* 1,588,370\.49 USDT later came back to TRON through the same bridge\./,
+    /Where: Sent through a bridge to Ethereum \| USDT: 2,200,628\.47 \| When: 1 Dec 2026 to 25 Dec 2026 \| What that means: 31 payments .* 2,199,968\.28 USDT arrived after the bridge's fee\. .* 2,112,787\.66 USDT later came back to TRON through the same bridge\./,
   );
   assert.ok(text.includes('Funds that came back through the bridge are counted in the bridge row and again in any row for where they went next.'));
   // Nothing is held on Ethereum in the saved check, so there is no address there to name and no freeze list for it.
@@ -336,25 +346,25 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   const outsideText = explanationText(buildExplanation(outside.facts, outside.view.wallets, { bridge: outside.bridged }), 'Explanation');
   assert.match(outsideText, /The table also lists 8 payments from a wallet this trace does not tie to the group, because they went to the same address\./);
   assert.ok(outsideText.includes('Sent by: Large bridge sender, not tied to the group'));
-  assert.match(outsideText, /Between 1 Dec 2026 and 16 Dec 2026, 880,524\.53 USDT from the group's wallets left TRON through a bridge to Ethereum\./);
+  assert.match(outsideText, /Between 1 Dec 2026 and 25 Dec 2026, 1,512,505\.95 USDT from the group's wallets left TRON through a bridge to Ethereum\./);
   // There, more came back than the group's wallets sent across, and the text says why that can be.
   assert.match(outsideText, /That is more than the group's wallets sent across, because the payments back also carried USDT from senders this trace does not tie to the drains\./);
   assert.ok(text.includes(`| Arrived on: Ethereum | Paid to: ${RECIPIENT} | USDT arrived: 9,761.0708 | Transaction there: 0x6bcf96be7702c4fadb3b9a6756a1c3363886e42b6b332c1f47c0846bffbec232`));
   assert.ok(text.includes('Sent by: Large bridge sender |'));
   assert.ok(text.includes(`| From: ${RECIPIENT} | To: ${HOLDER} | Transaction: ${FORWARD}`));
   // Where the funds went from the wallets on Ethereum: on in pieces, or back to TRON.
-  assert.ok(text.includes('124 transfers in that table, 477,248.97 USDT in all, went to addresses that are not wallets on this trace. The note on each says where it went from there.'));
-  assert.ok(text.includes('The bridge was also used in the other direction: USDT paid into it on Ethereum was paid out by its contract on TRON. These are the 27 payments it made to wallets on this trace, 1,588,370.49 USDT in all:'));
+  assert.ok(text.includes('186 transfers in that table, 781,141.54 USDT in all, went to addresses that are not wallets on this trace. The note on each says where it went from there.'));
+  assert.ok(text.includes('The bridge was also used in the other direction: USDT paid into it on Ethereum was paid out by its contract on TRON. These are the 34 payments it made to wallets on this trace, 2,112,787.66 USDT in all:'));
   assert.ok(
     text.includes(
       '- Time (UTC): 6 Dec 2026, 01:45:24 | USDT: 29,716.625996 | Paid to: Payout wallet 2 | Address: TZ78E7WHzkHJ7UBW1nEkht2iTTHHa2KGHG | TRON transaction: e13d91c8b5f59abd440eae126eeb5ef62e5812583154bcc4dd065488d05fb376 | Note: Came back from Ethereum.',
     ),
   );
-  assert.ok(text.includes('Total | USDT: 1,588,370.485661'));
+  assert.ok(text.includes('Total | USDT: 2,112,787.65712'));
   // The bridge has its own part, so its contract is not listed again with the busy wallets the funds ended in.
-  assert.ok(text.includes('- Wallet: Deposit hub | Address: TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY | USDT paid in: 1,168,933.83 | Payments: 409 |'));
+  assert.ok(text.includes('- Wallet: Deposit hub | Address: TMXawuHt4RoYUQ9pynNsyzqpTxxxLKZHsY | USDT paid in: 1,749,026.3 | Payments: 851 |'));
   assert.ok(!text.includes('- Wallet: USDT0 bridge |'));
-  assert.match(text, /Where: Paid into other busy wallets \| USDT: 1,302,577\.48 \| When: 2 Dec 2026 to 16 Dec 2026 \| What that means: 439 payments into 13 wallets/);
+  assert.match(text, /Where: Paid into other busy wallets \| USDT: 2,346,402\.49 \| When: 2 Dec 2026 to 31 Dec 2026 \| What that means: 892 payments into 19 wallets/);
   assert.match(text, /It shows movements recorded on the public TRON blockchain and, for funds that crossed the bridge, on Ethereum\./);
   assert.match(text, /Ethereum addresses and transactions can be looked up on Etherscan\./);
   assert.doesNotMatch(text, /\b[Mm]y\b/, 'written for someone else to read');
@@ -363,7 +373,7 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   // While a wallet on Ethereum holds USDT, it is named, counted and given a freeze list of its own.
   const held = make(HELD);
   const heldText = explanationText(buildExplanation(held.facts, held.view.wallets, { bridge: held.bridged }), 'Explanation');
-  assert.match(heldText, /left TRON through a bridge to Ethereum\. At the last check, 1 wallet there held 129,725\.54 USDT\. Tether issues USDT on Ethereum too and can freeze it there in the same way\. 1,588,370\.49 USDT came back/);
+  assert.match(heldText, /left TRON through a bridge to Ethereum\. At the last check, 1 wallet there held 129,725\.54 USDT\. Tether issues USDT on Ethereum too and can freeze it there in the same way\. 2,112,787\.66 USDT came back/);
   assert.ok(heldText.includes(`Ethereum address holding bridged USDT: ${HOLDER}`));
   assert.match(heldText, /Where: Held as USDT on Ethereum \| USDT: 129,725\.54 .* Tether can freeze it there too\.\n/);
   // Where some of what reached those wallets came from outside the group, the figure is qualified.
@@ -400,10 +410,10 @@ test('a movement on Ethereum that nobody has reviewed is mentioned and not count
     elsewhere: { ...snapshot.elsewhere!, discovered: [{ network: 'Ethereum', hash: hash(9), time: '2026-12-14T03:10:11Z', from: HOLDER_2, to: BRIDGE_ON_ETHEREUM, amount: '500', discovered: true }] },
   };
   const { view, facts, bridged } = make(found);
-  assert.equal(bridged.moves.length, 160);
+  assert.equal(bridged.moves.length, 232);
   assert.match(explanationText(buildExplanation(facts, view.wallets, { bridge: bridged }), 'Explanation'), /found 1 movement of USDT out of these wallets that is not in the saved trace yet/);
   const data = buildExport(trace, view, facts, undefined, bridged);
-  assert.equal(data.bridge?.transfers.length, 160, 'not mixed in with the reviewed transfers');
+  assert.equal(data.bridge?.transfers.length, 232, 'not mixed in with the reviewed transfers');
   assert.deepEqual(data.bridge?.notYetReviewed.map((row) => [row.hash, row.toLabel]), [[hash(9), 'USDT0 bridge on Ethereum']]);
   assert.ok(exportMarkdown(data).includes('Found by the latest check and not yet reviewed:'));
 });
@@ -414,7 +424,7 @@ test('the raw data file has a part for the bridged funds', () => {
   const part = data.bridge!;
   assert.equal(part.contractOnTron, CONTRACT);
   assert.deepEqual(part.explorers, [{ blockchain: 'Ethereum', name: 'Etherscan', addressPage: 'https://etherscan.io/address/{address}', transactionPage: 'https://etherscan.io/tx/{hash}' }]);
-  assert.deepEqual([part.usdtSentByGroupWallets, part.usdtArrivedFromGroupWallets, part.usdtArrivedFromOtherWallets], ['1568647.049986', '1568176.455874', '0']);
+  assert.deepEqual([part.usdtSentByGroupWallets, part.usdtArrivedFromGroupWallets, part.usdtArrivedFromOtherWallets], ['2200628.472174', '2199968.283638', '0']);
   assert.deepEqual(
     part.crossings.map((row) => [row.n, row.sentTime, row.usdtSent, row.sentFrom, row.senderTiedToGroup, row.paidTo, row.usdtArrived, row.arrivedTime]),
     [
@@ -440,11 +450,20 @@ test('the raw data file has a part for the bridged funds', () => {
       [20, '2026-12-16T17:30:39Z', '95064', 'TCKbPacoQRWWNJc1SuAxZZJWP7gZzgVvd4', true, '0x6A967A3F9A3065F70545eD52596f89C7Ce37d27c', '95035.4808', '2026-12-16T17:32:47Z'],
       [21, '2026-12-16T17:46:06Z', '98572', 'TGVMgJa6rYsRu9ypNfdmrfyy2kVv7cEEWH', true, '0x68e8e233a05A1307b38cbe5D804212EB9251275c', '98542.4284', '2026-12-16T17:48:11Z'],
       [22, '2026-12-16T17:57:45Z', '43589.87', 'TUthNotRRV1PviQFpMNm1oS3phtzzk3n9t', true, '0xf2f50Ff00106c5Ee6952d07f2e3A0628491EF7c6', '43576.793039', '2026-12-16T18:03:47Z'],
+      [23, '2026-12-18T05:47:45Z', '86822.876368', 'TQJwVE24enJSznTLsbQJdZNwTwpzSzdz9E', true, '0x4eFF300161FF294842e711bDB76E80BAA243a303', '86796.829506', '2026-12-18T05:50:23Z'],
+      [24, '2026-12-19T06:53:42Z', '57126.97', 'TFnvFfKjphEdReXJ5F4FU9789DjrkV962g', true, '0x2CE8FAfaD7227347bcab8Ad540be3f4cf26740Dc', '57109.831909', '2026-12-19T06:55:47Z'],
+      [25, '2026-12-19T07:02:09Z', '60000', 'TFnvFfKjphEdReXJ5F4FU9789DjrkV962g', true, '0x2CE8FAfaD7227347bcab8Ad540be3f4cf26740Dc', '59982', '2026-12-19T07:04:11Z'],
+      [26, '2026-12-22T02:16:24Z', '17914.235177', 'THvs72FK95e7SZNCi7yRegPP942Z9JQcur', true, '0x0EbE71Bb3eca1F42bB54eC410e6fEC2fb0d4AdC2', '17908.860907', '2026-12-22T02:18:23Z'],
+      [27, '2026-12-22T02:19:03Z', '100000', 'THvs72FK95e7SZNCi7yRegPP942Z9JQcur', true, '0x0EbE71Bb3eca1F42bB54eC410e6fEC2fb0d4AdC2', '99970', '2026-12-22T02:21:11Z'],
+      [28, '2026-12-22T02:21:54Z', '150000', 'THvs72FK95e7SZNCi7yRegPP942Z9JQcur', true, '0x4c2bc608B70b3B055B07C5c595AEdc9B26138Ac9', '149955', '2026-12-22T02:23:59Z'],
+      [29, '2026-12-22T09:31:54Z', '5476.005396', 'THftmwH4zbbN1RZWDBMMWX1oo6dPE6JAvx', true, '0x99958F88E90B8A3006BC3764d2c86103503AE01D', '5474.362595', '2026-12-22T09:35:11Z'],
+      [30, '2026-12-22T09:36:18Z', '70000', 'THftmwH4zbbN1RZWDBMMWX1oo6dPE6JAvx', true, '0x99958F88E90B8A3006BC3764d2c86103503AE01D', '69979', '2026-12-22T09:38:23Z'],
+      [31, '2026-12-25T13:14:09Z', '84641.335247', 'TKBtgmskvxknCfEfX8C6nG6zGcNbcZUeLP', true, '0xc2d767b9a7c47b77Fd0C1Bd57d3bEd2A4c03c094', '84615.942847', '2026-12-25T13:16:23Z'],
     ],
   );
   // Nothing is held on Ethereum in the saved check, and the file says so rather than leaving the part out.
   assert.deepEqual(part.heldNow, { totalUsdt: '0', wallets: [], ownerUncertain: [] });
-  assert.equal(part.transfers.length, 160);
+  assert.equal(part.transfers.length, 232);
   // The first four from 5 Dec at 13:00, after the transfers of the large bridge sender's funds.
   assert.deepEqual(
     part.transfers.filter((row) => row.time >= '2026-12-05T13:00:00Z').slice(0, 4).map((row) => [row.hash, row.fromLabel, row.toLabel, row.usdt]),
@@ -457,7 +476,7 @@ test('the raw data file has a part for the bridged funds', () => {
   );
   assert.deepEqual(
     [data.summary.figures.usdtBridgedByGroupWallets, data.summary.figures.usdtHeldNowOnOtherBlockchains, data.summary.figures.walletsHoldingUsdtOnOtherBlockchains, data.summary.figures.usdtHeldNowByGroup],
-    ['1568647.049986', '0', 0, '32517.880949'],
+    ['2200628.472174', '0', 0, '37402.624726'],
   );
   // A wallet that holds USDT there is listed for the freeze request, with when its balance was read.
   const held = make(HELD);
@@ -465,7 +484,7 @@ test('the raw data file has a part for the bridged funds', () => {
   assert.deepEqual(heldData.bridge!.heldNow.wallets.map((wallet) => [wallet.blockchain, wallet.address, wallet.usdt, wallet.balanceReadAt]), [['Ethereum', HOLDER, '129725.543659', snapshot.checkedAt]]);
   assert.equal(heldData.bridge!.heldNow.totalUsdt, '129725.543659');
   // The figure for TRON stays on its own next to it.
-  assert.deepEqual([heldData.summary.figures.usdtHeldNowOnOtherBlockchains, heldData.summary.figures.walletsHoldingUsdtOnOtherBlockchains, heldData.summary.figures.usdtHeldNowByGroup], ['129725.543659', 1, '32517.880949']);
+  assert.deepEqual([heldData.summary.figures.usdtHeldNowOnOtherBlockchains, heldData.summary.figures.walletsHoldingUsdtOnOtherBlockchains, heldData.summary.figures.usdtHeldNowByGroup], ['129725.543659', 1, '37402.624726']);
   assert.ok(data.howToRead.some((line) => line.includes('"bridge" is the exception')));
 
   const markdown = exportMarkdown(data);
