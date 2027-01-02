@@ -20,7 +20,7 @@ function Address({ value }: { value: string }) {
 
 function Tx({ hash }: { hash: string }) {
   return (
-    <a href={txUrl(hash)} target="_blank" rel="noreferrer" className={styles.mono} title={hash}>
+    <a href={txUrl(hash)} target="_blank" rel="noreferrer" className={`${styles.mono} ${styles.nowrap}`} title={hash}>
       {shortHash(hash)}
     </a>
   );
@@ -40,7 +40,7 @@ function Frozen({ wallet }: { wallet: WalletView }) {
           (<Tx hash={frozen.hash} />)
         </>
       )}
-      , so nobody can move the USDT out of it. It held <strong>{formatAmount(frozen.usdt, 'full')} USDT</strong> when that was read, {formatTime(frozen.readAt, false)}. It is not on the freeze list.
+      , so nobody can move the USDT out of it. It held <strong>{formatAmount(frozen.usdt, 'full')} USDT</strong> when that was read, {formatTime(frozen.readAt, false)}. The freeze list names it apart and counts it in no total.
     </p>
   );
 }
@@ -93,7 +93,7 @@ function Takeovers({ wallet, view }: { wallet: WalletView; view: View }) {
           <tbody>
             {takeovers.map((takeover) => (
               <tr key={takeover.wallet}>
-                <td>{formatTime(takeover.time).replace(' UTC', '')}</td>
+                <td className={styles.nowrap}>{formatTime(takeover.time).replace(' UTC', '')}</td>
                 <td>
                   <Address value={takeover.wallet} />
                 </td>
