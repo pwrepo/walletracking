@@ -156,7 +156,7 @@ test('every hop on the path of my funds shows its exact amount', () => {
   for (const [id, wallet] of mine) assert.deepEqual([wallet.notDrawnIn, wallet.notDrawnOut], [[], []], view.wallets.get(id)!.label);
 });
 
-test('in the saved trace the lines and the table agree for every wallet, with eight rows not drawn', () => {
+test('in the saved trace the lines and the table agree for every wallet, with thirteen rows not drawn', () => {
   const { view, graph, flows } = flowsOf(trace, snapshot);
 
   // Every line is listed once at each end, so nothing is dropped or counted twice.
@@ -179,17 +179,29 @@ test('in the saved trace the lines and the table agree for every wallet, with ei
   // through the bridge, and FixedFloat's ten payouts to the distributor of 2 Dec would move the path of my funds
   // off the first columns. The TRX that two wallets with other funds sent to the staking wallet on 13 Dec is
   // listed with it and not drawn, because it is not traced money.
+  // Five more since 18 Dec. Two bridge payouts went to wallets whose funds crossed the bridge again (payout wallet 17
+  // and a pass-through), so with the one above the bridge has three. A payee sent 1,463.57 USDT back to the wallet
+  // that had paid it, which would run in a circle. And 9.297 USDT into the fee wallet and 3 USDT out of it would
+  // pull the fee wallet out of its place above the first column.
   assert.deepEqual(notDrawn.sort(), [
+    '9 other addresses out 1,463.57 USDT (1)',
     'Collector TXmNea…L6JE in 2.509347 USDT (1)',
     'Distributor (2 Dec) in 27,962.988 USDT (10)',
+    'Fee wallet in 9.297 USDT (1)',
+    'Fee wallet out 3 USDT (1)',
     'FixedFloat out 27,962.988 USDT (10)',
     'FixedFloat payer 2 (Pool A) out 78,519 USDT (1)',
     'Pass-through TGt5Y5…CbGa in 84,944.51 USDT (1)',
+    'Pass-through TUUf87…N9ms in 84,641.335247 USDT (1)',
+    'Payout wallet 17 in 99,970.002396 USDT (1)',
     'Pool A in 78,519 USDT (1)',
     'Recipient of 72,588.94 USDT in 1,000 USDT (1)',
     'Recipient of 72,588.94 USDT out 1,000 USDT (1)',
+    'Recipient of 97,347.45 USDT in 1,463.57 USDT (1)',
+    'Service payout wallet out 9.297 USDT (1)',
     'Staking wallet in 778,921.591706 TRX (2)',
-    'USDT0 bridge out 84,944.51 USDT (1)',
+    'TRX sweep wallet 2 in 3 USDT (1)',
+    'USDT0 bridge out 269,555.847643 USDT (3)',
   ]);
   assert.equal(graph.nodes.some((node) => node.wallet.label === 'Test-payment sender'), false);
 });
@@ -197,7 +209,8 @@ test('in the saved trace the lines and the table agree for every wallet, with ei
 test('lines left over from a long list are added up exactly', () => {
   const { view, flows } = flowsOf(trace, snapshot);
   const fee = [...flows].find(([id]) => view.wallets.get(id)!.role === 'fee')![1];
-  assert.equal(fee.out.length, 44);
-  assert.deepEqual(fee.totalOut, [{ token: 'TRX', amount: '26.4', count: 44, approx: false }]);
-  assert.deepEqual(flowTotals(fee.out.slice(8)), [{ token: 'TRX', amount: '21.6', count: 36, approx: false }]);
+  // 52 top-ups of 0.6 TRX, and the 340.266763 TRX it had left when it was emptied on 26 Dec.
+  assert.equal(fee.out.length, 53);
+  assert.deepEqual(fee.totalOut, [{ token: 'TRX', amount: '371.466763', count: 53, approx: false }]);
+  assert.deepEqual(flowTotals(fee.out.slice(8)), [{ token: 'TRX', amount: '27', count: 45, approx: false }]);
 });
