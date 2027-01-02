@@ -4,7 +4,7 @@
  */
 import { shortAddress, sumAmounts, toRaw } from './format';
 import { layoutGraph } from './layout';
-import type { Balance, ProblemKind, Role, Snapshot, Token, Trace, Transfer, Wallet } from './types';
+import type { Balance, ProblemKind, Role, Snapshot, Takeover, Token, Trace, Transfer, Wallet } from './types';
 
 export interface WalletView extends Wallet {
   /** Label plus a short address where the label alone would be ambiguous. */
@@ -12,6 +12,8 @@ export interface WalletView extends Wallet {
   balance?: Balance;
   /** Holds USDT at the latest check. */
   holding: boolean;
+  /** The key changes of the addresses this wallet stands for, oldest first. Only on a wallet or a group that was taken over. */
+  takeovers?: Takeover[];
 }
 
 export interface GraphNode {
@@ -71,6 +73,9 @@ export interface View {
   holders: WalletView[];
   groupTotal: string;
   uncertainTotal: string;
+  /** Wallets whose USDT Tether has already frozen, largest first. They are not among the holders. */
+  frozen: WalletView[];
+  frozenTotal: string;
   fixedFloat: { total: string; orders: number };
   stolen: string;
   /** The owner's own drained wallet, for linking to it. */
@@ -101,9 +106,15 @@ function isPositive(amount: string | undefined): boolean {
 
 export function buildView(trace: Trace, snapshot: Snapshot): View {
   const wallets = new Map<string, WalletView>();
+  // A takeover names one address: a wallet of its own, or a member of a group.
+  const takenOver = new Map<string, Takeover>();
+  for (const takeover of trace.takeovers ?? []) takenOver.set(takeover.wallet, takeover);
   const addWallet = (wallet: Wallet) => {
     const balance = wallet.address ? snapshot.balances[wallet.address] : undefined;
-    wallets.set(wallet.id, { ...wallet, name: displayName(wallet), balance, holding: isPositive(balance?.usdt) });
+    const takeovers = [...(wallet.address ? [wallet.address] : []), ...(wallet.members ?? [])]
+      .flatMap((address) => takenOver.get(address) ?? [])
+      .sort((a, b) => a.time.localeCompare(b.time) || a.wallet.localeCompare(b.wallet));
+    wallets.set(wallet.id, { ...wallet, name: displayName(wallet), balance, holding: isPositive(balance?.usdt), ...(takeovers.length > 0 ? { takeovers } : {}) });
   };
   trace.wallets.forEach(addWallet);
 
@@ -119,6 +130,9 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
   const holders = [...wallets.values()]
     .filter((wallet) => wallet.holding)
     .sort((a, b) => (toRaw(b.balance!.usdt) > toRaw(a.balance!.usdt) ? 1 : -1));
+  const frozen = [...wallets.values()]
+    .filter((wallet) => wallet.frozen)
+    .sort((a, b) => (toRaw(b.frozen!.usdt) > toRaw(a.frozen!.usdt) ? 1 : toRaw(b.frozen!.usdt) < toRaw(a.frozen!.usdt) ? -1 : a.id.localeCompare(b.id)));
   const orders = trace.transfers.filter((transfer) => transfer.tag === 'deposit' && transfer.show !== 'graph');
   const topUps = transfers.filter((transfer) => transfer.tag === 'fee-topup');
 
@@ -142,6 +156,8 @@ export function buildView(trace: Trace, snapshot: Snapshot): View {
     holders,
     groupTotal: sumAmounts(holders.filter((wallet) => !wallet.uncertain).map((wallet) => wallet.balance!.usdt)),
     uncertainTotal: sumAmounts(holders.filter((wallet) => wallet.uncertain).map((wallet) => wallet.balance!.usdt)),
+    frozen,
+    frozenTotal: sumAmounts(frozen.map((wallet) => wallet.frozen!.usdt)),
     fixedFloat: { total: sumAmounts(orders.map((order) => order.amount)), orders: orders.length },
     stolen: sumAmounts(
       trace.transfers.filter((transfer) => transfer.tag === 'drain' && wallets.get(transfer.from)?.mine && transfer.token === 'USDT').map((transfer) => transfer.amount),

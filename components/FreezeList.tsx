@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { totalHeld, type BridgeView, type BridgeWalletView } from '@/lib/bridge';
 import { payoutAddressUrl, payoutTxUrl } from '@/lib/explorers';
-import { addressUrl, formatAmount, formatTime, shortHash } from '@/lib/format';
+import { addressUrl, formatAmount, formatTime, shortHash, txUrl } from '@/lib/format';
+import { freezeListText } from '@/lib/freeze';
 import type { View, WalletView } from '@/lib/model';
 import styles from './trace.module.css';
 
@@ -109,27 +110,10 @@ export default function FreezeList({ view, bridge }: { view: View; bridge?: Brid
   const bridged = bridge && bridge.crossings.length > 0 ? bridge : undefined;
   const elsewhere = bridged?.networks.join(' and ') ?? '';
   const stale = view.staleHolders.length + (bridged?.staleHolders.length ?? 0);
-  const stalePart = (asOf?: string) => (asOf ? `; figure from ${formatTime(asOf, false)}, not re-read` : '');
-
-  const text = [
-    `USDT (TRC-20) in wallets run by the group. Checked ${checked}.`,
-    ...group.map((wallet) => `${wallet.address} - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label}${stalePart(wallet.balance!.asOf)})`),
-    `Total: ${formatAmount(view.groupTotal, 'full')} USDT in ${wallets(group.length)}.`,
-    ...(bridged && bridged.holders.length > 0
-      ? [
-          '',
-          `USDT on ${elsewhere} in wallets that hold funds bridged from those wallets. Checked ${checked}.`,
-          ...bridged.holders.map((wallet) => `${wallet.address} (${wallet.network}) - ${formatAmount(wallet.balance!.usdt, 'full')} USDT (${wallet.label}${stalePart(wallet.balance!.asOf)})`),
-          `Total on ${elsewhere}: ${formatAmount(bridged.heldTotal, 'full')} USDT in ${wallets(bridged.holders.length)}.`,
-          '',
-          `All together: ${formatAmount(totalHeld(view, bridged), 'full')} USDT in ${wallets(group.length + bridged.holders.length)}.`,
-        ]
-      : []),
-  ].join('\n');
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(freezeListText(view, bridge));
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -137,7 +121,7 @@ export default function FreezeList({ view, bridge }: { view: View; bridge?: Brid
     }
   }
 
-  if (view.holders.length === 0 && !bridged) {
+  if (view.holders.length === 0 && view.frozen.length === 0 && !bridged) {
     return <p>None of the watched wallets held USDT at the last check ({checked}).</p>;
   }
 
@@ -211,6 +195,64 @@ export default function FreezeList({ view, bridge }: { view: View; bridge?: Brid
               </thead>
               <tbody>
                 <Rows wallets={uncertain} />
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {view.frozen.length > 0 && (
+        <>
+          <h2 className={styles.h2}>Already frozen by Tether</h2>
+          <p className={styles.hint}>
+            The USDT contract reports {view.frozen.length === 1 ? 'this address' : 'these addresses'} as blacklisted, so nobody can move the USDT out. Left out of the total. {formatAmount(view.frozenTotal, 'full')} USDT.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Wallet</th>
+                  <th scope="col">Address</th>
+                  <th scope="col" className={styles.num}>
+                    USDT
+                  </th>
+                  <th scope="col">Read</th>
+                  <th scope="col">Frozen since</th>
+                  <th scope="col">What is known</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.frozen.map((wallet) => (
+                  <tr key={wallet.id}>
+                    <td>{wallet.label}</td>
+                    <td className={styles.mono}>
+                      <a href={addressUrl(wallet.address!)} target="_blank" rel="noreferrer">
+                        {wallet.address}
+                      </a>
+                    </td>
+                    <td className={styles.num}>{formatAmount(wallet.frozen!.usdt, 'full')}</td>
+                    <td>{formatTime(wallet.frozen!.readAt, false)}</td>
+                    <td>
+                      {wallet.frozen!.since ? formatTime(wallet.frozen!.since, false) : 'Not looked up'}
+                      {wallet.frozen!.hash && (
+                        <>
+                          {' '}
+                          <a href={txUrl(wallet.frozen!.hash)} target="_blank" rel="noreferrer" className={styles.mono} title={wallet.frozen!.hash}>
+                            {shortHash(wallet.frozen!.hash)}
+                          </a>
+                        </>
+                      )}
+                    </td>
+                    <td className={styles.noteCell}>
+                      {wallet.takeovers && (
+                        <strong className={styles.staleNote}>
+                          Taken over: its keys were replaced on {formatTime(wallet.takeovers[0].time, false)}, so the holder of the new key cannot move this USDT.
+                        </strong>
+                      )}
+                      {wallet.note}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

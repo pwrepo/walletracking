@@ -231,7 +231,6 @@ export function buildFacts(trace: Trace, view: View): Facts {
     const fundedBy = [...funded.values()].map(({ wallet: from, into }) => ({ wallet: from, trx: total(into), first: into[0].time, last: into[into.length - 1].time }));
     return [{ wallet: payer, paid: paid.length, seconds: range(paid.map((item) => secondsBetween(item.fee!.time, item.time)))!, fundedBy, fundedTotal: sumAmounts(fundedBy.map((item) => item.trx)) }];
   });
-  const frozen = [...view.wallets.values()].filter((item) => item.frozen).sort((a, b) => (toRaw(b.frozen!.usdt) > toRaw(a.frozen!.usdt) ? 1 : toRaw(b.frozen!.usdt) < toRaw(a.frozen!.usdt) ? -1 : a.id.localeCompare(b.id)));
 
   const sweepsAfterTopUp: SweepFact[] = [];
   for (const topUp of topUps) {
@@ -362,7 +361,7 @@ export function buildFacts(trace: Trace, view: View): Facts {
       drainedWallets: takenDrains.reduce((sum, row) => sum + (row.count ?? 1), 0),
       drainedTotal: total(takenDrains),
       feePayers: feePayers.sort((a, b) => b.paid - a.paid || a.wallet.id.localeCompare(b.wallet.id)),
-      frozen: frozen.filter((item) => taken.has(item.id)),
+      frozen: view.frozen.filter((item) => taken.has(item.id)),
       mine: [...taken.values()].some((item) => item.wallet.mine && item.wallet.role === 'victim'),
     },
 
@@ -375,8 +374,8 @@ export function buildFacts(trace: Trace, view: View): Facts {
     staleHolders: view.staleHolders.filter((item) => !item.uncertain).length,
     uncertain,
     uncertainTotal: view.uncertainTotal,
-    frozen,
-    frozenTotal: sumAmounts(frozen.map((item) => item.frozen!.usdt)),
+    frozen: view.frozen,
+    frozenTotal: view.frozenTotal,
 
     discovered: view.discovered,
   };

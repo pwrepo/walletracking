@@ -7,6 +7,7 @@ import { buildExplanation, explanationText } from '../lib/explain';
 import { buildExport, exportJson, exportMarkdown } from '../lib/export';
 import { buildFacts } from '../lib/facts';
 import { sumAmounts } from '../lib/format';
+import { freezeListText } from '../lib/freeze';
 import { buildView } from '../lib/model';
 import { refreshBridge } from '../lib/refresh';
 import type { BridgeData, Snapshot, Trace } from '../lib/types';
@@ -372,6 +373,19 @@ test('the explanation covers the bridge, the other side and the way back', () =>
 
   // While a wallet on Ethereum holds USDT, it is named, counted and given a freeze list of its own.
   const held = make(HELD);
+  // The freeze list as text then has a part for Ethereum and a total for everything, before what Tether has already frozen.
+  const freezeLines = freezeListText(held.view, held.bridged).split('\n');
+  assert.deepEqual(freezeLines.slice(9, 15), [
+    '',
+    'USDT on Ethereum in wallets that hold funds bridged from those wallets. Checked 1 Jan 2027, 21:51 UTC.',
+    freezeLines[11],
+    'Total on Ethereum: 129,725.543659 USDT in 1 wallet.',
+    '',
+    'All together: 167,128.168385 USDT in 8 wallets.',
+  ]);
+  assert.match(freezeLines[11], /^0x[0-9a-fA-F]{40} \(Ethereum\) - 129,725\.543659 USDT \(/);
+  assert.equal(freezeLines[16], 'Already frozen by Tether, and in no total above: the USDT contract reports this address as blacklisted.');
+  assert.equal(freezeListText(make().view, make().bridged).split('\n').length, 12, 'no part for Ethereum while nothing is held there');
   const heldText = explanationText(buildExplanation(held.facts, held.view.wallets, { bridge: held.bridged }), 'Explanation');
   assert.match(heldText, /left TRON through a bridge to Ethereum\. At the last check, 1 wallet there held 129,725\.54 USDT\. Tether issues USDT on Ethereum too and can freeze it there in the same way\. 2,112,787\.66 USDT came back/);
   assert.ok(heldText.includes(`Ethereum address holding bridged USDT: ${HOLDER}`));
