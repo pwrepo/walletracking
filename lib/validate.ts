@@ -47,6 +47,56 @@ export function validateTrace(trace: Trace): string[] {
     }
   }
   if (Number.isNaN(Date.parse(trace.meta.tracedTo))) problems.push(`Bad meta.tracedTo: ${trace.meta.tracedTo}`);
+
+  for (const wallet of trace.wallets) {
+    if (!wallet.frozen) continue;
+    if (!wallet.address) problems.push(`Only a wallet with an address can be marked "frozen": ${wallet.id}`);
+    // A watched wallet that holds USDT goes on the freeze list and into its total. This one is frozen already.
+    if (wallet.watch) problems.push(`${wallet.id} is marked "frozen" and "watch". A watched wallet that holds USDT is listed for a freeze request, and this one is frozen already, so remove "watch"`);
+    if (Number.isNaN(Date.parse(wallet.frozen.readAt))) problems.push(`Bad "frozen.readAt" on ${wallet.id}: ${wallet.frozen.readAt}`);
+    if (wallet.frozen.since !== undefined && Number.isNaN(Date.parse(wallet.frozen.since))) problems.push(`Bad "frozen.since" on ${wallet.id}: ${wallet.frozen.since}`);
+    if (wallet.frozen.hash !== undefined && !/^[0-9a-f]{64}$/.test(wallet.frozen.hash)) problems.push(`Bad transaction hash in "frozen" on ${wallet.id}: ${wallet.frozen.hash}`);
+    try {
+      if (toRaw(wallet.frozen.usdt) < 0n) problems.push(`"frozen.usdt" on ${wallet.id} cannot be below zero`);
+    } catch {
+      problems.push(`Bad "frozen.usdt" on ${wallet.id}: ${wallet.frozen.usdt}. Write it as a plain decimal with at most 6 places`);
+    }
+  }
+
+  // Takeovers: each names one address on the trace, who holds its key now and the transaction that changed it.
+  const standsFor = new Map<string, string>();
+  for (const wallet of trace.wallets) {
+    if (wallet.address) standsFor.set(wallet.address, wallet.id);
+    for (const member of wallet.members ?? []) if (!standsFor.has(member)) standsFor.set(member, wallet.id);
+  }
+  const takenOver = new Set<string>();
+  const transfersByHash = new Map(trace.transfers.flatMap((transfer) => (transfer.hash ? [[transfer.hash, transfer] as const] : [])));
+  (trace.takeovers ?? []).forEach((takeover, index) => {
+    const where = `Takeover ${index + 1}`;
+    if (!isTronAddress(takeover.wallet)) problems.push(`${where}: bad wallet address ${takeover.wallet}`);
+    else if (!standsFor.has(takeover.wallet)) problems.push(`${where}: ${takeover.wallet} is not a wallet in trace.json or a member of a group in it`);
+    if (takenOver.has(takeover.wallet)) problems.push(`${where}: a second entry for ${takeover.wallet}. Keep the one for the key holder it has now`);
+    takenOver.add(takeover.wallet);
+    if (!isTronAddress(takeover.keyHolder)) problems.push(`${where}: bad key holder address ${takeover.keyHolder}`);
+    else if (takeover.keyHolder === takeover.wallet) problems.push(`${where}: ${takeover.wallet} holds its own key, so it was not taken over`);
+    if (!/^[0-9a-f]{64}$/.test(takeover.hash ?? '')) problems.push(`${where}: give the transaction that replaced the keys in "hash" (64 hex characters, lower case)`);
+    if (Number.isNaN(Date.parse(takeover.time))) problems.push(`${where}: bad time ${takeover.time}`);
+    if (takeover.fee) {
+      if (!ids.has(takeover.fee.from)) problems.push(`${where}: the fee was sent by ${takeover.fee.from}, which is not a wallet in trace.json. Add it, so that it has a name`);
+      if (!/^[0-9a-f]{64}$/.test(takeover.fee.hash ?? '')) problems.push(`${where}: bad transaction hash on the fee: ${takeover.fee.hash}`);
+      if (Number.isNaN(Date.parse(takeover.fee.time))) problems.push(`${where}: bad time on the fee: ${takeover.fee.time}`);
+      else if (Date.parse(takeover.fee.time) > Date.parse(takeover.time)) problems.push(`${where}: the fee is dated after the keys were replaced, so it did not pay for the change`);
+      // Where the payment is also a row of the trace, the two must say the same.
+      const row = transfersByHash.get(takeover.fee.hash);
+      if (row && (row.from !== takeover.fee.from || row.to !== standsFor.get(takeover.wallet))) problems.push(`${where}: transaction ${takeover.fee.hash} is in trace.json as a transfer between other wallets`);
+    }
+  });
+  // The figures count a drain out of a group as out of taken-over wallets only when every member was taken over.
+  for (const wallet of trace.wallets) {
+    const members = wallet.members ?? [];
+    const taken = members.filter((member) => takenOver.has(member)).length;
+    if (taken > 0 && taken < members.length) problems.push(`${wallet.id} mixes ${taken} taken-over ${taken === 1 ? 'wallet' : 'wallets'} with ${members.length - taken} that ${members.length - taken === 1 ? 'was' : 'were'} not. Split it into two groups`);
+  }
   return problems;
 }
 

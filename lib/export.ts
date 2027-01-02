@@ -88,6 +88,46 @@ export interface ExportHolder {
   whyTiedToTheGroup: string;
 }
 
+/** A wallet whose USDT Tether has already frozen. */
+export interface ExportFrozen {
+  address: string;
+  label: string;
+  /** When the USDT contract put the address on its blacklist, where that was looked up. */
+  frozenSince: string | null;
+  freezeHash: string | null;
+  /** What it held when the USDT contract was read and reported the address as blacklisted. */
+  usdt: string;
+  readAt: string;
+  note: string;
+}
+
+/** Wallets whose keys were replaced by another address, and what was moved out of them after that. */
+export interface ExportTakeovers {
+  about: string;
+  usdtMovedOutAfterwards: string;
+  walletsEmptiedAfterwards: number;
+  /** One row per wallet that was taken over, oldest first. */
+  wallets: {
+    n: number;
+    keysReplaced: string;
+    wallet: string;
+    /** The wallet or the group of wallets it is listed under in `wallets`. */
+    listedAs: string;
+    keyHolder: string;
+    keyChangeHash: string;
+    /** The wallet that sent the TRX for the fee of the change, where the trace found it. */
+    feeSentBy: string | null;
+    feeTime: string | null;
+    feeHash: string | null;
+  }[];
+  /** The addresses that hold the new keys. */
+  keyHolders: { address: string; wallets: number }[];
+  /** The wallets that sent the TRX for the fee, with the TRX each was sent by wallets tied to the group. */
+  feeWallets: { address: string | null; label: string; takeoversPaidFor: number; trxFromGroupWallets: string; fundedBy: { address: string | null; label: string; trx: string; first: string; last: string }[]; note: string }[];
+  /** USDT moved out of taken-over wallets after their keys were replaced. */
+  movedOut: { time: string; usdt: string; from: string | null; fromLabel: string; walletsEmptied: number; to: string | null; toLabel: string; hash: string | null }[];
+}
+
 /** A wallet on another blockchain that holds bridged USDT. */
 export interface ExportOtherHolder {
   blockchain: string;
@@ -150,7 +190,7 @@ export interface TraceExport {
   tokens: { symbol: string; contract: string; decimals: number; note: string }[];
   summary: { inBrief: string[]; figures: Record<string, string | number> };
   identifiers: { item: string; value: string }[];
-  heldNow: { totalUsdt: string; wallets: ExportHolder[]; ownerUncertain: ExportHolder[] };
+  heldNow: { totalUsdt: string; wallets: ExportHolder[]; ownerUncertain: ExportHolder[]; alreadyFrozenByTether: ExportFrozen[] };
   /** Only there when funds were bridged to another blockchain. */
   bridge?: ExportBridge;
   fixedFloat: {
@@ -191,12 +231,16 @@ export interface TraceExport {
       topUpHash: string | null;
       drainTime: string;
       secondsAfterTopUp: number | null;
+      /** The keys of the drained wallet had been replaced by another address before the drain. See `takeovers`. */
+      keysReplacedFirst: boolean;
       usdt: string;
       collector: string | null;
       drainHash: string | null;
     }[];
     collectorsEmptiedAfterTopUp: { n: number; collector: string | null; topUpTime: string; topUpHash: string | null; sweepTime: string; secondsAfterTopUp: number; usdt: string; pool: string | null; poolLabel: string; sweepHash: string | null }[];
   };
+  /** Only there when the trace lists wallets whose keys were replaced. */
+  takeovers?: ExportTakeovers;
   pools: { label: string; address: string | null; firstFilled: string; usdtSweptIn: string; usdtHeldNow: string | null; note: string }[];
   usdd: {
     tokenContract: string;
@@ -298,6 +342,42 @@ function exportBridge(bridge: BridgeView, facts: Facts): ExportBridge {
     })),
     transfers: bridge.moves.map(move),
     notYetReviewed: bridge.discovered.map(move),
+  };
+}
+
+function exportTakeovers(facts: Facts, party: (id: string) => ExportParty): ExportTakeovers {
+  const taken = facts.takeovers;
+  const listedAs = new Map(taken.wallets.flatMap((item) => item.takeovers.map((takeover) => [takeover.wallet, forOthers(item.wallet.label)] as const)));
+  return {
+    about:
+      'The keys of a TRON wallet can be replaced by a transaction signed with the key that controls it. After that only the holder of the new key can move what the wallet holds. Each row is one wallet on this trace that this was done to, with the address that holds its key now and the transaction that made the change.',
+    usdtMovedOutAfterwards: taken.drainedTotal,
+    walletsEmptiedAfterwards: taken.drainedWallets,
+    wallets: taken.list.map((takeover, index) => ({
+      n: index + 1,
+      keysReplaced: takeover.time,
+      wallet: takeover.wallet,
+      listedAs: listedAs.get(takeover.wallet) ?? '',
+      keyHolder: takeover.keyHolder,
+      keyChangeHash: takeover.hash,
+      feeSentBy: takeover.fee ? party(takeover.fee.from).address : null,
+      feeTime: takeover.fee?.time ?? null,
+      feeHash: takeover.fee?.hash ?? null,
+    })),
+    keyHolders: taken.keyHolders,
+    feeWallets: taken.feePayers.map((payer) => ({
+      address: payer.wallet.address ?? null,
+      label: forOthers(payer.wallet.label),
+      takeoversPaidFor: payer.paid,
+      trxFromGroupWallets: payer.fundedTotal,
+      fundedBy: payer.fundedBy.map((item) => ({ address: item.wallet.address ?? null, label: forOthers(item.wallet.label), trx: item.trx, first: item.first, last: item.last })),
+      note: forOthers(payer.wallet.note ?? ''),
+    })),
+    movedOut: taken.drains.map((drain) => {
+      const from = party(drain.from);
+      const to = party(drain.to);
+      return { time: drain.time, usdt: drain.amount, from: from.address, fromLabel: from.label, walletsEmptied: drain.count ?? 1, to: to.address, toLabel: to.label, hash: drain.hash ?? null };
+    }),
   };
 }
 
@@ -403,6 +483,12 @@ export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?:
         singleTransfersListed: saved.filter((transfer) => transfer.hash).length,
         summedRowsListed: saved.filter((transfer) => !transfer.hash).length,
         movementsNotYetReviewed: facts.discovered.length,
+        ...(facts.takeovers.list.length > 0
+          ? {
+              walletsTakenOver: facts.takeovers.list.length,
+              usdtMovedOutOfTakenOverWallets: facts.takeovers.drainedTotal,
+            }
+          : {}),
         ...(bridge
           ? {
               usdtBridgedByGroupWallets: bridge.sentByGroup,
@@ -413,7 +499,20 @@ export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?:
       },
     },
     identifiers,
-    heldNow: { totalUsdt: facts.holdersTotal, wallets: facts.holders.map(holder), ownerUncertain: facts.uncertain.map(holder) },
+    heldNow: {
+      totalUsdt: facts.holdersTotal,
+      wallets: facts.holders.map(holder),
+      ownerUncertain: facts.uncertain.map(holder),
+      alreadyFrozenByTether: facts.frozen.map((wallet) => ({
+        address: wallet.address!,
+        label: forOthers(wallet.label),
+        frozenSince: wallet.frozen!.since ?? null,
+        freezeHash: wallet.frozen!.hash ?? null,
+        usdt: wallet.frozen!.usdt,
+        readAt: wallet.frozen!.readAt,
+        note: forOthers(wallet.note ?? ''),
+      })),
+    },
     ...(bridge ? { bridge: exportBridge(bridge, facts) } : {}),
     fixedFloat: {
       hotWallet: facts.fixedFloat.wallet?.address ?? null,
@@ -469,6 +568,7 @@ export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?:
         topUpHash: fact.topUp?.hash ?? null,
         drainTime: fact.drain.time,
         secondsAfterTopUp: fact.seconds ?? null,
+        keysReplacedFirst: fact.takenOver,
         usdt: fact.drain.amount,
         collector: party(fact.drain.to).address,
         drainHash: fact.drain.hash ?? null,
@@ -489,6 +589,7 @@ export function buildExport(trace: Trace, view: View, facts: Facts, fixedFloat?:
         };
       }),
     },
+    ...(facts.takeovers.list.length > 0 ? { takeovers: exportTakeovers(facts, party) } : {}),
     pools: facts.pools.map((pool) => ({
       label: pool.wallet.label,
       address: pool.wallet.address ?? null,
@@ -598,6 +699,15 @@ export function exportMarkdown(data: TraceExport): string {
     `For a freeze request to Tether. Total: ${data.heldNow.totalUsdt} USDT in ${walletCount(data.heldNow.wallets.length)}. Balances change, so read them again before acting.`,
     holders(data.heldNow.wallets),
     ...(data.heldNow.ownerUncertain.length ? ['Holding traced funds, but the owner is uncertain. Not in the total:', holders(data.heldNow.ownerUncertain)] : []),
+    ...(data.heldNow.alreadyFrozenByTether.length
+      ? [
+          'Already frozen: the USDT contract reports these addresses as blacklisted, which is how Tether freezes USDT. Not in the total:',
+          table(
+            ['#', 'Address', 'Frozen since', 'Freeze transaction hash', 'USDT when read', 'Read', 'Label', 'Note'],
+            data.heldNow.alreadyFrozenByTether.map((row, index) => [index + 1, row.address, row.frozenSince, row.freezeHash, row.usdt, row.readAt, row.label, row.note]),
+          ),
+        ]
+      : []),
   );
 
   if (data.bridge) {
@@ -686,8 +796,8 @@ export function exportMarkdown(data: TraceExport): string {
     `The fee wallet is ${data.pattern.feeWallet ?? 'not recorded'}. It sends about 0.6 TRX to a wallet seconds before that wallet's USDT is moved.`,
     'Drains, each with the top-up that came before it:',
     table(
-      ['#', 'Drained wallet', 'Reporting victim', 'Top-up time', 'Drain time', 'Seconds between', 'USDT', 'Collector', 'Top-up hash', 'Drain hash'],
-      data.pattern.drains.map((row) => [row.n, row.drainedWallet, row.reportingVictim, row.topUpTime ?? 'no top-up on the trace', row.drainTime, row.secondsAfterTopUp, row.usdt, row.collector, row.topUpHash, row.drainHash]),
+      ['#', 'Drained wallet', 'Reporting victim', 'Top-up time', 'Drain time', 'Seconds between', 'Keys replaced first', 'USDT', 'Collector', 'Top-up hash', 'Drain hash'],
+      data.pattern.drains.map((row) => [row.n, row.drainedWallet, row.reportingVictim, row.topUpTime ?? 'no top-up on the trace', row.drainTime, row.secondsAfterTopUp, row.keysReplacedFirst, row.usdt, row.collector, row.topUpHash, row.drainHash]),
     ),
     'Collector wallets emptied into a pool after a top-up:',
     table(
@@ -695,6 +805,31 @@ export function exportMarkdown(data: TraceExport): string {
       data.pattern.collectorsEmptiedAfterTopUp.map((row) => [row.n, row.collector, row.topUpTime, row.sweepTime, row.secondsAfterTopUp, row.usdt, who(row.pool, row.poolLabel), row.topUpHash, row.sweepHash]),
     ),
   );
+
+  if (data.takeovers) {
+    const taken = data.takeovers;
+    section(
+      'Wallets that were taken over',
+      taken.about,
+      `${taken.wallets.length} ${taken.wallets.length === 1 ? 'wallet' : 'wallets'}. ${taken.usdtMovedOutAfterwards} USDT was moved out of ${taken.walletsEmptiedAfterwards} of them after the change.`,
+      table(
+        ['#', 'Keys replaced (UTC)', 'Wallet taken over', 'Listed as', 'Key now held by', 'Key-change transaction hash', 'Fee sent by', 'Fee sent (UTC)', 'Fee transaction hash'],
+        taken.wallets.map((row) => [row.n, row.keysReplaced, row.wallet, row.listedAs, row.keyHolder, row.keyChangeHash, row.feeSentBy, row.feeTime, row.feeHash]),
+      ),
+      'The addresses that hold the new keys:',
+      table(['Key holder', 'Wallets whose key it holds'], taken.keyHolders.map((row) => [row.address, row.wallets])),
+      'The wallets that sent the TRX for the fee of the change, which is 100 TRX on TRON:',
+      table(
+        ['Address', 'Label', 'Takeovers paid for', 'TRX from wallets tied to the group', 'Sent by', 'Note'],
+        taken.feeWallets.map((row) => [row.address, row.label, row.takeoversPaidFor, row.trxFromGroupWallets, row.fundedBy.map((item) => `${who(item.address, item.label)}: ${item.trx} TRX, ${item.first === item.last ? item.first : `${item.first} to ${item.last}`}`).join('; '), row.note]),
+      ),
+      'USDT moved out of taken-over wallets after their keys were replaced:',
+      table(
+        ['Time (UTC)', 'USDT', 'Out of', 'Wallets emptied', 'To', 'Transaction hash'],
+        taken.movedOut.map((row) => [row.time, row.usdt, who(row.from, row.fromLabel), row.walletsEmptied, who(row.to, row.toLabel), row.hash ?? 'several, summed']),
+      ),
+    );
+  }
 
   section(
     'Pools',

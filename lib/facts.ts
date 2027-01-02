@@ -7,7 +7,7 @@
  */
 import { sumAmounts, toRaw } from './format';
 import type { View, WalletView } from './model';
-import type { Trace, Transfer } from './types';
+import type { Takeover, Trace, Transfer } from './types';
 
 /** A top-up followed by a drain or a sweep within this many seconds counts as the group's pattern. */
 const PATTERN_WINDOW_S = 120;
@@ -21,6 +21,8 @@ export interface DrainFact {
   seconds?: number;
   /** The reporting victim's own wallet. */
   mine: boolean;
+  /** The keys of the drained wallet had been replaced by another address by then, so only that key holder could have moved the funds. */
+  takenOver: boolean;
 }
 
 export interface SweepFact {
@@ -36,6 +38,44 @@ export interface PoolFact {
   collectors: number;
   firstSweep: string;
   lastSweep: string;
+}
+
+/** A wallet or a group on the trace whose keys were replaced by another address. */
+export interface TakenWallet {
+  wallet: WalletView;
+  /** One entry per address it stands for, oldest first. */
+  takeovers: Takeover[];
+}
+
+/** A wallet that sent taken-over wallets the TRX for the fee of the key change. */
+export interface TakeoverFeePayer {
+  wallet: WalletView;
+  /** How many of the takeovers it sent the fee for. */
+  paid: number;
+  /** Shortest and longest wait between the fee and the key change. */
+  seconds: [number, number];
+  /** TRX it was sent by wallets the trace ties to the group, one entry per sender, oldest first. */
+  fundedBy: { wallet: WalletView; trx: string; first: string; last: string }[];
+  fundedTotal: string;
+}
+
+export interface TakeoverFacts {
+  /** One entry per address whose keys were replaced, oldest first. */
+  list: Takeover[];
+  /** The wallets and groups on the trace those addresses belong to, in the order they were first taken over. */
+  wallets: TakenWallet[];
+  /** The addresses that hold the keys now, the one that holds most first. */
+  keyHolders: { address: string; wallets: number }[];
+  /** Drains out of wallets whose keys had been replaced by then, oldest first. */
+  drains: Transfer[];
+  /** How many taken-over wallets those drains emptied. */
+  drainedWallets: number;
+  drainedTotal: string;
+  feePayers: TakeoverFeePayer[];
+  /** Taken-over wallets whose USDT Tether has frozen. */
+  frozen: WalletView[];
+  /** The reporting victim's own wallet is one of them. */
+  mine: boolean;
 }
 
 /** A wallet the reporting victim's funds passed through, with what moved them on to the next one. */
@@ -106,6 +146,8 @@ export interface Facts {
   sweepSeconds?: [number, number];
   pools: PoolFact[];
   sweptTotal: string;
+  /** Wallets whose keys were replaced by another address, and what was moved out of them after that. */
+  takeovers: TakeoverFacts;
 
   fixedFloat: { wallet?: WalletView; orders: Transfer[]; total: string; groups: OrderGroup[] };
   usdd: { conversions: Transfer[]; total: string; moves: Transfer[]; hubs: WalletView[] };
@@ -119,6 +161,9 @@ export interface Facts {
   staleHolders: number;
   uncertain: WalletView[];
   uncertainTotal: string;
+  /** Wallets whose USDT Tether has already frozen, largest first. Not among the holders. */
+  frozen: WalletView[];
+  frozenTotal: string;
 
   discovered: Transfer[];
 }
@@ -136,6 +181,26 @@ export function buildFacts(trace: Trace, view: View): Facts {
   const topUps = rows.filter((row) => row.tag === 'fee-topup');
   const sweeps = rows.filter((row) => row.tag === 'sweep');
 
+  // Takeovers. Each names one address, which is a wallet of its own on the trace or a member of a group.
+  const standsFor = new Map<string, WalletView>();
+  for (const item of view.wallets.values()) {
+    if (item.address) standsFor.set(item.address, item);
+    for (const member of item.members ?? []) if (!standsFor.has(member)) standsFor.set(member, item);
+  }
+  const takeovers = [...(trace.takeovers ?? [])].filter((item) => standsFor.has(item.wallet)).sort((a, b) => a.time.localeCompare(b.time) || a.wallet.localeCompare(b.wallet));
+  const taken = new Map<string, TakenWallet>();
+  for (const item of takeovers) {
+    const on = standsFor.get(item.wallet)!;
+    const entry = taken.get(on.id) ?? { wallet: on, takeovers: [] };
+    entry.takeovers.push(item);
+    taken.set(on.id, entry);
+  }
+  /** Every address the wallet stands for had its keys replaced before that time. */
+  const takenOverBy = (id: string, time: string) => {
+    const entry = taken.get(id);
+    return Boolean(entry && entry.takeovers.length === (entry.wallet.members?.length || 1) && entry.takeovers.every((item) => item.time <= time));
+  };
+
   const drains: DrainFact[] = rows
     .filter((row) => row.tag === 'drain')
     .map((drain) => {
@@ -143,8 +208,30 @@ export function buildFacts(trace: Trace, view: View): Facts {
       const topUp = before[before.length - 1];
       const seconds = topUp ? secondsBetween(topUp.time, drain.time) : undefined;
       const inPattern = seconds !== undefined && seconds <= PATTERN_WINDOW_S;
-      return { drain, topUp: inPattern ? topUp : undefined, seconds: inPattern ? seconds : undefined, mine: Boolean(wallet(drain.from)?.mine) };
+      return { drain, topUp: inPattern ? topUp : undefined, seconds: inPattern ? seconds : undefined, mine: Boolean(wallet(drain.from)?.mine), takenOver: takenOverBy(drain.from, drain.time) };
     });
+
+  const takenDrains = drains.filter((fact) => fact.takenOver).map((fact) => fact.drain);
+  const heldBy = new Map<string, number>();
+  for (const item of takeovers) heldBy.set(item.keyHolder, (heldBy.get(item.keyHolder) ?? 0) + 1);
+  const paidBy = new Map<string, Takeover[]>();
+  for (const item of takeovers) if (item.fee) paidBy.set(item.fee.from, [...(paidBy.get(item.fee.from) ?? []), item]);
+  const feePayers: TakeoverFeePayer[] = [...paidBy].flatMap(([id, paid]) => {
+    const payer = wallet(id);
+    if (!payer) return [];
+    // TRX the payer was sent by wallets the trace ties to the group: what links the takeovers to the drains.
+    const funded = new Map<string, { wallet: WalletView; into: Transfer[] }>();
+    for (const row of rows) {
+      const from = wallet(row.from);
+      if (row.token !== 'TRX' || row.to !== id || row.from === id || !from || from.uncertain || THIRD_PARTY.has(from.role)) continue;
+      const entry = funded.get(from.id) ?? { wallet: from, into: [] };
+      entry.into.push(row);
+      funded.set(from.id, entry);
+    }
+    const fundedBy = [...funded.values()].map(({ wallet: from, into }) => ({ wallet: from, trx: total(into), first: into[0].time, last: into[into.length - 1].time }));
+    return [{ wallet: payer, paid: paid.length, seconds: range(paid.map((item) => secondsBetween(item.fee!.time, item.time)))!, fundedBy, fundedTotal: sumAmounts(fundedBy.map((item) => item.trx)) }];
+  });
+  const frozen = [...view.wallets.values()].filter((item) => item.frozen).sort((a, b) => (toRaw(b.frozen!.usdt) > toRaw(a.frozen!.usdt) ? 1 : toRaw(b.frozen!.usdt) < toRaw(a.frozen!.usdt) ? -1 : a.id.localeCompare(b.id)));
 
   const sweepsAfterTopUp: SweepFact[] = [];
   for (const topUp of topUps) {
@@ -267,6 +354,17 @@ export function buildFacts(trace: Trace, view: View): Facts {
     sweepSeconds: range(sweepsAfterTopUp.map((fact) => fact.seconds)),
     pools,
     sweptTotal: sumAmounts(pools.map((pool) => pool.sweptIn)),
+    takeovers: {
+      list: takeovers,
+      wallets: [...taken.values()],
+      keyHolders: [...heldBy].map(([address, wallets]) => ({ address, wallets })).sort((a, b) => b.wallets - a.wallets || a.address.localeCompare(b.address)),
+      drains: takenDrains,
+      drainedWallets: takenDrains.reduce((sum, row) => sum + (row.count ?? 1), 0),
+      drainedTotal: total(takenDrains),
+      feePayers: feePayers.sort((a, b) => b.paid - a.paid || a.wallet.id.localeCompare(b.wallet.id)),
+      frozen: frozen.filter((item) => taken.has(item.id)),
+      mine: [...taken.values()].some((item) => item.wallet.mine && item.wallet.role === 'victim'),
+    },
 
     fixedFloat: { wallet: hot ? wallet(hot) : undefined, orders, total: total(orders), groups: [...groups.values()].sort((a, b) => a.first.localeCompare(b.first)) },
     usdd: { conversions, total: total(conversions), moves: usddMoves, hubs },
@@ -277,6 +375,8 @@ export function buildFacts(trace: Trace, view: View): Facts {
     staleHolders: view.staleHolders.filter((item) => !item.uncertain).length,
     uncertain,
     uncertainTotal: view.uncertainTotal,
+    frozen,
+    frozenTotal: sumAmounts(frozen.map((item) => item.frozen!.usdt)),
 
     discovered: view.discovered,
   };
