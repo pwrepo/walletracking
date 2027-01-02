@@ -3242,7 +3242,13 @@
       "address": "TMdrWmSDXFuVujjHMHGXiYsJizVU5a77aN",
       "label": "Taken-over wallet, frozen by Tether",
       "role": "victim",
-      "note": "A wallet in use since August 2023. On 19 Dec at 12:12:27 the takeover fee wallet TCwy7pvV sent it 101 TRX, and three seconds later its owner key and its active key were replaced by TXciDbT8A7Ggv1zryuRzjWaG4VVPESas9n, in transaction ddaad1ca494a2b0c8a2c90636c13a5f6ae02a3f939ee50ac6810f43375f07f53. That key holder also took over the drained wallet THWznazx. On 22 Dec at 02:08:12 TUi5qPcj delegated energy to it, in the minutes in which the bridge sender of 22 Dec was filled, and at 02:08:27 a USDT transfer out of it was tried and failed, in a transaction starting 0d690d646179. The USDT contract reports the address as blacklisted when read on 1 Jan 2027, which is how Tether freezes USDT. It held 72,932.798734 USDT then. So the group holds the key and cannot move the funds. It is not in the freeze total, and the owner is probably a victim."
+      "frozen": {
+        "since": "2025-11-20T19:28:51Z",
+        "hash": "125a1821f90625f711416dc2e0ae3a431f4adf06d07a65aa62c6c4fa79641d62",
+        "usdt": "72932.798734",
+        "readAt": "2027-01-02T01:38:09Z"
+      },
+      "note": "A wallet in use since August 2023. Tether froze it on 20 Nov 2025 at 19:28:51, a day after its last USDT payment out. More than a year later, on 19 Dec 2026 at 12:12:27, the takeover fee wallet TCwy7pvV sent it 101 TRX, and three seconds later its owner key and its active key were replaced by TXciDbT8A7Ggv1zryuRzjWaG4VVPESas9n, in transaction ddaad1ca494a2b0c8a2c90636c13a5f6ae02a3f939ee50ac6810f43375f07f53. That key holder also took over the drained wallet THWznazx. On 22 Dec at 02:08:12 TUi5qPcj delegated energy to it, in the minutes in which the bridge sender of 22 Dec was filled, and at 02:08:27 a USDT transfer out of it was tried and failed, in a transaction starting 0d690d646179. So the group holds the key and cannot move the funds. It is not in the freeze total. Who owned it before the takeover is not known."
     },
     {
       "id": "THvs72FK95e7SZNCi7yRegPP942Z9JQcur",
@@ -6052,6 +6058,17 @@
       "hash": "3ef0e28faca626172dd32a562f9e1014cc3c9bf6442e79d1a3dec8b17b483384"
     },
     {
+      "id": "59cb1e0d71439a9e59caf9363ef951957948e5bcfcc21b6057d07583604c5e55",
+      "time": "2026-12-02T09:53:51Z",
+      "from": "TEFQAdMSikDc6Q2w7NwdFsrF1aLAYViBZ7",
+      "to": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+      "amount": "5000",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "59cb1e0d71439a9e59caf9363ef951957948e5bcfcc21b6057d07583604c5e55",
+      "note": "TRX for the wallet that pays the fee of each takeover."
+    },
+    {
       "id": "87361519e76df1adc00e4cc1c52d6e3baea4ccc3179516b2ced70fffa7660b23",
       "time": "2026-12-02T13:56:09Z",
       "from": "TKy6hf4cgxryyt364hQMPrD3HQ4Bxyuecp",
@@ -7181,6 +7198,17 @@
       "token": "USDT",
       "tag": "move",
       "hash": "5f0a2fdce319d9ac59da29a0d57b30ca79fee73f38f243a3d966eabb2f641122"
+    },
+    {
+      "id": "9cfeff30c92358229357b11d7b196063fef45fdc1b4690303bafd0ee427332c8",
+      "time": "2026-12-10T12:34:21Z",
+      "from": "TFBmuoGh8CSynsNDfVmfMqjhF8ZHeQFoug",
+      "to": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+      "amount": "3000",
+      "token": "TRX",
+      "tag": "move",
+      "hash": "9cfeff30c92358229357b11d7b196063fef45fdc1b4690303bafd0ee427332c8",
+      "note": "TRX for the wallet that pays the fee of each takeover."
     },
     {
       "id": "994a39ad5a65d3d23de7a1ade95dbbde726e9798379e5898a6adfcde17e101ab",
@@ -10630,6 +10658,614 @@
       "tag": "move",
       "hash": "c5a139240f3b4ebebb6a999982837c9832867163bbb5a00ca85d26aaace9494f",
       "note": "Energy was delegated by TUi5qPcj three seconds before."
+    }
+  ],
+  "takeovers": [
+    {
+      "wallet": "THnTAgrUkN9QsnLEwc5s51aQ3EtFAWe2en",
+      "keyHolder": "TLxDFZ5Rw18k46Jjsq1cDMWJiD3Kjo813p",
+      "time": "2026-09-22T02:54:42Z",
+      "hash": "e000847a867f41f5aefea54d1bb6632b15deda14cc69ab843575f63c26d5ac4b",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-09-22T02:54:36Z",
+        "hash": "b3285cbdbf9e1ad32dc791e8a80898e36ead1026ccc14465fcee02ab1eb79ccc"
+      }
+    },
+    {
+      "wallet": "TKSEbip2nHBYam8TFGg9d8TMe88S66QiKP",
+      "keyHolder": "TKnq42U2shM8Xkj9HZbz9xWWyq3A5AvB9k",
+      "time": "2026-09-27T08:28:36Z",
+      "hash": "18370a84a6a83419ce5624f3f86865cfda39f696f2f118c0ebbffad8c7d66562",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-09-27T08:28:30Z",
+        "hash": "6e9fdd1cbe196719b9e456cf2d8bafe600c52954edb55d26fced05f0b0c87e7d"
+      }
+    },
+    {
+      "wallet": "TCgC7PzhR9D4wVGEEfSMYzpxVDq2ABYjHj",
+      "keyHolder": "TKnq42U2shM8Xkj9HZbz9xWWyq3A5AvB9k",
+      "time": "2026-09-27T18:58:24Z",
+      "hash": "414f679f27e9597724fbce17265cc0ad14e95d66101a2918d601a57521374d37",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-09-27T18:58:18Z",
+        "hash": "d328e6d4efa00dd4e9084e9c6b6988b80d485b12d613ad52c54c04aa486b1d61"
+      }
+    },
+    {
+      "wallet": "TSYSeRmcnH7PjTmfFw397LWfmUsc2vYpCd",
+      "keyHolder": "TEA76CCBd3kXfsxD17fDuZVSVfKbtw8zCL",
+      "time": "2026-09-30T06:32:45Z",
+      "hash": "8ee468eb93c4336987f762a2c7a225d416cea0c18a08b81d4aa1eee228f2b4ca",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-09-30T06:32:21Z",
+        "hash": "9fbbc68f6a4a653eee1164a32fac6b4be21844262165a8785591d56c0cf3db29"
+      }
+    },
+    {
+      "wallet": "TMR6ubaPMU4E4XH8CvG4491Wo49x4Fc6wS",
+      "keyHolder": "TN8JERGTjizD9kSRKCdVMR2pa25HbLPfeq",
+      "time": "2026-09-30T15:17:57Z",
+      "hash": "04633b45c261499ef873ded38a357bef2dd8cb6a19d97d2220f76c827e1ca603",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-09-30T15:17:54Z",
+        "hash": "1f8893587e198afcb4e00c9fa2fa8db423bcf42b874a982631b1433ea67321f9"
+      }
+    },
+    {
+      "wallet": "TGpV2e47AKwC1ncyyFLijQbtSrTjCm6uub",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-06T07:06:48Z",
+      "hash": "9b99a9d2bb8c8eb2a45b7dd8066f2c30dbba656577174937f5e8d9adee173b27"
+    },
+    {
+      "wallet": "TUmJFZLyBcPjDzmbUC446zhWvvxcRbxTEd",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-09T05:59:57Z",
+      "hash": "32398ac6625c9148217cd47171a10a7205bc34fd82fd5f27dcfbf87176a16038"
+    },
+    {
+      "wallet": "TNUfrmnV7vcGyod7RKMeJM6B8m4T5vh5FB",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-09T08:01:18Z",
+      "hash": "71231d9a6757f9590b5abf0fc93c29eeb99837a2067e9708878f5b6ae767c22d"
+    },
+    {
+      "wallet": "TAFdwnWsVTzA29RqwHgMK7kbQdfgytp6o7",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-09T10:56:33Z",
+      "hash": "ddf06f2f92d758ab822e77ebf90fdbc770621dd5bdd6f93288d4ae1647b72b37"
+    },
+    {
+      "wallet": "TX5WirKTi6MZnfvmtQH66xGQPWoW8Cqb4x",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-10T10:35:06Z",
+      "hash": "5f45c68691a5716d35305095df027dcaece8f1ae820b996e1e0fed63b180e546"
+    },
+    {
+      "wallet": "TFNa4YdhGxP4KAVnstFw3czHS8Kz6s1wyC",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-12T08:34:12Z",
+      "hash": "9c4496e160338d6bec1f3303848dad277ee144c6ea9aebd17a768781a6db6f41"
+    },
+    {
+      "wallet": "THet5KVvunbkXyXaSVFo7GZVQ1k4Wuj5Ls",
+      "keyHolder": "TKmuTvBmAoFzQoMWXxqtzA83uUYPKMcVo1",
+      "time": "2026-12-12T15:06:42Z",
+      "hash": "8c079e880c207bd9ceec143dfe553b04a44d212399da554388da9da5372307f9",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-12T15:06:36Z",
+        "hash": "d6f15c6911d6b1fcc01769ed2901f50d4e3d2d95cb8eb20181b18fcc8aa0727c"
+      }
+    },
+    {
+      "wallet": "TTvuRQ1gfyhF75Du8SoKMm1yMhjsX99j18",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-14T08:06:09Z",
+      "hash": "a1701ddcd021ba69a32ccadcaff7061338bd744263588a29a81314f5f560bc21"
+    },
+    {
+      "wallet": "TMXqjgQ3Ap3zTMgSb2hB87kcmsuWuSNqLY",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-14T09:49:00Z",
+      "hash": "3115cd5f72f3710bdb06fd34804ca145ec5b9fdeee4082a9c19e6de8c294442f"
+    },
+    {
+      "wallet": "TWBRYRMduqqEcAJ5f4PxZrYNPeGuN5mHdn",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-15T09:46:48Z",
+      "hash": "966e051515a7d887e39db4f198d5d12eccfffc92c4069c1960f1ae7652c4748f",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-15T09:46:45Z",
+        "hash": "1b1c5a304fb96a2a12524ab14418bb1b6124f402c007ff56df78102d587c3faa"
+      }
+    },
+    {
+      "wallet": "TLqouJL5WjEnUvAowCvDcQ5z8jH4jaXnCL",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-15T10:10:48Z",
+      "hash": "2377396ce9fc9e23fb5c365e5af05ddb8a7d0eb4c40e77817b419cd42127082b",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-15T10:10:45Z",
+        "hash": "6d5c0d817634a61cf053d6335e32d54cefddff35b357a7e6e4a905921d1c99f3"
+      }
+    },
+    {
+      "wallet": "TThq5xEhXzLHG9jGfof5ttPE7YeEFFDDae",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-15T12:56:33Z",
+      "hash": "a80facd761a57994f38bd2d5d5261be1b5cdfc9f60cbe9b5b08677431bcc67ec",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-15T12:56:33Z",
+        "hash": "a898c22609f85f3f77288225d0ed6271f85ce91bab4e8bf85721c2facd83daf0"
+      }
+    },
+    {
+      "wallet": "TYHbPX9EwH5byKopgN81NVetaERHb4ySic",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-15T14:05:15Z",
+      "hash": "0d12b651d50237fd5a80784a39a40d76c38b3b0954809ba6f45ae1467677220e",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-15T14:05:12Z",
+        "hash": "37109b6bd54bb288462d9dc5602e7e633bc1ebad3e56e3a6cf1ba65a6cdb0929"
+      }
+    },
+    {
+      "wallet": "TR83SjTp6ZYXG6KS1cMpuSxFKdBMQU2moY",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-16T00:57:54Z",
+      "hash": "8528f421873bdb9e242f5ad60880fa584f955eeed20acd44c6723110cc387872"
+    },
+    {
+      "wallet": "TSmkpDdfd3uvWMBbdiVvXsTRMXTTNEnZPg",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-16T08:42:06Z",
+      "hash": "9115a03a50912b93ef7aa42b8f1166e5db5c83d3ae4cf1b29436f202c6b6fcb4",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-16T08:42:03Z",
+        "hash": "9885ff95852f14a2dda90ae77b6f513e54d72169adfd44f6d8e9b27298bbdb9e"
+      }
+    },
+    {
+      "wallet": "TNX1KnZDmT68FH2gfHMBdjKLLsVKt8aG7K",
+      "keyHolder": "TByKRv7LTxPsQ6LDF5d3TpzrFiwMeJ7dMf",
+      "time": "2026-12-16T13:42:00Z",
+      "hash": "33c167319b3d540de07f637017d2dde697cd1e4665adc56d7bb2750a797c3ddb",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-16T13:41:54Z",
+        "hash": "2af06763a53d4f3ce9256138d14e026696dbae32e8581af9f2379742febd4b10"
+      }
+    },
+    {
+      "wallet": "TYaubSdJMPprcEyV6j3eoLPrMxogV4rqqv",
+      "keyHolder": "TSejSuUYaQ4df17Byjvb8puaPhM3DwttRm",
+      "time": "2026-12-16T17:37:30Z",
+      "hash": "070167bb353a0da47be94261f4468b93316b315ab66a5586e5fda7e949522033",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-16T17:37:30Z",
+        "hash": "1a84a51f9d65f27f84efee70171fe703d0906dd84ab2d7ab8fc7d81900dbb052"
+      }
+    },
+    {
+      "wallet": "TJF7LibNVH4mPjDHPCnvnaZFf8V7E1Wf7C",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-16T18:19:39Z",
+      "hash": "85744e873eeabcf85d1fe5653807613cbb76749a3a3e5550302ff901893552f1",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-16T18:19:36Z",
+        "hash": "f42120d520a91fb5c0f60361e127fff166bc6ee88fb7dd80567ce3df873e5e7a"
+      }
+    },
+    {
+      "wallet": "TFq7d4FQUE82sUPkXrtm7g5ZcrzpW76oW3",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-17T04:41:00Z",
+      "hash": "90bfbb31ca7a3bb1c48235faee40c4273e2f8ce3a542b4f621c01ae6465ea951"
+    },
+    {
+      "wallet": "TJvDNsKnTS8sX6gK7zfcPUTxpLwcT8eNx2",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-17T05:53:39Z",
+      "hash": "0b9cdaa5d1a5426b0c9233f912b8e047aa3784ba12301e8704f0c4673ad6f715"
+    },
+    {
+      "wallet": "TEJzswzReoKpB2KMDccRWRd8iWTHMCzsE6",
+      "keyHolder": "TSejSuUYaQ4df17Byjvb8puaPhM3DwttRm",
+      "time": "2026-12-17T11:37:27Z",
+      "hash": "1ee668117680e5a3106f264a2ef609a813370dd03d1f3029b72c9bf5323e0196",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-17T11:37:24Z",
+        "hash": "eb608dde4d3535bead1e3fa55ed1457820dafc791f1b7e1d372d2595d41e9a33"
+      }
+    },
+    {
+      "wallet": "TJf2KiDiTo9nNQNjc7JUWKxZHQ4aA4G3JP",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-17T17:27:45Z",
+      "hash": "de1a546a9661c68f303ff49bda27fe5d443aae3b758032d88fdad39a04b6963d",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-17T17:27:45Z",
+        "hash": "d137c62516ec15e5c4b3574c5c10f13ad1d108cf1ebe2cdbe6681b67cdd33713"
+      }
+    },
+    {
+      "wallet": "TYuNTEfy5sHhaVRDjZykwqL6cbb9P7LrdK",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-18T11:02:39Z",
+      "hash": "737696fb0034556071226da0943ca3ed40f393427799779e4bd48d99168105f0"
+    },
+    {
+      "wallet": "TErw7JMcjPyuKcSpViq6bEbhnHqWsPLpCr",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-18T14:30:42Z",
+      "hash": "74a0efe142525483164dbea2fccfa704c0d93f6c1a47284a8a8ba959508cc996",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-18T14:30:36Z",
+        "hash": "85d66f5cf1eed7cfcfe98ad5405e03c28128fee29acf4d55f4278e93867b888c"
+      }
+    },
+    {
+      "wallet": "TVsNHynD4Yb6PyKav1pgbeABc4bBRWoG35",
+      "keyHolder": "TVJBm4TzfeBtJjejoet8F9RYPfBvBZEQHP",
+      "time": "2026-12-18T16:24:36Z",
+      "hash": "152f48ca746e1f3565f567298c943081e4ca8ae3b3592db016d6f7b160cfd52a",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-18T16:24:33Z",
+        "hash": "0feaf3297bdb35ab11e66cad8d58a1d4cfbeffb3f4218ee32b3487099f816a0e"
+      }
+    },
+    {
+      "wallet": "TMdrWmSDXFuVujjHMHGXiYsJizVU5a77aN",
+      "keyHolder": "TXciDbT8A7Ggv1zryuRzjWaG4VVPESas9n",
+      "time": "2026-12-19T12:12:30Z",
+      "hash": "ddaad1ca494a2b0c8a2c90636c13a5f6ae02a3f939ee50ac6810f43375f07f53",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-19T12:12:27Z",
+        "hash": "befb5edf6974979acd4b3169ed85e9718bb87122c9428d89b0d88a20737b965b"
+      }
+    },
+    {
+      "wallet": "TLZhPraQUVbPjJq5wrGZgS8sAEzunwGFUn",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-19T14:10:36Z",
+      "hash": "1be5d5e58a84e5fe3c1dc8b9fec8ad5c70b61b6bb572dd47987b67fea13d9972",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-19T14:10:33Z",
+        "hash": "c29e715da30a4e8a58a103c4c74eb21649c0efb4ad56c4b5b577878a18909242"
+      }
+    },
+    {
+      "wallet": "TKFrA34qrpwEWLKS8Ca3BCQJ1Z2j5q8hXA",
+      "keyHolder": "TTYUdi73UF7WGbc3gDzAAPFaXQvitMtw8V",
+      "time": "2026-12-19T16:20:45Z",
+      "hash": "8f0adca9bc28de76578e301a3975c8dc30f7b5f05dcb3c19b2a25ab225f129bb",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-19T16:20:42Z",
+        "hash": "c419a12c3aa0c9c0327b5a5bbcc11867e6c9aa850ef6c1d680a01a0242be9ed4"
+      }
+    },
+    {
+      "wallet": "TT5vCurRYAV2o22hWkXDwPNUHMbBu5wwTk",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-19T17:32:30Z",
+      "hash": "c1f0f8e918ed53fdb51bd4863417d430c08e8ec7fa33a2603ea3459dfa1a6295"
+    },
+    {
+      "wallet": "TKXieu5SHcjVpVE5qLiPVUT1ETFV3ktyUc",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-20T05:08:39Z",
+      "hash": "b73743292e6e5a739f4634af7b1986b5bc8e076befb339cf6fe853ce0dec1fc2"
+    },
+    {
+      "wallet": "TYfsMAk4siByXfGNr3fK68Spjgcq5CYGYB",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-20T13:18:51Z",
+      "hash": "7b77bd9b7da63d0cac6f61aa227793c68dbe1ee7b44690637973f9b9f260471f",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-20T13:18:48Z",
+        "hash": "ce7f19f84d4414d8ce2ab72a1762b787cdd515700f0e4b7611351c14a84c65e6"
+      }
+    },
+    {
+      "wallet": "TAvh7rx86nYVQFJ36tWPX97pEYsvTTYmn3",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-21T07:04:06Z",
+      "hash": "30cfc2b7b331b50c86957e5d6a7db4b02d5274391abb94d78d158efccb6b1691",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-21T07:04:06Z",
+        "hash": "c0d5354ad5fdfca10da1fcf543474362606e5eec1843fa03e67cc30a6adb4737"
+      }
+    },
+    {
+      "wallet": "TCPcDad7xguDeD5D1Qg6NYoLkVfd7wtnDc",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-21T10:29:30Z",
+      "hash": "675c826b9502434d9c9e5c60fa9e8fd86506467b8a7ee15192c4eaccd181c4f0",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-21T10:29:27Z",
+        "hash": "6eedfc301a7d58dbf8b979267394aad9314c04b3ff3163d75890f7ab902cb54b"
+      }
+    },
+    {
+      "wallet": "TVuTdizz9xKWERhvevWtfw37DddU9oFwbZ",
+      "keyHolder": "TNQ66nLaFE7Z77EMk27R83xRWgM2pnhNQH",
+      "time": "2026-12-21T10:51:39Z",
+      "hash": "4aabdf379ae855b0129b9325398aa2a2fa21246d697696e93a8490ccd197ec40",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-21T10:51:39Z",
+        "hash": "f5f05534a0caaf5f3ab4ef605734c355c92d3c6cafcc7f61ae5f56188a941751"
+      }
+    },
+    {
+      "wallet": "TXwGTCbjBMEjw3hZTFmhjN8W7i5R1K8HJW",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-21T12:49:54Z",
+      "hash": "6e4b47ae109868f8036708560f04279f39eaf11f053513e44cd7580de6a93525"
+    },
+    {
+      "wallet": "TJFqBP7pdJFHwohxgV8bQzFFRRXzubzYX7",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-21T12:55:15Z",
+      "hash": "27b89e50b0324dc5dd5161dc202fa2a1752bad2bf4d27768f80003732cf8dd0d",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-21T12:55:15Z",
+        "hash": "a19ef166d48e39bcb495179ea8aedd62df2b019cb5a33a8468cfb7b0717701df"
+      }
+    },
+    {
+      "wallet": "TECZGnEv3ESAUMM2aT1r7hJnG7yDGamxwa",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-21T14:25:00Z",
+      "hash": "3e9448183505f4e90ddd158c7ce9f0269eedf8ced58ade458ee28209e033ede7"
+    },
+    {
+      "wallet": "TSj8UmBoanH7NYAaBi6azaZvst1X6FGDMo",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-21T20:57:42Z",
+      "hash": "655f3d1b52c4fab0300a8229b8d2d279b690521aa77b057a2df13bfe39092523"
+    },
+    {
+      "wallet": "THWznazxcE9GtGfscri6mh9yoxa64Z3gaA",
+      "keyHolder": "TXciDbT8A7Ggv1zryuRzjWaG4VVPESas9n",
+      "time": "2026-12-22T01:27:45Z",
+      "hash": "0fcc5148eec2af5f220739742f304379ee9751eb2d8d1686f2ffad0268f9952e"
+    },
+    {
+      "wallet": "TLMJTjHr6wjHmUsvpLRVLDFeNJouqTuJoV",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-22T08:49:42Z",
+      "hash": "84848070278d9204be59a2665bfa87a7871c99e5b77dafa50471f76470769151",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-22T08:49:39Z",
+        "hash": "3e848233dd29cd090093d70d1c3796074a28dccfe3973eb7edcdddc2e6def1a7"
+      }
+    },
+    {
+      "wallet": "TSn5EF9YekpiNpeoJrKjnx6AAbGPS3tcho",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-22T15:07:21Z",
+      "hash": "31f14a2af57637794dd801e2420489c9882434117377e402dc410718fae1d8f4"
+    },
+    {
+      "wallet": "TVV3w3VT5Y9p9cWxrMbPJZEtjwCq4soMTd",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-23T04:07:00Z",
+      "hash": "688a9686c11869a787762d1ad6f327b2207c4b384d5e1b0ac3fe1e82872b3246"
+    },
+    {
+      "wallet": "TKdvpnuV2dU412ZCUSFFcorDqj9X1cBsdo",
+      "keyHolder": "TK9ATpgfRkkUVrCUtuCdxwd7WkTM67KmFw",
+      "time": "2026-12-23T16:44:51Z",
+      "hash": "b7d7065d2bfc77510ea2b1c403495127f24ab9775b17da7d1a68658c0b051c4d"
+    },
+    {
+      "wallet": "TU3ZBYVSdP3T7yKLiCv8EeRmJFDXGVQCsq",
+      "keyHolder": "TVJBm4TzfeBtJjejoet8F9RYPfBvBZEQHP",
+      "time": "2026-12-24T09:53:21Z",
+      "hash": "0b2a87518c44cd0a61843fbab70c2f1e43e4b2cdd1eb78743684316157e97764",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-24T09:53:18Z",
+        "hash": "db937fd0380e3b488b65b3af65662d718f6a41e98297cc6bdb2e8b70e5cd862f"
+      }
+    },
+    {
+      "wallet": "TVC8sHonnNVikxZsLPJxzLoqcfgJH7dbNN",
+      "keyHolder": "TNQ66nLaFE7Z77EMk27R83xRWgM2pnhNQH",
+      "time": "2026-12-24T10:30:27Z",
+      "hash": "23767500dc0c08a5ab69d3e11eac95941331ac363191396a69395f41585ddaef",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-24T10:30:24Z",
+        "hash": "16e72be69e12d888cea287dc3997d3eb10c55e023e11c456b1bace21ebf42882"
+      }
+    },
+    {
+      "wallet": "TCFCkLaC1isCFGeC9MmMiNHm1RSzjwd3st",
+      "keyHolder": "TByKRv7LTxPsQ6LDF5d3TpzrFiwMeJ7dMf",
+      "time": "2026-12-24T17:34:57Z",
+      "hash": "ba8010c3ed7ac974b7834858ec74a15c6479842c152a80d42961b738192fd016",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-24T17:34:57Z",
+        "hash": "067012f4504a1094544c89bad7ac4eb26cdf8aaa4a7db2af516590c136ae4612"
+      }
+    },
+    {
+      "wallet": "TMafn4RKHMKm5qqGexNPRMGFDBnZNpSZfF",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-25T18:34:51Z",
+      "hash": "f734a142168fefbf67b15e4f3d93fbf64703fb2354cfd29849ede45ca320c72d"
+    },
+    {
+      "wallet": "TAZJKaFiJRBUCVD6xtj6fRJrVwr4mUm6in",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-26T12:44:51Z",
+      "hash": "65d50b087cea112d37fa9137e1c4aa6521c65a899fb36e5137b7d5f91d27e9b8",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-26T12:44:48Z",
+        "hash": "1095b209b9adb3cda1f537475f156b472296865b16ef32acd4f6379326dfbdc3"
+      }
+    },
+    {
+      "wallet": "TAMn1hdAdMnssjasU5oBxkC9i3QEu8hhfk",
+      "keyHolder": "TGGYH7kk1jj2qZ2XWfyLG5KbaTDvARRDEP",
+      "time": "2026-12-26T23:11:39Z",
+      "hash": "f9fc840f58b08b967c89fa9b28f543bd8f07aeeb37c2474b57411c995c68c06d"
+    },
+    {
+      "wallet": "TPP1qUBEyzfShJ1tCX5yF4Xz3GM6r4Nixk",
+      "keyHolder": "TDkcKVruCTSkrKzhdpG7ozpRtB39c9Ngyp",
+      "time": "2026-12-27T02:39:33Z",
+      "hash": "d8de347ed58584b2b48f02cebb6bb339b4b7cf56e086c621183c7193fd6a7303"
+    },
+    {
+      "wallet": "TGjeueR3oELSbnixZx8caQ7SQsqXTN3NcH",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-28T13:55:51Z",
+      "hash": "3b7609a8df0f63eb728b8308286708694ae16479e55116bd0141b6dc0d049adb",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-28T13:55:48Z",
+        "hash": "fa4abb406c626e646869edd7b4e2442ea952eb58a76a8b2cf4fd2329e89d9c1c"
+      }
+    },
+    {
+      "wallet": "TDxvGAu3Tad8jrLq1MKKmm87n5Kvb8JYaY",
+      "keyHolder": "TVJBm4TzfeBtJjejoet8F9RYPfBvBZEQHP",
+      "time": "2026-12-29T14:10:30Z",
+      "hash": "4616f9ee02720afe9b89124698208595d147a07aaa2980a0163dea48368db648",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-29T14:10:27Z",
+        "hash": "4a228d0aed7bdcee7103b99470da2752844f941ededfad8066b90a13fc19e346"
+      }
+    },
+    {
+      "wallet": "THyccV58tWnhRfbi2P6ut8kSN3GVC7Rjmk",
+      "keyHolder": "TByKRv7LTxPsQ6LDF5d3TpzrFiwMeJ7dMf",
+      "time": "2026-12-29T14:40:51Z",
+      "hash": "54cc5890365ceea312e3ceda19651cfdad97cf846c7a05ee60acecacd8b9d7c3",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-29T14:40:51Z",
+        "hash": "acb36ee10fa6442a1b719698c40cf3e85aa2e9a8f0988db5c57f6876914f4356"
+      }
+    },
+    {
+      "wallet": "TBmnKH2UvgoHuzynhUZ3W3oBnJU278AkxT",
+      "keyHolder": "TNQ66nLaFE7Z77EMk27R83xRWgM2pnhNQH",
+      "time": "2026-12-29T19:49:48Z",
+      "hash": "a5751fddf9650c85fcabb050666e112bea99365d9981d56c607634684b5394bd",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-29T19:49:45Z",
+        "hash": "827b9022c58ca05aba123e9cc392204c09fba7e889f535c5a695bf53f40b7b4e"
+      }
+    },
+    {
+      "wallet": "TCP5HVZL8jUv8TkkZpnUCcp9jFSnDUhA9D",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-30T13:54:00Z",
+      "hash": "ca95f941d401df0ec7ebbfe8f46f6078abc2a1c2a5904decb9e345e50789d3b6",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-30T13:54:00Z",
+        "hash": "7665df4444dffe3152ae67b778f7216c83337c5f257e4d0e25125a0904f9ed31"
+      }
+    },
+    {
+      "wallet": "TMWGYNzuEHfUeuKePBCpKkk7JaFZhVBHPj",
+      "keyHolder": "TKmuTvBmAoFzQoMWXxqtzA83uUYPKMcVo1",
+      "time": "2026-12-30T17:13:27Z",
+      "hash": "57fa6e289da8c3e20e17088d50eed34c694ae28b739b3b5ddcc75a83ba20b649",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-30T17:13:24Z",
+        "hash": "fedd62a1ece75d7eedf2d6272baf3b5f0cde959ad320f90a84408f962ee111b2"
+      }
+    },
+    {
+      "wallet": "TPRQVmLCBw84ganXYQmuAQ8GVDUBhss2cV",
+      "keyHolder": "TBWa7qRYcb9ih4NbicnnfujUKW8MWcMLCo",
+      "time": "2026-12-30T20:03:18Z",
+      "hash": "52e3583b4ceb1de9561e10e4e0e2025294c3de336f51d59c1d9b30d44cb2a3f6",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-30T20:03:15Z",
+        "hash": "a7fa67c47ad2b68108c164996c22be258d79ec906afa1e1c3d521c5387bf9637"
+      }
+    },
+    {
+      "wallet": "TGTDih39evHLpeTDWL8xdzWgGsbFEdpt3V",
+      "keyHolder": "TByKRv7LTxPsQ6LDF5d3TpzrFiwMeJ7dMf",
+      "time": "2026-12-31T09:14:54Z",
+      "hash": "e2f7b4e766c62d2410ae17b282aecdd011348db34f4161f74e7566e44adb6928",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-31T09:14:48Z",
+        "hash": "62badc926c7002ab17bfea614657ad7e88ac026b5535307828417cdc329956fe"
+      }
+    },
+    {
+      "wallet": "TK1x8QVi3vaSmF3UVPmBPQ7AexrfAmsLE8",
+      "keyHolder": "TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd",
+      "time": "2026-12-31T09:30:30Z",
+      "hash": "7c8deeb9c62c858a0b43d74ebf097f7d3445f3f55eb8465f7d1198b707d7a146",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-31T09:30:27Z",
+        "hash": "e19ef42b9176191311d7fd16e39ab3e176ed917164504dd0feac61162f92c5e6"
+      }
+    },
+    {
+      "wallet": "TAFqxGD3L2MvQekVPWButczqDzDuvBYTji",
+      "keyHolder": "TByKRv7LTxPsQ6LDF5d3TpzrFiwMeJ7dMf",
+      "time": "2026-12-31T13:07:24Z",
+      "hash": "68d7255adae7ee0df0c08230ed981b513f9947ae50e7b00bfa7c5ed2b4c4ceae",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-31T13:07:21Z",
+        "hash": "9cfa55c9c403aa4f0f2bb6fb5af1443710b314d7d98a01bc5c4cfd22eecb4d10"
+      }
+    },
+    {
+      "wallet": "TJrSP6UDvp2VsfQxnpn9uR3KsQfpYGnWZa",
+      "keyHolder": "TQfP94HVAMCtQ3hw4tj8tJ3HzxnYJWzYUp",
+      "time": "2026-12-31T16:12:03Z",
+      "hash": "05170c518cffbaee9d566c043a1d7fde1ef4ec18259f902276c9e0c17bf636cb",
+      "fee": {
+        "from": "TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b",
+        "time": "2026-12-31T16:12:00Z",
+        "hash": "05494a924f9bf0d540b45e6627789caf11f9a1a57c4b8be49408aac4262b4c42"
+      }
     }
   ]
 }

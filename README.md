@@ -121,7 +121,9 @@ The explanation gives the time of the theft in UTC and, next to it, in the time 
 
 Besides FixedFloat, USDD and the bridge, the explanation lists the other busy wallets the funds were paid into: every wallet with the role `service`, with the USDT that wallets tied to the group paid into it. A payment through a group of one-time addresses counts at the wallet the addresses forwarded to. A payment counts as the group's when the sender's role is not `service` or `source` and the sender is not marked `uncertain`.
 
-The raw data file has a part for each reader: the wallets holding USDT now for a freeze request to Tether, and every FixedFloat order with its deposit address and transaction hash. After that come the fee-wallet top-ups with the drains and sweeps that followed, all wallets and all transfers. Single transfers and summed rows are kept apart so that nothing is counted twice. The same data always gives the same file. Its name carries the time the balances were read.
+The explanation has a section on wallets that were taken over: wallets whose keys were replaced by another address, after which only the holder of the new key can move what they hold. It is worked out from `takeovers` in `data/trace.json` (see "Data files"). A drain counts as following a takeover only when the keys of the drained wallet had been replaced before it, and for a drain out of a group only when that holds for every member. The wallet that sent the TRX for the fee of the change is taken from the `fee` of each entry, and the TRX it was sent by wallets tied to the group is added up from the transfers. A wallet marked `frozen` is listed as already frozen by Tether and is not part of the freeze total.
+
+The raw data file has a part for each reader: the wallets holding USDT now for a freeze request to Tether, and every FixedFloat order with its deposit address and transaction hash. After that come the fee-wallet top-ups with the drains and sweeps that followed, the wallets that were taken over, all wallets and all transfers. Single transfers and summed rows are kept apart so that nothing is counted twice. The same data always gives the same file. Its name carries the time the balances were read.
 
 ## Updating the trace
 
@@ -180,6 +182,7 @@ A wallet:
 | `mine` | On the path of my own funds. |
 | `uncertain` | Holds traced funds but may not belong to the group. Left out of the freeze total. |
 | `hidden` | Kept out of the graph (one-time deposit addresses). |
+| `frozen` | Tether has frozen the USDT in it: the USDT contract reports the address as blacklisted. Holds `usdt` and `readAt`, what the wallet held when the contract was read and when that was. Where it was looked up, also `since` and `hash`, when the address was blacklisted and the transaction that did it. The explanation lists the wallet as already frozen. The data check refuses it on a group, and together with `watch`, because a watched wallet that holds USDT goes on the freeze list. |
 | `note` | Shown in tooltips and tables. |
 
 A transfer:
@@ -196,6 +199,17 @@ A transfer:
 | `approx` | The amount or time is rounded or inferred. |
 | `show` | `"graph"` or `"timeline"` to limit where the row appears. Default is both. |
 | `proceeds` | `true` on a TRX row for TRX that was bought with traced USDT, or for that TRX moved on. The flow graph then draws the row with the money flows. Any other TRX row (fee top-ups, activations, leftover TRX) is drawn only when "Show TRX sent for fees" is ticked. The data check refuses it on a row that is not TRX and on a fee top-up. |
+
+A takeover, under `takeovers`:
+
+| Field | Meaning |
+| --- | --- |
+| `wallet` | The address whose keys were replaced. A wallet in the file, or a member of a group in it. |
+| `keyHolder` | The address that holds its owner key now. |
+| `time`, `hash` | When the keys were replaced, UTC, and the transaction that replaced them. |
+| `fee` | Optional. The TRX sent to the wallet shortly before, to pay for the change, which costs 100 TRX: `from` (a wallet in the file), `time` and `hash`. |
+
+To find one, read the wallet's account record. It names the owner key under `owner_permission`. When that key is not the wallet's own address, the wallet was taken over, and the change is the `AccountPermissionUpdateContract` among the transactions the wallet itself sent. The data check refuses an entry for an address that is not on the trace, a key holder that is the wallet itself, a fee dated after the change, and a group in which only some of the members were taken over: split such a group in two.
 
 Amounts are strings on purpose. They are added with integer arithmetic, so totals are exact.
 

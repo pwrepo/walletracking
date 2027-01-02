@@ -44,7 +44,43 @@ export interface Wallet {
   hidden?: boolean;
   /** Addresses a group stands for. */
   members?: string[];
+  /**
+   * The USDT contract reports the address as blacklisted, which is how Tether freezes USDT: nobody can move the USDT out of it.
+   * Kept off the freeze list, so it cannot also be marked `watch`.
+   */
+  frozen?: {
+    /** What it held when the contract was read. */
+    usdt: string;
+    /** When that was read. ISO 8601, UTC. */
+    readAt: string;
+    /** When the contract put the address on its blacklist, where that was looked up. ISO 8601, UTC. */
+    since?: string;
+    /** The transaction that did. */
+    hash?: string;
+  };
   note?: string;
+}
+
+/**
+ * A wallet whose owner key was replaced by another address. From then on only the holder of that key can move its funds.
+ * On TRON the change is a transaction signed with the wallet's own key: by someone who had that key, or by an owner tricked into signing.
+ */
+export interface Takeover {
+  /** The address that was taken over: a wallet in this file, or a member of a group in it. */
+  wallet: string;
+  /** The address that holds its owner key since the change. */
+  keyHolder: string;
+  /** When the keys were replaced. ISO 8601, UTC. */
+  time: string;
+  /** The transaction that replaced them. */
+  hash: string;
+  /** The TRX sent to the wallet shortly before, to pay the fee of the change, where the trace found it. */
+  fee?: {
+    /** The wallet that sent it. It must be a wallet in this file. */
+    from: string;
+    time: string;
+    hash: string;
+  };
 }
 
 export interface Transfer {
@@ -84,6 +120,8 @@ export interface Trace {
   };
   wallets: Wallet[];
   transfers: Transfer[];
+  /** Wallets on the trace whose keys were replaced by another address, one entry per address. */
+  takeovers?: Takeover[];
 }
 
 export interface Balance {

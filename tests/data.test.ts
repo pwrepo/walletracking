@@ -25,6 +25,43 @@ test('the validator catches a mistyped address and a dangling transfer', () => {
   assert.ok(problems.some((problem) => problem.includes('unlisted wallet: nobody')));
 });
 
+test('the validator catches a takeover that cannot be right', () => {
+  const takeovers = trace.takeovers!;
+  assert.equal(takeovers.length, 66);
+  const [first] = takeovers;
+  // An address that is not on the trace: the key holders are not wallets of it.
+  const OUTSIDE = first.keyHolder;
+  assert.ok(!trace.wallets.some((wallet) => wallet.address === OUTSIDE || wallet.members?.includes(OUTSIDE)));
+  const withFirst = (change: Partial<typeof first>): Trace => ({ ...trace, takeovers: [{ ...first, ...change }, ...takeovers.slice(1)] });
+  const caught = (broken: Trace, words: string) => {
+    const problems = validateTrace(broken);
+    assert.equal(problems.length, 1, `${words}: ${problems.join(' / ')}`);
+    assert.ok(problems[0].includes(words), `${words}: ${problems[0]}`);
+  };
+  caught(withFirst({ wallet: OUTSIDE, keyHolder: first.wallet, fee: undefined }), 'is not a wallet in trace.json or a member of a group in it');
+  caught(withFirst({ keyHolder: first.wallet }), 'holds its own key, so it was not taken over');
+  caught(withFirst({ hash: 'abc' }), 'give the transaction that replaced the keys');
+  caught(withFirst({ time: 'yesterday' }), 'bad time yesterday');
+  caught(withFirst({ fee: { ...first.fee!, time: '2026-09-22T02:54:45Z' } }), 'the fee is dated after the keys were replaced');
+  caught(withFirst({ fee: { ...first.fee!, from: OUTSIDE } }), 'which is not a wallet in trace.json');
+  caught({ ...trace, takeovers: [...takeovers, first] }, `a second entry for ${first.wallet}`);
+
+  // The fee of a takeover that is also a row of the trace must be that row.
+  const onTrace = takeovers.find((item) => item.fee && trace.transfers.some((transfer) => transfer.hash === item.fee!.hash))!;
+  const other = takeovers.find((item) => item !== onTrace && !item.fee)!;
+  caught({ ...trace, takeovers: takeovers.map((item) => (item === other ? { ...item, fee: { ...onTrace.fee!, time: item.time } } : item)) }, 'is in trace.json as a transfer between other wallets');
+
+  // A group is taken over as a whole or not at all, or a drain out of it could not be counted.
+  const group = trace.wallets.find((wallet) => wallet.id === 'group:x9s4va-drained')!;
+  caught({ ...trace, takeovers: takeovers.filter((item) => item.wallet !== group.members![0]) }, 'group:x9s4va-drained mixes 14 taken-over wallets with 1 that was not. Split it into two groups');
+
+  // A wallet Tether has frozen is kept off the list for a freeze request.
+  const frozen = trace.wallets.find((wallet) => wallet.frozen)!;
+  assert.deepEqual([frozen.address, frozen.frozen, frozen.watch], ['TMdrWmSDXFuVujjHMHGXiYsJizVU5a77aN', { since: '2025-11-20T19:28:51Z', hash: '125a1821f90625f711416dc2e0ae3a431f4adf06d07a65aa62c6c4fa79641d62', usdt: '72932.798734', readAt: '2027-01-02T01:38:09Z' }, undefined]);
+  caught({ ...trace, wallets: trace.wallets.map((wallet) => (wallet === frozen ? { ...wallet, watch: true } : wallet)) }, 'is marked "frozen" and "watch"');
+  caught({ ...trace, wallets: trace.wallets.map((wallet) => (wallet === frozen ? { ...wallet, frozen: { ...frozen.frozen!, usdt: '1.2345678' } } : wallet)) }, 'Bad "frozen.usdt"');
+});
+
 test('every balance in the saved check belongs to a listed wallet', () => {
   const listed = new Set(trace.wallets.map((wallet) => wallet.address));
   for (const address of Object.keys(snapshot.balances)) {
@@ -96,7 +133,7 @@ test('TRX bought with traced USDT is drawn with the money flows, and TRX sent fo
 
   // Every other TRX line pays fees, activates a wallet or sweeps up what was left. No USDT or USDD line is ever one of those.
   const fees = graph.edges.filter((edge) => edge.fees);
-  assert.equal(fees.length, 68);
+  assert.equal(fees.length, 70);
   assert.ok(fees.every((edge) => edge.token === 'TRX' && edge.transfers.every((transfer) => !transfer.proceeds)));
   assert.equal(fees.length + proceeds.length, graph.edges.filter((edge) => edge.token === 'TRX').length);
   // A wallet that only such lines reach is left out until they are switched on.
@@ -110,7 +147,7 @@ test('TRX bought with traced USDT is drawn with the money flows, and TRX sent fo
   // Without the mark the same two rows are fee lines, and the wallets they reach are drawn only with the switch.
   const unmarked: Trace = { ...trace, transfers: trace.transfers.map((transfer) => ({ ...transfer, proceeds: undefined })) };
   const plain = buildGraph(buildView(unmarked, snapshot));
-  assert.equal(plain.edges.filter((edge) => edge.fees).length, 70);
+  assert.equal(plain.edges.filter((edge) => edge.fees).length, 72);
   assert.deepEqual([THROUGH, STAKING].map((id) => plain.nodes.find((node) => node.wallet.id === id)!.trxOnly), [true, true]);
 
   // The mark only means something on a TRX row that is not a fee top-up, and the data check says so.

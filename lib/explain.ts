@@ -33,7 +33,7 @@ export type Block =
   | { kind: 'table'; head: string[]; rows: Cell[][]; foot?: Cell[] };
 
 export interface Section {
-  id: 'brief' | 'identifiers' | 'path' | 'pattern' | 'destinations' | 'actions' | 'limits';
+  id: 'brief' | 'identifiers' | 'path' | 'pattern' | 'takeovers' | 'destinations' | 'actions' | 'limits';
   title: string;
   blocks: Block[];
 }
@@ -48,6 +48,10 @@ const num = (text: string, strong = false): RichCell => ({ text, num: true, stro
 /** An address or a transaction on another blockchain, linked to that blockchain's explorer. */
 const addressOn = (network: string, value: string): RichCell => ({ text: value, href: payoutAddressUrl(network, value), mono: true });
 const hashOn = (network: string, value: string): RichCell => ({ text: value, display: shortHash(value), href: payoutTxUrl(network, value), mono: true });
+/** "on 2 Dec 2026", or "between 2 Dec 2026 and 18 Dec 2026". */
+const when = (first: string, last: string) => (day(first) === day(last) ? `on ${day(first)}` : `between ${day(first)} and ${day(last)}`);
+/** "3 seconds", or "0 to 24 seconds". */
+const seconds = ([shortest, longest]: [number, number]) => (shortest === longest ? plural(shortest, 'second', 'seconds') : `${shortest} to ${longest} seconds`);
 /** "Ethereum", "Ethereum and Arbitrum", "Ethereum, Arbitrum and TON". */
 const listed = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
@@ -134,6 +138,9 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
   // What the bridge paid back out on TRON: funds that crossed and returned.
   const returned = bridge?.returned ?? [];
   const returnedTotal = bridge?.returnedTotal ?? '0';
+  // Wallets whose keys were replaced by another address.
+  const taken = facts.takeovers;
+  const takenCount = taken.list.length;
 
   // 1. In brief.
   const brief: string[] = [];
@@ -161,6 +168,17 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         `${facts.theftTopUp ? `It did this ${facts.theftSeconds} seconds before the theft. ` : ''}` +
         `Between ${day(facts.topUps[0].time)} and ${day(facts.topUps[facts.topUps.length - 1].time)} it did the same before ${plural(otherDrains, facts.theftTopUp ? 'other drain' : 'drain', facts.theftTopUp ? 'other drains' : 'drains')}` +
         ` and before ${plural(facts.sweepsAfterTopUp.length, 'collector wallet was', 'collector wallets were')} emptied.`,
+    );
+  }
+  if (takenCount > 0) {
+    brief.push(
+      `The group also takes wallets over. The keys of a wallet are replaced by another address, and after that only the holder of the new key can move what the wallet holds. ` +
+        `On this trace that was done to ${plural(takenCount, 'wallet', 'wallets')} ${when(taken.list[0].time, taken.list[takenCount - 1].time)}.` +
+        (taken.drains.length > 0
+          ? ` Afterwards, ${when(taken.drains[0].time, taken.drains[taken.drains.length - 1].time)}, ${usdt(taken.drainedTotal)} USDT was moved out of ${taken.drainedWallets === takenCount ? (takenCount === 1 ? 'it' : 'all of them') : `${taken.drainedWallets} of them`}.`
+          : '') +
+        (taken.frozen.length > 0 ? ` Tether has frozen the USDT in ${takenCount === 1 ? 'it' : `${taken.frozen.length} of them`}.` : '') +
+        (victim ? ` The reporting victim's wallet is ${taken.mine ? 'one of them' : 'not one of them'}.` : ''),
     );
   }
   brief.push(
@@ -211,6 +229,7 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
   }
   if (facts.pathPool?.address) identifiers.push([`Pool the funds entered (${facts.pathPool.label})`, address(facts.pathPool.address)]);
   if (feeWallet?.address) identifiers.push(['Fee wallet', address(feeWallet.address)]);
+  for (const payer of taken.feePayers) if (payer.wallet.address) identifiers.push([forOthers(payer.wallet.label), address(payer.wallet.address)]);
   if (fixedFloat.wallet?.address) identifiers.push(['FixedFloat hot wallet', address(fixedFloat.wallet.address)]);
   if (usdd.conversions.length > 0) {
     identifiers.push(['USDD token contract', address(USDD_CONTRACT)]);
@@ -262,6 +281,12 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         `${facts.drainsAfterTopUp} of the ${plural(facts.drains.length, 'drain', 'drains')} on this trace came ${facts.drainSeconds[0]} to ${facts.drainSeconds[1]} seconds after the fee wallet sent TRX to the drained wallet. Together they took ${usdt(facts.drainedTotal)} USDT.`,
       );
     }
+    const takenWithoutTopUp = facts.drains.filter((fact) => fact.takenOver && !fact.topUp).length;
+    if (takenWithoutTopUp > 0) {
+      points.push(
+        `${takenWithoutTopUp} of the other ${plural(facts.drains.length - facts.drainsAfterTopUp, 'drain', 'drains')} ${takenWithoutTopUp === 1 ? 'was' : 'were'} out of wallets whose keys had been replaced first. They are described under "Wallets that were taken over".`,
+      );
+    }
     if (facts.sweepSeconds) {
       points.push(`${plural(facts.sweepsAfterTopUp.length, 'collector wallet was', 'collector wallets were')} emptied into a pool ${facts.sweepSeconds[0]} to ${facts.sweepSeconds[1]} seconds after the fee wallet sent them TRX.`);
     }
@@ -294,7 +319,108 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
     });
   }
 
-  // 5. Where the funds went.
+  // 5. Wallets that were taken over.
+  if (takenCount > 0) {
+    // What became of each wallet after the change: the drains out of the wallet or group it belongs to, which the second table lists by the same time.
+    const onTrace = new Map(taken.wallets.flatMap((item) => item.takeovers.map((takeover) => [takeover.wallet, item.wallet] as const)));
+    const movedOut = (takeover: (typeof taken.list)[number]): string => {
+      const on = onTrace.get(takeover.wallet);
+      const out = taken.drains.filter((drain) => drain.from === on?.id);
+      if (out.length > 0) return out.map((drain) => `${(drain.count ?? 1) > 1 ? 'From ' : ''}${formatTime(drain.time).replace(' UTC', '')}`).join('. ');
+      return on?.frozen ? 'None. Frozen by Tether' : 'None on this trace';
+    };
+    const points: string[] = [];
+    if (taken.drains.length > 0) {
+      points.push(
+        `${usdt(taken.drainedTotal)} USDT was moved out of ${taken.drainedWallets === takenCount ? (takenCount === 1 ? 'it' : 'all of them') : `${taken.drainedWallets} of them`} ${when(taken.drains[0].time, taken.drains[taken.drains.length - 1].time)}, ` +
+          `in every case after the keys had been replaced. The second table lists those transfers.`,
+      );
+    }
+    taken.feePayers.forEach((payer, index) => {
+      points.push(
+        `${index === 0 ? 'Changing the keys of a wallet costs 100 TRX on TRON. ' : ''}` +
+          `${forOthers(payer.wallet.label)}${payer.wallet.address ? ` (${payer.wallet.address})` : ''} sent TRX to ${payer.paid === takenCount ? (takenCount === 1 ? 'the wallet' : `all ${takenCount} wallets`) : `${payer.paid} of the ${takenCount} wallets`} ` +
+          `${seconds(payer.seconds)} before ${payer.paid === 1 ? 'its keys' : 'their keys'} were replaced.` +
+          (payer.fundedBy.length > 0
+            ? ` Wallets on this trace sent it TRX in turn: ${listed(payer.fundedBy.map((item) => `${named(item.wallet, item.wallet.id, short)} ${formatAmount(item.trx, 'full')} TRX ${when(item.first, item.last)}`))}. That ties the takeovers to the wallets behind the drains.`
+            : ''),
+      );
+    });
+    points.push(`The new keys are held by ${plural(taken.keyHolders.length, 'address', 'addresses')}, listed in the third table. Whoever took the wallets over controls ${taken.keyHolders.length === 1 ? 'it' : 'them'}.`);
+    for (const wallet of taken.frozen) {
+      const frozen = wallet.frozen!;
+      const replaced = taken.wallets.find((item) => item.wallet.id === wallet.id)?.takeovers[0]?.time;
+      points.push(
+        `The USDT in ${takenCount === 1 ? 'it' : 'one of them'}, ${wallet.address}, is frozen: the USDT contract reports the address as blacklisted, which is how Tether freezes USDT.` +
+          `${frozen.since ? ` Tether froze it on ${day(frozen.since)}${replaced ? `, ${frozen.since < replaced ? 'before' : 'after'} its keys were replaced` : ''}.` : ''}` +
+          ` It held ${formatAmount(frozen.usdt, 'full')} USDT when that was read, ${formatTime(frozen.readAt, false)}. The holder of its key cannot move that.`,
+      );
+    }
+    if (victim) points.push(`The reporting victim's wallet is ${taken.mine ? 'one of these wallets' : 'not one of these wallets'}.`);
+    const blocks: Block[] = [
+      {
+        kind: 'para',
+        text:
+          `${plural(takenCount, 'wallet', 'wallets')} on this trace had ${takenCount === 1 ? 'its' : 'their'} keys replaced by another address, ${when(taken.list[0].time, taken.list[takenCount - 1].time)}. ` +
+          `On TRON that is done with a transaction signed by the key that controls the wallet at that moment. So each change was signed with the wallet's own key: by someone who had got hold of that key, or by the owner, who can be tricked into signing such a transaction. ` +
+          `After the change the old key moves nothing. Only the holder of the new key can move what the wallet holds.`,
+      },
+      { kind: 'list', items: points },
+    ];
+    for (const payer of taken.feePayers) {
+      if (payer.wallet.note) blocks.push({ kind: 'para', lead: forOthers(payer.wallet.label), text: forOthers(payer.wallet.note) });
+    }
+    blocks.push(
+      { kind: 'para', text: 'Each takeover, oldest first. The last column gives the time of the row in the second table that emptied the wallet. The wallet notes under Raw data say what each wallet received before its keys were replaced.' },
+      {
+        kind: 'table',
+        head: ['#', 'Keys replaced (UTC)', 'Wallet taken over', 'Key now held by', 'Key-change transaction', 'Transaction that sent the fee', 'USDT moved out (UTC)'],
+        rows: taken.list.map((takeover, index) => [
+          String(index + 1),
+          formatTime(takeover.time).replace(' UTC', ''),
+          address(takeover.wallet),
+          address(takeover.keyHolder),
+          hash(takeover.hash),
+          takeover.fee ? hash(takeover.fee.hash) : '',
+          movedOut(takeover),
+        ]),
+      },
+    );
+    if (taken.drains.length > 0) {
+      blocks.push(
+        { kind: 'para', text: 'USDT moved out of these wallets after their keys were replaced:' },
+        {
+          kind: 'table',
+          head: ['Time (UTC)', 'USDT', 'Out of', 'Sent to', 'Address', 'Transaction'],
+          rows: taken.drains.map((drain) => {
+            const from = wallets.get(drain.from);
+            const to = wallets.get(drain.to);
+            return [
+              formatTime(drain.time).replace(' UTC', ''),
+              num(formatAmount(drain.amount, 'full')),
+              from?.address ? address(from.address) : forOthers(from?.label ?? drain.from),
+              forOthers(to?.label ?? drain.to),
+              to?.address ? address(to.address) : '',
+              drain.hash ? hash(drain.hash) : drain.count ? `${drain.count} transactions` : 'Not recorded',
+            ];
+          }),
+          foot: ['Total', num(formatAmount(taken.drainedTotal, 'full'), true), plural(taken.drainedWallets, 'wallet', 'wallets'), '', '', ''],
+        },
+      );
+    }
+    blocks.push(
+      { kind: 'para', text: 'The addresses that hold the new keys:' },
+      {
+        kind: 'table',
+        head: ['Key holder', 'Wallets whose key it holds'],
+        rows: taken.keyHolders.map((holder) => [address(holder.address), num(String(holder.wallets))]),
+        foot: [`Total for ${plural(taken.keyHolders.length, 'address', 'addresses')}`, num(String(takenCount), true)],
+      },
+    );
+    sections.push({ id: 'takeovers', title: 'Wallets that were taken over', blocks });
+  }
+
+  // 6. Where the funds went.
   const destinations: Cell[][] = [];
   if (fixedFloat.orders.length > 0) {
     destinations.push([
@@ -361,7 +487,7 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
     });
   }
 
-  // 6. What can be done, and who holds the records.
+  // 7. What can be done, and who holds the records.
   const actions: Block[] = [];
   if (facts.holders.length > 0 || facts.uncertain.length > 0) {
     actions.push({
@@ -386,6 +512,22 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
         text: `Left out of that total: ${facts.uncertain.map((wallet) => `${wallet.address} holds ${formatAmount(wallet.balance!.usdt, 'full')} USDT. ${forOthers(wallet.note ?? '')}`).join(' ')}`,
       });
     }
+  }
+  if (facts.frozen.length > 0) {
+    actions.push({
+      kind: 'para',
+      lead: 'Already frozen',
+      text:
+        `The USDT contract reports ${plural(facts.frozen.length, 'wallet', 'wallets')} on this trace as blacklisted, which is how Tether freezes USDT. ` +
+        `${facts.frozen
+          .map(
+            (wallet) =>
+              `${wallet.address} ${wallet.frozen!.since ? `was put on the blacklist on ${formatTime(wallet.frozen!.since, false)}${wallet.frozen!.hash ? `, in transaction ${wallet.frozen!.hash},` : ''} and ` : ''}` +
+              `held ${formatAmount(wallet.frozen!.usdt, 'full')} USDT when it was read on ${formatTime(wallet.frozen!.readAt, false)}. ${forOthers(wallet.note ?? '')}`,
+          )
+          .join(' ')} ` +
+        `Tether's records show why it froze ${facts.frozen.length === 1 ? 'that address' : 'those addresses'} and at whose request.`,
+    });
   }
   if (bridge && (bridge.holders.length > 0 || bridge.uncertain.length > 0)) {
     actions.push({
@@ -563,7 +705,7 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
   }
   if (actions.length > 0) sections.push({ id: 'actions', title: 'What can be done, and who holds the records', blocks: actions });
 
-  // 7. Limits.
+  // 8. Limits.
   sections.push({
     id: 'limits',
     title: 'What this trace shows and does not show',
@@ -575,6 +717,9 @@ export function buildExplanation(facts: Facts, wallets: Map<string, WalletView>,
           'It shows that the wallets act together: one wallet pays the fees before the drains, and collector wallets are emptied into pools within seconds of each other.',
           'It does not show who controls the wallets.',
           "It does not show how the reporting victim's wallet was accessed.",
+          ...(takenCount > 0
+            ? [`It shows which wallets had their keys replaced, when, and which address holds each key now. It does not show whether a change was signed by someone who had got hold of the wallet's key or by an owner who was tricked into signing it.`]
+            : []),
           "Wallets labelled Drained wallet or Sender, other than the reporting victim's, probably belong to other victims. Nothing here suggests they are involved.",
           `Names of services describe how a wallet behaves.${fixedFloat.wallet ? ` The FixedFloat hot wallet carries that tag on Tronscan.` : ''} The hubs and service wallets are not confirmed identities.`,
           `The trace was followed by hand up to ${formatTime(facts.tracedTo, false)}. Balances were last read at ${checked}.`,

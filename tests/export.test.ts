@@ -36,9 +36,9 @@ test('the export holds every wallet and every transfer once', () => {
   const data = make();
   assert.equal(data.wallets.length, trace.wallets.length);
   assert.equal(data.transfers.length + data.summedRows.length, trace.transfers.length);
-  assert.equal(data.transfers.length, 417);
+  assert.equal(data.transfers.length, 419);
   assert.equal(data.summedRows.length, 138);
-  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 417, 'no hash twice');
+  assert.deepEqual(new Set(data.transfers.map((row) => row.hash)).size, 419, 'no hash twice');
   for (const row of data.transfers) {
     assert.match(row.hash, /^[0-9a-f]{64}$/);
     assert.ok(row.from && isTronAddress(row.from), `from of ${row.hash}`);
@@ -103,6 +103,57 @@ test('the pattern tables match the facts', () => {
   assert.equal(data.summary.figures.usdtTakenFromReportingVictim, '11764.45');
 });
 
+test('the takeovers have their own part, and it matches the facts', () => {
+  const data = make();
+  const taken = data.takeovers!;
+  assert.equal(taken.wallets.length, 66);
+  assert.deepEqual([taken.usdtMovedOutAfterwards, taken.walletsEmptiedAfterwards], ['1114424.641575', 64]);
+  assert.equal(sumAmounts(taken.movedOut.map((row) => row.usdt)), taken.usdtMovedOutAfterwards);
+  assert.equal(taken.movedOut.reduce((count, row) => count + row.walletsEmptied, 0), taken.walletsEmptiedAfterwards);
+  assert.equal(taken.keyHolders.reduce((count, row) => count + row.wallets, 0), taken.wallets.length);
+  for (const row of taken.wallets) {
+    assert.ok(isTronAddress(row.wallet) && isTronAddress(row.keyHolder) && row.wallet !== row.keyHolder, row.wallet);
+    assert.match(row.keyChangeHash, /^[0-9a-f]{64}$/);
+    assert.match(row.keysReplaced, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+    assert.ok(row.listedAs, `${row.wallet} is listed under a wallet or a group`);
+    // The fee is there in full or not at all, and it was sent before the change.
+    assert.equal(row.feeSentBy === null, row.feeHash === null);
+    assert.equal(row.feeTime === null, row.feeHash === null);
+    if (row.feeTime) assert.ok(row.feeTime <= row.keysReplaced, row.wallet);
+  }
+  assert.equal(taken.wallets.filter((row) => row.feeHash).length, 42);
+  assert.deepEqual(
+    taken.feeWallets.map((row) => [row.address, row.label, row.takeoversPaidFor, row.trxFromGroupWallets, row.fundedBy.map((item) => item.trx)]),
+    [['TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b', 'Takeover fee wallet', 42, '11000', ['5000', '3000', '3000']]],
+  );
+  assert.deepEqual([data.summary.figures.walletsTakenOver, data.summary.figures.usdtMovedOutOfTakenOverWallets], [66, '1114424.641575']);
+  // The drains say which of them followed a takeover, and those are the rows of the part.
+  const after = data.pattern.drains.filter((row) => row.keysReplacedFirst);
+  assert.equal(after.length, 14);
+  assert.deepEqual(after.map((row) => row.drainTime), taken.movedOut.map((row) => row.time));
+  assert.ok(after.every((row) => row.topUpTime === null));
+  // What Tether has frozen is listed apart from what a freeze request would name.
+  assert.deepEqual(
+    data.heldNow.alreadyFrozenByTether.map((row) => [row.address, row.frozenSince, row.freezeHash, row.usdt, row.readAt]),
+    [['TMdrWmSDXFuVujjHMHGXiYsJizVU5a77aN', '2025-11-20T19:28:51Z', '125a1821f90625f711416dc2e0ae3a431f4adf06d07a65aa62c6c4fa79641d62', '72932.798734', '2027-01-02T01:38:09Z']],
+  );
+  assert.ok(!data.heldNow.wallets.some((row) => row.address === 'TMdrWmSDXFuVujjHMHGXiYsJizVU5a77aN'));
+
+  const markdown = exportMarkdown(data);
+  assert.ok(markdown.includes('## Wallets that were taken over'));
+  assert.ok(markdown.includes('66 wallets. 1114424.641575 USDT was moved out of 64 of them after the change.'));
+  assert.ok(markdown.includes('Already frozen: the USDT contract reports these addresses as blacklisted'));
+  assert.ok(markdown.includes('| Wallets taken over | 66 |'));
+
+  // A trace without takeovers has no such part.
+  const plain = make({ ...trace, takeovers: undefined, wallets: trace.wallets.map((wallet) => ({ ...wallet, frozen: undefined })) });
+  assert.equal(plain.takeovers, undefined);
+  assert.deepEqual(plain.heldNow.alreadyFrozenByTether, []);
+  assert.ok(plain.pattern.drains.every((row) => !row.keysReplacedFirst));
+  assert.ok(!exportMarkdown(plain).includes('## Wallets that were taken over'));
+  assert.ok(!exportMarkdown(plain).includes('Already frozen'));
+});
+
 test('JSON is the export as it is, and the same data always gives the same file', () => {
   const data = make();
   assert.deepEqual(JSON.parse(exportJson(data)), JSON.parse(JSON.stringify(data)));
@@ -159,7 +210,7 @@ test('movements nobody has reviewed get their own section', () => {
   };
   const data = make(trace, found);
   assert.equal(data.notYetReviewed.length, 1);
-  assert.equal(data.transfers.length, 417, 'not mixed in with the reviewed transfers');
+  assert.equal(data.transfers.length, 419, 'not mixed in with the reviewed transfers');
   assert.ok(exportMarkdown(data).includes('## Movements found by the latest check and not yet reviewed'));
   assert.ok(!exportMarkdown(make()).includes('not yet reviewed\n'));
 });

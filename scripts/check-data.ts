@@ -10,7 +10,7 @@ if (problems.length) {
   console.error(`${problems.length} problem(s) in data/trace.json:\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`data/trace.json is consistent: ${trace.wallets.length} wallets, ${trace.transfers.length} transfers.`);
+console.log(`data/trace.json is consistent: ${trace.wallets.length} wallets, ${trace.transfers.length} transfers, ${trace.takeovers?.length ?? 0} takeovers.`);
 
 const fixedFloat = JSON.parse(readFileSync(resolve('data/fixedfloat.json'), 'utf8')) as FixedFloatData;
 const fixedFloatProblems = validateFixedFloat(fixedFloat, trace);

@@ -323,7 +323,7 @@ test('the explanation covers the bridge, the other side and the way back', () =>
   const { view, facts, bridged } = make();
   const sections = buildExplanation(facts, view.wallets, { bridge: bridged });
   const text = explanationText(sections, 'Explanation');
-  assert.deepEqual(sections.map((section) => section.id), ['brief', 'identifiers', 'path', 'pattern', 'destinations', 'actions', 'limits']);
+  assert.deepEqual(sections.map((section) => section.id), ['brief', 'identifiers', 'path', 'pattern', 'takeovers', 'destinations', 'actions', 'limits']);
   assert.match(
     text,
     /Between 1 Dec 2026 and 25 Dec 2026, 2,200,628\.47 USDT from the group's wallets left TRON through a bridge to Ethereum\. At the last check, none of the wallets watched there held USDT\. 2,112,787\.66 USDT came back to TRON through the same bridge, between 2 Dec 2026 and 25 Dec 2026, to wallets on this trace\./,
