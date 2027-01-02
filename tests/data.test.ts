@@ -70,6 +70,34 @@ test('every balance in the saved check belongs to a listed wallet', () => {
   }
 });
 
+test('the view carries the takeovers of each wallet and the wallets Tether has frozen', () => {
+  const view = buildView(trace, snapshot);
+  const FROZEN = 'TMdrWmSDXFuVujjHMHGXiYsJizVU5a77aN';
+  // A wallet of its own has its one key change.
+  assert.deepEqual(
+    view.wallets.get('TJf2KiDiTo9nNQNjc7JUWKxZHQ4aA4G3JP')!.takeovers?.map((item) => [item.keyHolder, item.time, item.fee?.from]),
+    [['TNzBaayrZuCoKuB6sHwjTd9LHJeykKpYwd', '2026-12-17T17:27:45Z', 'TCwy7pvVQxU4JzNnLy3pd5EcpjCKsDvt5b']],
+  );
+  // A group has one for each member, oldest first.
+  const group = view.wallets.get('group:x9s4va-drained')!;
+  assert.equal(group.takeovers?.length, 15);
+  assert.deepEqual([...group.takeovers!.map((item) => item.wallet)].sort(), [...group.members!].sort());
+  assert.deepEqual(group.takeovers!.map((item) => item.time), [...group.takeovers!.map((item) => item.time)].sort());
+  // 66 takeovers on ten wallets and six groups. My wallet and the wallets the group runs are not among them.
+  const taken = [...view.wallets.values()].filter((wallet) => wallet.takeovers);
+  assert.deepEqual([taken.length, taken.reduce((count, wallet) => count + wallet.takeovers!.length, 0)], [16, trace.takeovers!.length]);
+  assert.equal(view.myWallet?.takeovers, undefined);
+  assert.ok(taken.every((wallet) => wallet.role === 'victim' || wallet.role === 'source'));
+
+  // The frozen wallet is listed apart: it is not a holder and adds nothing to the freeze total.
+  assert.deepEqual(view.frozen.map((wallet) => [wallet.id, wallet.frozen?.since, wallet.takeovers?.[0].time]), [[FROZEN, '2025-11-20T19:28:51Z', '2026-12-19T12:12:30Z']]);
+  assert.equal(view.frozenTotal, '72932.798734');
+  assert.ok(!view.holders.some((wallet) => wallet.id === FROZEN));
+  const plain = buildView({ ...trace, takeovers: undefined, wallets: trace.wallets.map((wallet) => ({ ...wallet, frozen: undefined })) }, snapshot);
+  assert.deepEqual([plain.frozen, plain.frozenTotal, [...plain.wallets.values()].filter((wallet) => wallet.takeovers).length], [[], '0', 0]);
+  assert.equal(plain.groupTotal, view.groupTotal);
+});
+
 test('the view adds up the freeze total without the uncertain wallet', () => {
   const view = buildView(trace, snapshot);
   assert.equal(view.groupTotal, '37402.624726');
